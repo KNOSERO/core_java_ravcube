@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: redis
+  data:
+    redis:
+      host: ${ravcube.redis.host:localhost}
+      port: ${ravcube.redis.port:6379}
+      database: ${ravcube.redis.database:0}
+      username: ${ravcube.redis.username:}
+      password: ${ravcube.redis.password:}
+      timeout: ${ravcube.redis.timeout:2s}
