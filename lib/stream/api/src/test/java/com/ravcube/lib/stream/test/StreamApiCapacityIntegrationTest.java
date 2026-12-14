@@ -1,20 +1,26 @@
 package com.ravcube.lib.stream.test;
 
+import com.ravcube.lib.stream.common.pubsub.RefreshMessage;
+import com.ravcube.lib.stream.common.pubsub.RefreshNotifier;
 import com.ravcube.lib.stream.test.support.StreamApiTestApplication;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
+import static com.ravcube.test.awaitility.Eventually.until;
 import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,6 +37,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
 class StreamApiCapacityIntegrationTest {
+
+    @Autowired
+    private RefreshNotifier refreshNotifier;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     @LocalServerPort
     private int port;
@@ -64,6 +76,32 @@ class StreamApiCapacityIntegrationTest {
                         .then()
                         .statusCode(HttpStatus.TOO_MANY_REQUESTS.value());
             }
+        }
+
+        transactionTemplate.executeWithoutResult(status ->
+                refreshNotifier.publish(new RefreshMessage("claims", "1", 1))
+        );
+
+        try (HttpClient probeClient = HttpClient.newHttpClient()) {
+            until(Duration.ofSeconds(5), Duration.ofMillis(100), () -> {
+                try {
+                    return streamStatus(probeClient, "/streams/claims/2")
+                            == HttpStatus.OK.value();
+                } catch (Exception exception) {
+                    throw new RuntimeException(exception);
+                }
+            });
+        }
+    }
+
+    private int streamStatus(HttpClient client, String path) throws Exception {
+        HttpResponse<InputStream> response = client.sendAsync(
+                        request(path),
+                        HttpResponse.BodyHandlers.ofInputStream()
+                )
+                .get(10, TimeUnit.SECONDS);
+        try (InputStream ignored = response.body()) {
+            return response.statusCode();
         }
     }
 

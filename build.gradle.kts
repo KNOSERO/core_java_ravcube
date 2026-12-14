@@ -1,3 +1,7 @@
+allprojects {
+    apply(from = rootProject.file("gradle/podman-testcontainers.gradle"))
+}
+
 val docsPort = providers.gradleProperty("docsPort").orElse("3000")
 val docsContainerCommand = providers.gradleProperty("containerCommand").orElse("")
 val docsPowerShellScript = layout.projectDirectory.file("scripts/docs.ps1")

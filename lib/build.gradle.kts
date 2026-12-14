@@ -11,7 +11,7 @@ val isCiBuild = providers.environmentVariable("CI")
 
 val verifyLibraryStructure by tasks.registering {
     group = "verification"
-    description = "Verifies dependency direction and boundaries of production library modules."
+    description = "Verifies common, API facade, and core implementation dependency boundaries."
     notCompatibleWithConfigurationCache(
         "The task validates the complete configured project dependency graph."
     )
@@ -62,14 +62,24 @@ val verifyLibraryStructure by tasks.registering {
             if (common !in dependenciesByProject.getValue(api)) {
                 violations += "$api must depend on $common"
             }
-            if (core !in dependenciesByProject.getValue(api)) {
-                violations += "$api must depend on $core"
+            if (api in dependenciesByProject.getValue(core)) {
+                violations += "$core must not depend on its api facade $api"
             }
             if (common !in dependenciesByProject.getValue(core)) {
                 violations += "$core must depend on $common"
             }
-            if (api in dependenciesByProject.getValue(core)) {
-                violations += "$core must not depend on $api"
+            if (core !in dependenciesByProject.getValue(api)) {
+                violations += "$api must depend on its implementation module $core"
+            }
+            val apiImplementationDependencies = project(api)
+                .configurations
+                .findByName("implementation")
+                ?.dependencies
+                ?.withType(ProjectDependency::class.java)
+                ?.map(ProjectDependency::getPath)
+                .orEmpty()
+            if (core !in apiImplementationDependencies) {
+                violations += "$api must depend on $core through implementation"
             }
             if (api in dependenciesByProject.getValue(common)
                 || core in dependenciesByProject.getValue(common)
@@ -87,8 +97,7 @@ val verifyLibraryStructure by tasks.registering {
                         violations += "$source may depend only on common library modules, not $target"
                     }
             }
-
-        val forbiddenCommonDependencyGroups = setOf(
+val forbiddenCommonDependencyGroups = setOf(
             "co.elastic",
             "io.micrometer",
             "jakarta.persistence",
