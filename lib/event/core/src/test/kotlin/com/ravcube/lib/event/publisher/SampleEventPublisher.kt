@@ -10,6 +10,8 @@ class SampleEventPublisher : AbstractEventPublisher<SampleEvent> {
 
     override fun source(): EventSource = EventSource.KAFKA_AFTER_COMMIT
 
+    override fun eventType() = SampleEvent::class.java
+
     override fun publish(event: SampleEvent) {
         calls++
     }

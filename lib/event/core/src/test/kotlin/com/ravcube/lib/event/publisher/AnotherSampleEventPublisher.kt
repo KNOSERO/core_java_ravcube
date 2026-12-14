@@ -10,6 +10,8 @@ class AnotherSampleEventPublisher : AbstractEventPublisher<SampleEvent> {
 
     override fun source(): EventSource = EventSource.SPRING_AFTER_COMMIT
 
+    override fun eventType() = SampleEvent::class.java
+
     override fun publish(event: SampleEvent) {
         calls++
     }

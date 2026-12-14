@@ -9,6 +9,8 @@ class SampleEventKafkaListener : AbstractEventListener<SampleEvent> {
 
     override fun source(): EventSource = EventSource.KAFKA_AFTER_COMMIT
 
+    override fun eventType() = SampleEvent::class.java
+
     override fun on(event: SampleEvent) {
         calls++
     }

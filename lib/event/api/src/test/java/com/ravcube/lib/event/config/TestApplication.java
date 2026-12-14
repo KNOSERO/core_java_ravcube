@@ -7,6 +7,7 @@ import com.ravcube.lib.event.listener.SpringCommitAuditListener;
 import com.ravcube.lib.event.listener.SpringCommitListener;
 import com.ravcube.lib.event.listener.SpringRollbackListener;
 import com.ravcube.lib.event.publisher.ConfigRoutingEventPublisher;
+import com.ravcube.lib.logger.LoggerConfiguration;
 import com.ravcube.lib.event.publisher.KafkaCommitPublisher;
 import com.ravcube.lib.event.publisher.KafkaRollbackPublisher;
 import com.ravcube.lib.event.publisher.SpringCommitPublisher;
@@ -26,6 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Import({
         ConfigRoutingEventPublisher.class,
         ConfigKafkaEventListeners.class,
+        LoggerConfiguration.class,
         KafkaCommitAuditListener.class,
         KafkaCommitListener.class,
         KafkaRollbackListener.class,

@@ -5,8 +5,8 @@ plugins {
 
 dependencies {
     implementation(project(":lib:common"))
-    api(project(":lib:event:common"))
-    api(project(":lib:logger:api"))
+    implementation(project(":lib:event:common"))
+    implementation(project(":lib:logger:api"))
     implementation(libs.jackson.databind)
     api(libs.spring.context)
     api(libs.spring.kafka)

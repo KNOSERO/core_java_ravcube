@@ -10,6 +10,8 @@ class OtherEventPublisher : AbstractEventPublisher<OtherEvent> {
 
     override fun source(): EventSource = EventSource.SPRING_AFTER_ROLLBACK
 
+    override fun eventType() = OtherEvent::class.java
+
     override fun publish(event: OtherEvent) {
         calls++
     }
