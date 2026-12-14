@@ -1,8 +1,10 @@
 package com.ravcube.lib.search.repository;
 
+import com.ravcube.lib.search.query.ElasticsearchQueryCompiler;
+import com.ravcube.lib.search.query.SearchPage;
+import com.ravcube.lib.search.query.SearchPageRequest;
 import com.ravcube.lib.search.query.SearchPredicate;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
@@ -16,10 +18,11 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class GenericSearchRepositoryImpl<T, ID> extends SimpleElasticsearchRepository<T, ID>
-        implements GenericSearchRepository<T, ID> {
+        implements SearchQueryExecutor<T> {
 
     private final ElasticsearchOperations operations;
     private final Class<T> entityClass;
+    private final ElasticsearchQueryCompiler queryCompiler = new ElasticsearchQueryCompiler();
 
     public GenericSearchRepositoryImpl(ElasticsearchEntityInformation<T, ID> metadata,
                                        ElasticsearchOperations operations) {
@@ -47,15 +50,16 @@ public class GenericSearchRepositoryImpl<T, ID> extends SimpleElasticsearchRepos
     }
 
     @Override
-    public Page<T> findPage(SearchPredicate predicate, Pageable pageable) {
-        final Pageable page = Objects.requireNonNull(pageable, "pageable must not be null");
+    public SearchPage<T> findPage(SearchPredicate predicate, SearchPageRequest request) {
+        SearchPageRequest pageRequest = Objects.requireNonNull(request, "request must not be null");
+        final Pageable page = PageRequest.of(pageRequest.getPage(), pageRequest.getSize());
         final SearchHits<T> searchHits = operations.search(buildQuery(predicate, page), entityClass);
         final List<T> content = searchHits.getSearchHits()
                 .stream()
                 .map(SearchHit::getContent)
                 .toList();
 
-        return new PageImpl<>(content, page, searchHits.getTotalHits());
+        return new SearchPage<>(content, searchHits.getTotalHits(), pageRequest);
     }
 
     @Override
@@ -76,7 +80,7 @@ public class GenericSearchRepositoryImpl<T, ID> extends SimpleElasticsearchRepos
                                    Pageable pageable) {
         SearchPredicate queryPredicate = Objects.requireNonNull(predicate, "predicate must not be null");
         return NativeQuery.builder()
-                .withQuery(queryPredicate.toQuery())
+                .withQuery(queryCompiler.compile(queryPredicate))
                 .withPageable(pageable)
                 .build();
     }

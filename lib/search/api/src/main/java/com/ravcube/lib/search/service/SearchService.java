@@ -1,10 +1,12 @@
 package com.ravcube.lib.search.service;
 
 import com.ravcube.lib.search.query.SearchPredicate;
+import com.ravcube.lib.search.query.SearchPage;
+import com.ravcube.lib.search.query.SearchPageRequest;
 import com.ravcube.lib.search.query.SearchQuery;
 import com.ravcube.lib.search.repository.GenericSearchRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
@@ -12,11 +14,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
-
 public abstract class SearchService<T, ID> {
 
     private static final SearchQuery SEARCH_QUERY = new SearchQuery();
-    protected GenericSearchRepository<T, ID> repository;
+    protected final GenericSearchRepository<T, ID> repository;
+
+    protected SearchService(GenericSearchRepository<T, ID> repository) {
+        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+    }
 
     public Optional<T> findById(ID id) {
         return repository.findById(id);
@@ -31,7 +36,12 @@ public abstract class SearchService<T, ID> {
     }
 
     public Page<T> findPage(Function<SearchQuery, SearchPredicate> params, Pageable pageable) {
-        return repository.findPage(toPredicate(params), pageable);
+        Pageable request = Objects.requireNonNull(pageable, "pageable must not be null");
+        SearchPage<T> result = repository.findPage(
+                toPredicate(params),
+                new SearchPageRequest(request.getPageNumber(), request.getPageSize())
+        );
+        return new PageImpl<>(result.getContent(), request, result.getTotalElements());
     }
 
     public long count(Function<SearchQuery, SearchPredicate> params) {
@@ -56,11 +66,6 @@ public abstract class SearchService<T, ID> {
 
     public void delete(T document) {
         repository.delete(document);
-    }
-
-    @Autowired
-    void setRepository(GenericSearchRepository<T, ID> repository) {
-        this.repository = repository;
     }
 
     private SearchPredicate toPredicate(Function<SearchQuery, SearchPredicate> params) {
