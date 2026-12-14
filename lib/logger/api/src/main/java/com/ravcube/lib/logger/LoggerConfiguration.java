@@ -1,6 +1,6 @@
-package com.ravcube.lib.logger.core;
+package com.ravcube.lib.logger;
 
-import com.ravcube.lib.logger.LoggerFactory;
+import com.ravcube.lib.logger.core.SpringLoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
