@@ -12,7 +12,7 @@ dependencies {
     testImplementation(project(":lib:event:core"))
     testImplementation(project(":lib:outbox:api"))
     testImplementation(project(":lib:outbox:core"))
-    testImplementation(project(":lib:data"))
+    testImplementation(project(":lib:data:api"))
     testImplementation(project(":lib:logger:core"))
     testImplementation(project(":test:kafka"))
     testImplementation(project(":test:postgresql"))

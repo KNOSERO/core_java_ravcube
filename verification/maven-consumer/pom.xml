@@ -40,6 +40,10 @@
       <artifactId>api</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.ravcube.jcube.lib.data</groupId>
+      <artifactId>api</artifactId>
+    </dependency>
+    <dependency>
       <groupId>com.ravcube.jcube.lib.event</groupId>
       <artifactId>api</artifactId>
     </dependency>

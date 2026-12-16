@@ -13,6 +13,9 @@ val repository = providers.gradleProperty("jcubeRepository").get()
 repositories {
     maven {
         url = uri(repository)
+        content {
+            includeGroupByRegex("""com\.ravcube\.jcube(\..*)?""")
+        }
         if (providers.gradleProperty("useMavenPom").isPresent) {
             metadataSources {
                 mavenPom()
@@ -34,6 +37,7 @@ dependencies {
     implementation(enforcedPlatform("org.springframework.cloud:spring-cloud-dependencies:$cloud"))
     implementation(platform("com.ravcube.jcube:bom:1.2.3"))
     implementation("com.ravcube.jcube.lib.cache:api")
+    implementation("com.ravcube.jcube.lib.data:api")
     implementation("com.ravcube.jcube.lib.event:api")
     implementation("com.ravcube.jcube.lib.eureka:api")
     add(expectedSpring.name, platform("org.springframework.boot:spring-boot-dependencies:$boot"))

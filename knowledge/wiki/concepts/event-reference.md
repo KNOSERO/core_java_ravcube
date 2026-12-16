@@ -229,7 +229,7 @@ składać się z małych liter, cyfr i `_`, a pierwszy znak musi być literą lu
 Recovery uruchamia się co 30 sekund i odzyskuje próby starsze niż 120 sekund;
 można zmienić te wartości właściwościami `recovery-interval-ms` oraz
 `recovery-stale-after-seconds`.
-Outbox definiuje encje JPA, a repozytoria korzystają z `lib:data`.
+Outbox definiuje encje JPA, a repozytoria korzystają z `lib:data:api`.
 Skonfiguruj JPA tak, aby zarządzało schematem z encji (na przykład `update` w
 środowisku developerskim). Po uruchomieniu Spring Boot outbox rejestruje lub
 aktualizuje PostgreSQL Debezium Connector i Outbox Event Router w Kafka Connect.

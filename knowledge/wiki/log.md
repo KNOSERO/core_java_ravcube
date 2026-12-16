@@ -1,5 +1,14 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] Data | Podział na API, core i common
+
+Kontrakt encji trafił do `data:common`, fabryka Blaze i wykonanie zapytań do
+`data:core`, a repozytorium, serwis bazowy i konfiguracja Spring do
+`data:api`. Testy PostgreSQL przeniesiono do API. Outbox korzysta z nowej
+fasady. Pełne `check` przeszło z jednym workerem po ponowieniu testów
+kontenerowych. Lokalna publikacja i kompilacja klientów Gradle oraz Maven
+również przeszły.
+
 ## [2026-12-16] Gradle | Podział konfiguracji bibliotek
 
 Wydzielono kontrolę struktury i publikację Maven z `lib/build.gradle.kts`.

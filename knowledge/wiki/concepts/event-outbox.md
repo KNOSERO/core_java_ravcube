@@ -45,7 +45,7 @@ offsetów.
 Dodaj `implementation(project(":lib:outbox:api"))`, zaimportuj
 `EventOutboxConfiguration` i skonfiguruj jawne
 `ravcube.event.outbox.trusted-event-packages`. Encje JPA outboxa są skanowane
-przez konfigurację biblioteki, a repozytoria używają `lib:data`. Skonfiguruj
+przez konfigurację biblioteki, a repozytoria używają `lib:data:api`. Skonfiguruj
 `ravcube.event.outbox.schema`, `event-table` i `attempt-table`, jeśli chcesz
 zmienić domyślne `public.ravcube_event_outbox` i
 `public.ravcube_event_outbox_attempt`. Ustawienia nazw są identyfikatorami

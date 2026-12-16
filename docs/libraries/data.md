@@ -6,7 +6,7 @@ Pomaga budować repozytoria JPA i wyszukiwać dane przez QueryDSL oraz Blaze Ent
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib:data")
+    implementation("com.ravcube.jcube.lib.data:api")
 }
 ```
 
