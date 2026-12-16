@@ -12,5 +12,5 @@ dependencies {
     testImplementation(libs.spring.web)
     testImplementation(project(":test:awaitility"))
     testImplementation(project(":test:eureka"))
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }

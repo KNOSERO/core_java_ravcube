@@ -14,7 +14,7 @@ dependencies {
     implementation(libs.spring.boot.autoconfigure)
 
     testImplementation(libs.junit.jupiter)
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }
 
 kotlin {

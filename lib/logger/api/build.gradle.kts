@@ -9,7 +9,7 @@ dependencies {
 
 dependencies {
     testImplementation(libs.junit.jupiter)
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }
 
 

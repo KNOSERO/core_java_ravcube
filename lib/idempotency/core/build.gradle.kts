@@ -15,5 +15,5 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.rest.assured)
     testImplementation(libs.spring.test)
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }

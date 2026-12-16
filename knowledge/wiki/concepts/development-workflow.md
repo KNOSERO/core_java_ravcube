@@ -65,8 +65,16 @@ Bez istniejącego tagu punktem odniesienia jest `1.0.0`. Wydania z `develop`
 mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
 
 [Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
-tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje archiwum
-JAR-ów w GitHub Release. Tag wypchnięty ręcznie również uruchamia build.
+tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
+`lib` do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven
+ma postać `com.ravcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
+modułowi. Moduły bez rodziny używają `com.ravcube.lib`. Tag wypchnięty ręcznie
+również uruchamia build.
+
+Konfiguracja konsumenta Maven znajduje się w
+[Getting Started](../../../docs/getting-started/index.md). Publikacja wymaga
+`packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
+przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 
 [Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
 dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być

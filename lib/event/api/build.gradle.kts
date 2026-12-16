@@ -22,5 +22,5 @@ dependencies {
     testImplementation(libs.spring.jdbc)
     testImplementation(libs.spring.test)
     testImplementation(libs.spring.tx)
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }
