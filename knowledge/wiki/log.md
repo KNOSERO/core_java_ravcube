@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] Gradle | Podział konfiguracji bibliotek
+
+Wydzielono kontrolę struktury i publikację Maven z `lib/build.gradle.kts`.
+Lokalna publikacja wszystkich bibliotek, kontrola struktury i klient Gradle
+z opublikowanym BOM zakończyły się powodzeniem.
+
 ## [2026-12-16] dokumentacja | Przewodniki klientów JCube
 
 Publiczne strony zawierają polskie instrukcje instalacji i pierwszego użycia.

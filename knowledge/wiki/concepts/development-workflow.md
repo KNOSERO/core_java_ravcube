@@ -29,6 +29,11 @@ Używaj dokładnych ścieżek `:lib:*` i `:test:*` z
 modułów jest dostępna jako `:lib:verifyLibraryStructure` i jest również częścią
 `check` bibliotek.
 
+[`lib/build.gradle.kts`](../../../lib/build.gradle.kts) ustawia wspólne
+parametry i testy bibliotek. [Kontrola struktury](../../../gradle/library-structure.gradle.kts)
+oraz [publikacja Maven](../../../gradle/library-publishing.gradle.kts) mają
+osobne skrypty. Skrypt publikacji jest stosowany do modułów `java-library`.
+
 ## Dokumentacja publiczna
 
 Przewodniki są w `docs/`, a nawigacja w `docs-site/sidebars.js`. Biblioteki
