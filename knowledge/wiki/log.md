@@ -1,5 +1,13 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] wydania | Publikacja Maven z tagów
+
+Workflow wydania publikuje moduły bibliotek do GitHub Packages. Lokalna
+publikacja wersji 1.2.3 utworzyła 30 POM-ów z wersjami zależności i poprawnymi
+odwołaniami do modułów. Sprawdzono plan publikacji GitHub Packages bez wysyłki.
+Dokumentacja zbudowała się w etapie Podman `docs-build`. Zadanie `doc-build`
+nie może wyeksportować plików przez zdalny Podman z opcją `--output`.
+
 ## [2026-12-16] ci | Podsumowanie testów w GitHub Actions
 
 CI zapisuje wynik Gradle i liczby testów z raportów JUnit XML w podsumowaniu

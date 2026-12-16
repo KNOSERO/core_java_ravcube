@@ -15,5 +15,5 @@ dependencies {
 
     testImplementation(libs.junit.jupiter)
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }

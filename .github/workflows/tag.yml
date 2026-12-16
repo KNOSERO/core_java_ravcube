@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
   pull-requests: read
 
 jobs:
@@ -98,6 +99,7 @@ jobs:
     uses: ./.github/workflows/release.yml
     permissions:
       contents: write
+      packages: write
     with:
       tag: ${{ needs.tag.outputs.tag }}
       prerelease: ${{ needs.tag.outputs.prerelease == 'true' }}

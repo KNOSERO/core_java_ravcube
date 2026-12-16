@@ -15,5 +15,5 @@ dependencies {
     testImplementation(libs.jakarta.servlet.api)
     testImplementation(project(":test:keycloak"))
     testImplementation(libs.rest.assured)
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }

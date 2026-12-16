@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
@@ -56,6 +57,12 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: bash scripts/ci-gradle.sh assemble "-PreleaseVersion=$RELEASE_VERSION"
+
+      - name: Publish Maven packages
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew --no-daemon publishAllPublicationsToGitHubPackagesRepository --no-configuration-cache "-PreleaseVersion=$RELEASE_VERSION"
 
       - name: Package library artifacts
         env:

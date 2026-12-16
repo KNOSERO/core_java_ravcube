@@ -1,6 +1,9 @@
 import org.gradle.api.GradleException
 import org.gradle.api.artifacts.ProjectDependency
 
+import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
+
 plugins {
     `java-library`
 }
@@ -179,6 +182,42 @@ val forbiddenCommonDependencyGroups = setOf(
 }
 
 subprojects {
+    val modulePath = path.removePrefix(":lib:").split(':')
+    group = (listOf("com.ravcube.lib") + modulePath.dropLast(1)).joinToString(".")
+    version = providers.gradleProperty("releaseVersion").orElse("1.0.0-SNAPSHOT").get()
+
+    val library = this
+    val moduleArtifactId = modulePath.last()
+    pluginManager.withPlugin("java-library") {
+        apply(plugin = "maven-publish")
+        extensions.configure<PublishingExtension> {
+            publications {
+                create<MavenPublication>("library") {
+                    from(library.components["java"])
+                    artifactId = moduleArtifactId
+                    versionMapping {
+                        usage("java-api") { fromResolutionOf("runtimeClasspath") }
+                        usage("java-runtime") { fromResolutionResult() }
+                    }
+                    pom {
+                        name.set(moduleArtifactId)
+                        url.set("https://github.com/KNOSERO/core_java_ravcube")
+                    }
+                }
+            }
+            repositories {
+                maven {
+                    name = "GitHubPackages"
+                    url = uri("https://maven.pkg.github.com/knosero/core_java_ravcube")
+                    credentials {
+                        username = providers.environmentVariable("GITHUB_ACTOR").orNull
+                        password = providers.environmentVariable("GITHUB_TOKEN").orNull
+                    }
+                }
+            }
+        }
+    }
+
     repositories {
         mavenCentral()
     }

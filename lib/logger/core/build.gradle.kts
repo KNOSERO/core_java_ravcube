@@ -8,5 +8,5 @@ dependencies {
     implementation(libs.spring.jcl)
 
     testImplementation(libs.junit.jupiter)
-    runtimeOnly(libs.junit.launcher)
+    testRuntimeOnly(libs.junit.launcher)
 }
