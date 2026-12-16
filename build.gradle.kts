@@ -1,4 +1,7 @@
+val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.0.0-SNAPSHOT")
+
 allprojects {
+    version = releaseVersion.get()
     apply(from = rootProject.file("gradle/podman-testcontainers.gradle"))
 }
 
