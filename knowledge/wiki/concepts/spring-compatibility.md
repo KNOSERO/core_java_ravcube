@@ -27,13 +27,17 @@ aplikacja może użyć `enforcedPlatform`, jeżeli wymaga dokładnego wyboru BOM
 
 ## Weryfikacja
 
-[CI](../../../.github/workflows/ci.yml) uruchamia pełne `check` dla par
-Boot 3.4.0 / Cloud 2024.0.0, Boot 3.4.12 / Cloud 2024.0.3 oraz
-Boot 3.5.6 / Cloud 2025.0.1. Wszystkie trzy przeszły lokalnie z Podmanem.
-To zweryfikowane punkty zgodności projektu, nie gwarancja każdego wydania
-pomiędzy nimi ani deklaracja wsparcia producenta Spring.
-W tabeli Spring Cloud sprawdzonej 2026-12-16 linie 2024.0.x i 2025.0.x
-mają oznaczenie końca wsparcia producenta.
+[CI](../../../.github/workflows/ci.yml) uruchamia `check` dla par
+Boot 3.5.6 / Cloud 2025.0.1, Boot 4.1.3 / Cloud 2025.1.5 oraz
+Boot 4.2.0 / Cloud 2026.0.0. Pełne testy Boot 3.5.6 przeszły lokalnie.
+Próby `testClasses` dla obu wersji 4 kończą się błędami kompilacji.
+Wymagają migracji między innymi `EnvironmentPostProcessor`, konfiguracji
+`EntityScan`, zależności `spring-jcl` oraz wersji Kotlin i RestAssured.
+Zgodność JCube ze Spring Boot 4 pozostaje niepotwierdzona.
+Pełne testy Boot 3.4.0 i 3.4.12 przeszły wcześniej lokalnie.
+Pary Boot 4 i Cloud dobrano według tabeli Spring Cloud oraz informacji
+o wydaniach [2025.1.5](https://spring.io/blog/2026/11/20/spring-cloud-2025-1-5-has-been-released/)
+i [2026.0.0](https://spring.io/blog/2026/11/20/spring-cloud-2026-0-0-has-been-released/).
 [Skrypt](../../../scripts/verify-published-bom.sh) publikuje artefakty lokalnie,
 sprawdza POM i kompiluje niezależnych klientów Gradle i Maven. Gradle sprawdza
 również odczyt samych POM-ów. Skrypt porównuje wybraną wersję Spring Context
@@ -44,7 +48,7 @@ Inne pary można sprawdzić w ręcznym workflow
 lub lokalnie:
 
 ```powershell
-.\gradlew.bat check '-PspringBootVersion=3.4.12' '-PspringCloudVersion=2024.0.3'
+.\gradlew.bat check '-PspringBootVersion=4.2.0' '-PspringCloudVersion=2026.0.0'
 ```
 
 Testy integracyjne wymagają działającego Docker lub Podman.

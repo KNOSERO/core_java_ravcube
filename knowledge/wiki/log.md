@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] CI | Macierz Spring Boot 4
+
+Zastąpiono próby Boot 3.4.0 i 3.4.12 wydaniami 4.1.3 i 4.2.0 z odpowiadającymi
+wersjami Cloud. Lokalne `testClasses` dla obu nowych par zatrzymało się na
+kompilacji. Migracja kodu do Spring Boot 4 pozostaje do wykonania.
+
 ## [2026-12-16] CI | Wyrównanie wersji Testcontainers
 
 Wykryto, że BOM Spring Boot wymuszał rdzeń Testcontainers 1.21.3 przy modułach
