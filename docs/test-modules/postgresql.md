@@ -55,3 +55,12 @@ Override properties:
 - database-specific SQL.
 
 Use a unit test instead when behavior does not depend on the database.
+
+## PostgreSQL and Kafka together
+
+When both `test-postgresql` and `test-kafka` are active, PostgreSQL runs on
+the shared container network with logical WAL enabled. This lets Kafka Connect
+reach PostgreSQL using `ravcube.testcontainers.postgres.network-host` and
+`ravcube.testcontainers.postgres.database`. The usual datasource properties
+remain available to Spring. Activate the production `postgresql` profile when
+the application uses it.

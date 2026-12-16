@@ -1,14 +1,16 @@
 package com.ravcube.lib.event.publisher
 
-import com.ravcube.lib.event.inteface.AbstractPublisher
-import com.ravcube.lib.event.enums.EventSource
 import com.ravcube.lib.event.OtherEvent
+import com.ravcube.lib.event.routing.AbstractEventPublisher
+import com.ravcube.lib.event.routing.EventSource
 
-class OtherEventPublisher : AbstractPublisher<OtherEvent> {
+class OtherEventPublisher : AbstractEventPublisher<OtherEvent> {
     var calls: Int = 0
         private set
 
     override fun source(): EventSource = EventSource.SPRING_AFTER_ROLLBACK
+
+    override fun eventType() = OtherEvent::class.java
 
     override fun publish(event: OtherEvent) {
         calls++

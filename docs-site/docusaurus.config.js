@@ -3,8 +3,8 @@ const path = require('path');
 module.exports = {
   title: 'Ravcube Core Java',
   tagline: 'Spring integration libraries with clear module boundaries.',
-  url: 'http://localhost:3000',
-  baseUrl: '/',
+  url: process.env.DOCS_URL || 'http://localhost:3000',
+  baseUrl: process.env.DOCS_BASE_URL || '/',
   markdown: {
     mermaid: true,
   },

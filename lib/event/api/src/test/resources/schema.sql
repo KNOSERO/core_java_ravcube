@@ -1,0 +1,2 @@
+CREATE SCHEMA IF NOT EXISTS outbox_it;
+CREATE TABLE IF NOT EXISTS outbox_it.business_change (id UUID PRIMARY KEY);

@@ -3,8 +3,9 @@ plugins {
 }
 
 dependencies {
-    api(project(":lib:security:api"))
+    implementation(project(":lib:security:common"))
     implementation(platform(libs.spring.cloud.dependencies))
+    implementation(libs.spring.cloud.starter.openfeign)
     implementation(libs.spring.boot.security)
     implementation(libs.spring.boot.oauth2.resource.server)
     implementation(libs.spring.web)
@@ -12,9 +13,7 @@ dependencies {
 
     testImplementation(libs.spring.test)
     testImplementation(libs.jakarta.servlet.api)
-    testImplementation(project(":lib:eureka:core"))
-    testImplementation(project(":test:awaitility"))
-    testImplementation(project(":test:eureka"))
     testImplementation(project(":test:keycloak"))
+    testImplementation(libs.rest.assured)
     runtimeOnly(libs.junit.launcher)
 }

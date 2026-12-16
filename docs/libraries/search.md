@@ -3,22 +3,42 @@
 Modules:
 
 ```text
+lib:search:common
 lib:search:api
 lib:search:core
 ```
 
-`lib:search:core` wraps common Elasticsearch repository and query patterns.
-It gives services a compact API for exact, text, range, nested, and composed
-predicates.
+`lib:search:common` contains the Kotlin query DSL, predicate model and neutral
+pagination types. `lib:search:api` provides the Spring Data repository/service
+facade. `lib:search:core` translates predicates into Elasticsearch queries
+and supplies repository wiring.
 
-## Main Contracts
+## Dependency
+
+An application uses the `api` module. It exposes the public contracts and
+brings the matching core implementation at runtime.
+
+```kotlin
+dependencies {
+    implementation(project(":lib:search:api"))
+}
+```
+
+## Main Types
 
 | Type | Responsibility |
 | --- | --- |
 | `SearchService<T, ID>` | Base service for Elasticsearch documents. |
 | `GenericSearchRepository<T, ID>` | Repository contract with custom query execution. |
-| `SearchQuery` | Factory for Elasticsearch predicates. |
-| `SearchPredicate` | Boolean composition wrapper around an Elasticsearch query. |
+| `SearchQuery` | Kotlin DSL for creating predicates. |
+| `SearchPredicate` | Framework-neutral predicate model. |
+| `SearchQueryExecutor<T>` | Neutral query execution contract implemented by repositories. |
+
+`SearchQuery`, `SearchPredicate`, `SearchPage`, `SearchPageRequest` and
+`SearchQueryExecutor` belong to `common`. The API owns `SearchService` and
+`GenericSearchRepository`; core owns `GenericSearchRepositoryImpl`, the
+Elasticsearch query compiler, repository factory wiring and
+`ElasticsearchRepositoryConfig`.
 
 ## Configuration
 
@@ -45,6 +65,10 @@ The profile maps these properties into Spring Elasticsearch configuration:
 ```java
 @Service
 class PolicyDocumentService extends SearchService<PolicyDocument, String> {
+
+    PolicyDocumentService(GenericSearchRepository<PolicyDocument, String> repository) {
+        super(repository);
+    }
 
     List<PolicyDocument> findActiveForCustomer(String customerId) {
         return findAll(q -> q.term("customerId", customerId)

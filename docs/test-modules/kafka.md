@@ -85,3 +85,11 @@ assertEquals("policy-1", event.getKey());
 ```
 
 Use Kafka only when the broker is part of the behavior being tested.
+
+## Connecting Kafka Connect
+
+The test broker also exposes `kafka:19092` on the shared container network.
+A Kafka Connect container on that network can use this address as its bootstrap
+server. With `test-postgresql` active, PostgreSQL is reachable on the same
+network. Activate `kafka` alongside `TEST_KAFKA_PROFILE` when testing the
+application's Kafka profile.

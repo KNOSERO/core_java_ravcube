@@ -1,0 +1,48 @@
+def defaultPodmanMachine = providers.gradleProperty('podmanMachine')
+        .getOrElse('podman-machine-default')
+
+def isWindowsHost = System.getProperty('os.name').toLowerCase().contains('windows')
+
+def findPodmanMachineHost = { String machineName ->
+    try {
+        def process = new ProcessBuilder(
+                'podman', 'machine', 'ssh', machineName,
+                'ip', '-4', '-o', 'addr', 'show', 'eth0')
+                .redirectErrorStream(true)
+                .start()
+
+        if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+            process.destroyForcibly()
+            logger.lifecycle("Could not query Podman machine '${machineName}'; using Testcontainers default host detection.")
+            return null
+        }
+
+        def output = process.inputStream.getText('UTF-8')
+        def address = output =~ /eth0\s+inet\s+([0-9.]+)\//
+        if (process.exitValue() == 0 && address.find()) {
+            return address.group(1)
+        }
+
+        logger.lifecycle("Could not find a running Podman machine '${machineName}'; using Testcontainers default host detection.")
+        return null
+    } catch (IOException ignored) {
+        logger.lifecycle('Podman CLI is unavailable; using Testcontainers default host detection.')
+        return null
+    }
+}
+
+tasks.withType(Test).configureEach {
+    systemProperty('podman.machine.name', defaultPodmanMachine)
+
+    doFirst {
+        if (System.getenv('TESTCONTAINERS_HOST_OVERRIDE') || !isWindowsHost) {
+            return
+        }
+
+        def host = findPodmanMachineHost(systemProperties.get('podman.machine.name'))
+        if (host != null) {
+            environment('TESTCONTAINERS_HOST_OVERRIDE', host)
+            logger.lifecycle("Using Podman machine address ${host} for Testcontainers port mappings.")
+        }
+    }
+}

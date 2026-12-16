@@ -24,7 +24,6 @@ multiple application instances.
 ```kotlin
 dependencies {
     implementation(project(":lib:idempotency:core"))
-    implementation(project(":lib:cache:api"))
     implementation(project(":lib:cache:core"))
 }
 ```

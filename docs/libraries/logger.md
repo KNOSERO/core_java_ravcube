@@ -9,18 +9,20 @@ Aplikacja korzysta z:
 
 ~~~text
 moduł aplikacji
-    -> LoggerFactory / Logger
     -> logger:core
+       -> logger:api
+       -> logger:common (LoggerFactory / Logger)
     -> Spring Commons Logging
     -> backend logowania aplikacji
 ~~~
 
 ~~~mermaid
 graph LR
-    Consumer[Moduł aplikacji] --> LoggerApi[logger:api]
-    Stream[stream] --> LoggerApi
-    Event[event] --> LoggerApi
-    LoggerCore[logger:core] --> LoggerApi
+    Consumer[Moduł aplikacji] --> LoggerCore[logger:core]
+    Stream[stream:core] --> LoggerCommon[logger:common]
+    Event[event:core] --> LoggerCommon
+    LoggerCore --> LoggerApi[logger:api]
+    LoggerCore --> LoggerCommon
     LoggerCore --> Spring[Spring logging facade]
     Spring --> Runtime[Logger runtime aplikacji]
 ~~~
@@ -31,7 +33,7 @@ Dla własnej biblioteki:
 
 ~~~kotlin
 dependencies {
-    implementation(project(":lib:logger:api"))
+    implementation(project(":lib:logger:common"))
 }
 ~~~
 
@@ -39,13 +41,12 @@ W aplikacji Spring z gotową implementacją:
 
 ~~~kotlin
 dependencies {
-    implementation(project(":lib:logger:api"))
     implementation(project(":lib:logger:core"))
 }
 ~~~
 
-Stream i Event dostarczają logger jako część własnej konfiguracji, więc aplikacja
-korzystająca z tych modułów zwykle nie musi dodawać go ręcznie.
+Event i Stream używają kontraktu z `logger:common`. Aplikacja dodaje
+`logger:core`, gdy chce domyślną implementację Spring Commons Logging.
 
 ## Pierwsze użycie
 
@@ -72,4 +73,4 @@ Aplikacja może dostarczyć własny bean LoggerFactory. Implementacja zachowuje
 poziomy debug, info, warn i error. Domyślna implementacja używa Spring Commons
 Logging, więc wybór backendu pozostaje po stronie aplikacji.
 
-Logger i LoggerFactory z logger:api nie zawierają zależności od Springa.
+`Logger` i `LoggerFactory` z `logger:common` nie zawierają zależności od Springa.

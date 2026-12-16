@@ -14,8 +14,17 @@ request-scoped security context.
 
 | Module | Responsibility |
 | --- | --- |
-| `lib:security:api` | `SecurityContext` and Keycloak client contract. |
-| `lib:security:core` | Spring Security configuration and auth endpoints. |
+| `lib:security:api` | Keycloak client contract, without implementation. |
+| `lib:security:core` | `SecurityContext`, Spring Security configuration and auth endpoints; exports API. |
+
+Applications should depend on `lib:security:core`; it exports the client
+contract from `api` and supplies the Spring Security implementation.
+
+```kotlin
+dependencies {
+    implementation(project(":lib:security:core"))
+}
+```
 
 ## SecurityContext
 

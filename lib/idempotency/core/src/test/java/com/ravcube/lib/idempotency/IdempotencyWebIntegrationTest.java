@@ -1,7 +1,7 @@
 package com.ravcube.lib.idempotency;
 
-import feign.FeignException;
 import io.github.josipmusa.idempotency.core.IdempotencyStore;
+import io.restassured.response.Response;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -15,18 +15,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
-import static com.ravcube.test.eureka.EurekaTestProfiles.TEST_EUREKA_PROFILE;
-import static com.ravcube.test.awaitility.Eventually.untilSucceeds;
-import static com.ravcube.test.awaitility.Eventually.untilThrows;
-import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static com.ravcube.test.awaitility.Eventually.untilSucceeds;
+import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
+import static io.restassured.RestAssured.given;
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-@ActiveProfiles({"redis", TEST_REDIS_PROFILE, "eureka", TEST_EUREKA_PROFILE})
+@ActiveProfiles({"redis", TEST_REDIS_PROFILE})
 @SpringBootTest(
         classes = IdempotencyWebTestApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
@@ -38,9 +36,6 @@ class IdempotencyWebIntegrationTest {
 
     private static final Duration WAIT_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration RETRY_DELAY = Duration.ofMillis(250);
-
-    @Autowired
-    private IdempotencyShotClient shotClient;
 
     @Autowired
     private IdempotencyShotController shotController;
@@ -58,45 +53,41 @@ class IdempotencyWebIntegrationTest {
         assertInstanceOf(CacheStoreIdempotencyStore.class, idempotencyStore);
         String idempotencyKey = UUID.randomUUID().toString();
 
-        ResponseEntity<String> firstResponse = untilSucceeds(
+        String firstResponse = untilSucceeds(
                 WAIT_TIMEOUT,
                 RETRY_DELAY,
-                () -> shotClient.shot(idempotencyKey, Map.of("payload", "test"))
+                () -> shot(idempotencyKey, false, Map.of("payload", "test")).then().statusCode(200).extract().asString()
         );
-        ResponseEntity<String> replayedResponse = shotClient.shot(idempotencyKey, Map.of("payload", "test"));
+        var replayedResponse = shot(idempotencyKey, false, Map.of("payload", "test"));
 
-        assertEquals(HttpStatus.OK, firstResponse.getStatusCode());
-        assertEquals(HttpStatus.OK, replayedResponse.getStatusCode());
-        assertEquals(firstResponse.getBody(), replayedResponse.getBody());
-        assertEquals("true", replayedResponse.getHeaders().getFirst("Idempotent-Replayed"));
+        assertEquals(firstResponse, replayedResponse.then().statusCode(200).extract().asString());
+        assertEquals("true", replayedResponse.header("Idempotent-Replayed"));
         assertEquals(1, shotController.invocations());
     }
 
     @Test
     void shouldExecuteAgainWhenIdempotencyKeyIsDifferent() {
-        ResponseEntity<String> firstResponse = untilSucceeds(
+        var firstResponse = untilSucceeds(
                 WAIT_TIMEOUT,
                 RETRY_DELAY,
-                () -> shotClient.shot(UUID.randomUUID().toString(), Map.of("payload", "test"))
+                () -> shot(UUID.randomUUID().toString(), false, Map.of("payload", "test"))
         );
-        ResponseEntity<String> secondResponse = shotClient.shot(UUID.randomUUID().toString(), Map.of("payload", "test"));
+        var secondResponse = shot(UUID.randomUUID().toString(), false, Map.of("payload", "test"));
 
-        assertEquals(HttpStatus.OK, firstResponse.getStatusCode());
-        assertEquals(HttpStatus.OK, secondResponse.getStatusCode());
+        assertEquals(200, firstResponse.statusCode());
+        assertEquals(200, secondResponse.statusCode());
         assertEquals(2, shotController.invocations());
     }
 
     @Test
     void shouldRejectIdempotentEndpointWithoutIdempotencyKey() {
-        FeignException exception = untilThrows(
+        int status = untilSucceeds(
                 WAIT_TIMEOUT,
                 RETRY_DELAY,
-                FeignException.class,
-                () -> shotClient.shotWithoutIdempotencyKey(Map.of("payload", "test")),
-                feignException -> feignException.status() == 422
+                () -> shot(null, false, Map.of("payload", "test")).statusCode()
         );
 
-        assertEquals(422, exception.status());
+        assertEquals(422, status);
         assertEquals(0, shotController.invocations());
     }
 
@@ -104,21 +95,19 @@ class IdempotencyWebIntegrationTest {
     void shouldRejectSameIdempotencyKeyWithDifferentPayload() {
         String idempotencyKey = UUID.randomUUID().toString();
 
-        ResponseEntity<String> firstResponse = untilSucceeds(
+        int firstStatus = untilSucceeds(
                 WAIT_TIMEOUT,
                 RETRY_DELAY,
-                () -> shotClient.shot(idempotencyKey, Map.of("payload", "first"))
+                () -> shot(idempotencyKey, false, Map.of("payload", "first")).statusCode()
         );
-        FeignException exception = untilThrows(
+        int secondStatus = untilSucceeds(
                 WAIT_TIMEOUT,
                 RETRY_DELAY,
-                FeignException.class,
-                () -> shotClient.shot(idempotencyKey, Map.of("payload", "second")),
-                feignException -> feignException.status() == 422
+                () -> shot(idempotencyKey, false, Map.of("payload", "second")).statusCode()
         );
 
-        assertEquals(HttpStatus.OK, firstResponse.getStatusCode());
-        assertEquals(422, exception.status());
+        assertEquals(200, firstStatus);
+        assertEquals(422, secondStatus);
         assertEquals(1, shotController.invocations());
     }
 
@@ -127,7 +116,7 @@ class IdempotencyWebIntegrationTest {
         untilSucceeds(
                 WAIT_TIMEOUT,
                 RETRY_DELAY,
-                () -> shotClient.shot(UUID.randomUUID().toString(), Map.of("payload", "warm-up"))
+                () -> shot(UUID.randomUUID().toString(), false, Map.of("payload", "warm-up")).statusCode()
         );
         shotController.reset();
 
@@ -135,41 +124,29 @@ class IdempotencyWebIntegrationTest {
         CountDownLatch startLatch = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
-            Callable<ShotResult> shot = () -> {
+            Callable<Integer> shot = () -> {
                 startLatch.await();
-                return callSlowShot(idempotencyKey, Map.of("payload", "test"));
+                return shot(idempotencyKey, true, Map.of("payload", "test")).statusCode();
             };
-            List<Future<ShotResult>> futures = List.of(executor.submit(shot), executor.submit(shot));
+            List<Future<Integer>> futures = List.of(executor.submit(shot), executor.submit(shot));
 
             startLatch.countDown();
 
-            List<ShotResult> results = List.of(futures.get(0).get(), futures.get(1).get());
+            List<Integer> results = List.of(futures.get(0).get(), futures.get(1).get());
 
-            assertEquals(1, results.stream().filter(ShotResult::isOk).count());
-            assertEquals(1, results.stream().filter(result -> result.hasStatus(503)).count());
+            assertEquals(1, results.stream().filter(status -> status == 200).count());
+            assertEquals(1, results.stream().filter(status -> status == 503).count());
             assertEquals(1, shotController.invocations());
         } finally {
             executor.shutdownNow();
         }
     }
 
-    private ShotResult callSlowShot(String idempotencyKey, Map<String, String> payload) {
-        try {
-            ResponseEntity<String> response = shotClient.slowShot(idempotencyKey, true, payload);
-            return new ShotResult(response.getStatusCode().value());
-        } catch (FeignException exception) {
-            return new ShotResult(exception.status());
+    private Response shot(String key, boolean slow, Map<String, String> payload) {
+        var request = given().port(18081).contentType(APPLICATION_JSON_VALUE).header("X-Test-Slow", slow).body(payload);
+        if (key != null) {
+            request.header("Idempotency-Key", key);
         }
-    }
-
-    private record ShotResult(int status) {
-
-        boolean isOk() {
-            return hasStatus(200);
-        }
-
-        boolean hasStatus(int expectedStatus) {
-            return status == expectedStatus;
-        }
+        return request.post("/shots");
     }
 }

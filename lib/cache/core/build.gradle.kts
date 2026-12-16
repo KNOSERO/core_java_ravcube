@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    api(project(":lib:cache:api"))
+    implementation(project(":lib:cache:common"))
     implementation(libs.spring.data.redis)
 
     testImplementation(project(":test:awaitility"))

@@ -4,7 +4,7 @@ import com.ravcube.lib.event.DomainEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 
-class SpringPublisher<E extends DomainEvent> {
+public abstract class SpringPublisher<E extends DomainEvent> {
 
     private ApplicationEventPublisher applicationEventPublisher;
 

@@ -15,6 +15,7 @@ module.exports = {
       items: [
         'libraries/common',
         'libraries/cache',
+        'libraries/pubsub',
         'libraries/idempotency',
         'libraries/data',
         'libraries/search',
