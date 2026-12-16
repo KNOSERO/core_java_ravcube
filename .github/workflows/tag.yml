@@ -1,0 +1,103 @@
+name: Create version tag
+
+on:
+  push:
+    branches:
+      - develop
+      - master
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  tag:
+    name: Tag merged version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - name: Checkout full history and tags
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check whether this push merged a pull request
+        id: merged
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5; do
+            pulls=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
+            if jq -e --arg branch "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" \
+              'any(.[]; .merged_at != null and .base.ref == $branch and .merge_commit_sha == $sha)' <<< "$pulls" > /dev/null; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+
+      - name: Create next version tag
+        id: tag
+        if: steps.merged.outputs.merged == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [[ "$GITHUB_REF_NAME" == "develop" ]]; then
+            prerelease=true
+          else
+            prerelease=false
+          fi
+
+          for attempt in 1 2 3 4 5; do
+            git fetch --tags origin
+
+            # Reuse the tag if this workflow is rerun for the same branch and commit.
+            for existing in $(git tag --points-at HEAD --list 'v*'); do
+              subject=$(git for-each-ref --format='%(contents:subject)' "refs/tags/$existing")
+              if [[ "$subject" == "Release $existing ($GITHUB_REF_NAME)" ]]; then
+                echo "tag=$existing" >> "$GITHUB_OUTPUT"
+                echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            done
+
+            latest=$(git tag --list 'v[0-9]*' --sort=-version:refname | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found { print; found=1 }')
+            current="${latest#v}"
+            current="${current:-1.0.0}"
+            IFS=. read -r major minor patch <<< "$current"
+
+            if [[ "$GITHUB_REF_NAME" == "develop" ]]; then
+              minor=$((minor + 1))
+            else
+              major=$((major + 1))
+              minor=0
+            fi
+            tag="v$major.$minor.0"
+            git tag -a "$tag" -m "Release $tag ($GITHUB_REF_NAME)"
+            if git push origin "refs/tags/$tag"; then
+              echo "tag=$tag" >> "$GITHUB_OUTPUT"
+              echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git tag -d "$tag"
+            sleep 2
+          done
+          echo "Could not push a version tag" >&2
+          exit 1
+
+  release:
+    name: Build and publish tagged version
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+      prerelease: ${{ needs.tag.outputs.prerelease == 'true' }}
