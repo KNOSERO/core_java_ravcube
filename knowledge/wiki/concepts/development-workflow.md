@@ -52,6 +52,9 @@ zmienić przez `-PdocsPort=...`.
 [CI](../../../.github/workflows/ci.yml) uruchamia `check` na PR-ach
 na Javie 21. Testy integracyjne korzystają z Dockera
 dostępnego na runnerze Ubuntu.
+Skrypt [Gradle w CI](../../../scripts/ci-gradle.sh) ponawia build maksymalnie
+trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończą
+zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
 [Tagowanie](../../../.github/workflows/tag.yml) rozpoznaje merge PR na podstawie
 commitu i API GitHub. Od ostatniego tagu `vMAJOR.MINOR.PATCH` merge do

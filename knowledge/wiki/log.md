@@ -1,5 +1,10 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] ci | Ponawianie błędów serwera zależności
+
+Po odpowiedzi Maven Central 429 workflow CI i wydania ponawiają Gradle
+z ograniczonym opóźnieniem. Sprawdzono ponowienie na symulowanej odpowiedzi 429.
+
 ## [2026-12-16] ci | Dodano GitHub Actions
 
 CI sprawdza PR-y. Merge do develop lub master tworzy tag, z którego budowane są

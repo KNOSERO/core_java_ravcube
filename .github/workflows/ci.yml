@@ -37,4 +37,4 @@ jobs:
         run: sudo sysctl -w vm.max_map_count=262144
 
       - name: Run checks and tests
-        run: ./gradlew --no-daemon check
+        run: bash scripts/ci-gradle.sh check

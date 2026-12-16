@@ -55,7 +55,7 @@ jobs:
       - name: Build libraries
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: ./gradlew --no-daemon assemble "-PreleaseVersion=$RELEASE_VERSION"
+        run: bash scripts/ci-gradle.sh assemble "-PreleaseVersion=$RELEASE_VERSION"
 
       - name: Package library artifacts
         env:
