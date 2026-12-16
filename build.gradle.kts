@@ -1,8 +1,44 @@
 val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.0.0-SNAPSHOT")
+val springBootVersion = providers.gradleProperty("springBootVersion")
+    .orElse(libs.versions.spring.boot)
+val springCloudVersion = providers.gradleProperty("springCloudVersion")
+    .orElse(libs.versions.spring.cloud)
 
 allprojects {
     version = releaseVersion.get()
+    repositories {
+        mavenCentral()
+    }
     apply(from = rootProject.file("gradle/podman-testcontainers.gradle"))
+
+    pluginManager.withPlugin("java") {
+        extensions.configure<JavaPluginExtension> {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+        }
+
+        // Build and test against the selected Spring versions without exporting them.
+        val springBaseline = configurations.create("springBaseline") {
+            isCanBeConsumed = false
+            isCanBeResolved = false
+        }
+        dependencies {
+            add(springBaseline.name, enforcedPlatform("org.springframework.boot:spring-boot-dependencies:${springBootVersion.get()}"))
+            add(springBaseline.name, platform("org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion.get()}"))
+            add("testImplementation", libs.junit.jupiter)
+            add("testRuntimeOnly", libs.junit.launcher)
+        }
+        configurations.matching { configuration ->
+            configuration.name in setOf(
+                "compileClasspath", "runtimeClasspath", "annotationProcessor",
+                "testCompileClasspath", "testRuntimeClasspath", "testAnnotationProcessor"
+            )
+        }.configureEach {
+            extendsFrom(springBaseline)
+        }
+        tasks.withType<Test>().configureEach {
+            useJUnitPlatform()
+        }
+    }
 }
 
 val docsPort = providers.gradleProperty("docsPort").orElse("3000")

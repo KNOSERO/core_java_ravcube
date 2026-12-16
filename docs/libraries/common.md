@@ -6,11 +6,11 @@
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib:common:1.2.3")
+    implementation("com.ravcube.jcube.lib:common")
 }
 ```
 
-Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
+Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
 
 ## Użycie
 

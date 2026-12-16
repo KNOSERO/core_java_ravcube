@@ -6,11 +6,11 @@ Pomaga budować repozytoria JPA i wyszukiwać dane przez QueryDSL oraz Blaze Ent
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib:data:1.2.3")
+    implementation("com.ravcube.jcube.lib:data")
 }
 ```
 
-Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
+Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
 
 ## Użycie
 

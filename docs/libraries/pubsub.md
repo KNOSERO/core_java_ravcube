@@ -6,11 +6,11 @@ Rozsyła tekstowe sygnały do aktywnych subskrybentów Redis. Włącz profil `re
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib.pubsub:api:1.2.3")
+    implementation("com.ravcube.jcube.lib.pubsub:api")
 }
 ```
 
-Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
+Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
 
 ## Użycie
 

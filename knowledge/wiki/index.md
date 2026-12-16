@@ -1,7 +1,7 @@
 # Indeks bazy wiedzy
 
 Wiki obejmuje dwa powiązane tematy: wzorzec osobistej bazy wiedzy utrzymywanej
-przez LLM oraz repozytorium `core_java_ravcube`. Strony projektu opierają się
+przez LLM oraz repozytorium `jcube`. Strony projektu opierają się
 bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 [zaimportowany tekst źródłowy](sources/llm-maintained-knowledge-bases.md).
 
@@ -44,6 +44,8 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
   Testcontainers, integracje Redis/SSE i moduły `test:*`.
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
   przestrzeń nazw, GitHub Actions, wersjonowanie, publikacja Maven i Pages.
+- [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
+  wersji JCube i testy wersji Spring Boot oraz Cloud.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
   między instancjami, Redis Pub/Sub i dostarczanie SSE.
 - [Trwała publikacja Event](concepts/event-outbox.md) — transakcyjny outbox

@@ -9,8 +9,6 @@ dependencies {
     implementation(project(":lib:outbox:common"))
     implementation(project(":lib:logger:api"))
     api(libs.spring.context)
-
-    testImplementation(libs.junit.jupiter)
     testImplementation(project(":lib:event:core"))
     testImplementation(project(":lib:outbox:api"))
     testImplementation(project(":lib:outbox:core"))
@@ -22,5 +20,4 @@ dependencies {
     testImplementation(libs.spring.jdbc)
     testImplementation(libs.spring.test)
     testImplementation(libs.spring.tx)
-    testRuntimeOnly(libs.junit.launcher)
 }

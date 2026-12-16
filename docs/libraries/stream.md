@@ -6,11 +6,11 @@ Wysyła do przeglądarki sygnał o zmianie zasobu przez SSE. Klient pobiera aktu
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib.stream:api:1.2.3")
+    implementation("com.ravcube.jcube.lib.stream:api")
 }
 ```
 
-Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
+Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
 
 ## Użycie
 

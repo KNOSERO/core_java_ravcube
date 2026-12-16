@@ -1,0 +1,54 @@
+plugins {
+    java
+}
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+}
+
+val boot = providers.gradleProperty("springBootVersion").get()
+val cloud = providers.gradleProperty("springCloudVersion").get()
+val repository = providers.gradleProperty("jcubeRepository").get()
+
+repositories {
+    maven {
+        url = uri(repository)
+        if (providers.gradleProperty("useMavenPom").isPresent) {
+            metadataSources {
+                mavenPom()
+                artifact()
+                ignoreGradleMetadataRedirection()
+            }
+        }
+    }
+    mavenCentral()
+}
+
+val expectedSpring by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+dependencies {
+    implementation(enforcedPlatform("org.springframework.boot:spring-boot-dependencies:$boot"))
+    implementation(enforcedPlatform("org.springframework.cloud:spring-cloud-dependencies:$cloud"))
+    implementation(platform("com.ravcube.jcube:bom:1.2.3"))
+    implementation("com.ravcube.jcube.lib.cache:api")
+    implementation("com.ravcube.jcube.lib.event:api")
+    implementation("com.ravcube.jcube.lib.eureka:api")
+    add(expectedSpring.name, platform("org.springframework.boot:spring-boot-dependencies:$boot"))
+    add(expectedSpring.name, "org.springframework:spring-context")
+}
+
+tasks.register("verifySpringSelection") {
+    dependsOn(tasks.compileJava)
+    doLast {
+        fun springVersion(configuration: Configuration) = configuration.incoming.resolutionResult
+            .allComponents.mapNotNull { it.moduleVersion }
+            .single { it.group == "org.springframework" && it.name == "spring-context" }.version
+        val expected = springVersion(expectedSpring)
+        val actual = springVersion(configurations.runtimeClasspath.get())
+        check(actual == expected) { "Expected spring-context $expected, got $actual" }
+        println("JCube consumer resolved spring-context $actual for Boot $boot")
+    }
+}

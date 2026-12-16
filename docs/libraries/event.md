@@ -6,11 +6,11 @@ Przekazuje zdarzenia lokalnie po zakończeniu transakcji lub przez Kafka. Do trw
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib.event:api:1.2.3")
+    implementation("com.ravcube.jcube.lib.event:api")
 }
 ```
 
-Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
+Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
 
 ## Użycie
 

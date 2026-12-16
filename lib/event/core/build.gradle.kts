@@ -12,8 +12,5 @@ dependencies {
     api(libs.spring.context)
     api(libs.spring.kafka)
     api(libs.spring.tx)
-
-    testImplementation(libs.junit.jupiter)
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-    testRuntimeOnly(libs.junit.launcher)
 }

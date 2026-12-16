@@ -50,7 +50,8 @@ zmienić przez `-PdocsPort=...`.
 ## GitHub Actions
 
 [CI](../../../.github/workflows/ci.yml) uruchamia `check` na PR-ach
-na Javie 21. Testy integracyjne korzystają z Dockera
+na Javie 21 dla dwóch par Spring Boot i Cloud. Sprawdza też opublikowany
+BOM JCube w niezależnych projektach Gradle i Maven. Testy integracyjne korzystają z Dockera
 dostępnego na runnerze Ubuntu.
 Podsumowanie przebiegu zawiera wynik `check` oraz liczbę testów zaliczonych,
 niezaliczonych i pominiętych z raportów JUnit XML.
@@ -66,7 +67,7 @@ mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
 
 [Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
 tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
-`lib` do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven
+ `lib` i BOM do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven
 ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
 modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięty ręcznie
 również uruchamia build.

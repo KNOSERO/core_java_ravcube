@@ -17,9 +17,22 @@ concurrency:
 
 jobs:
   test:
-    name: Gradle check
+    name: Spring Boot ${{ matrix.boot }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - boot: '3.4.0'
+            cloud: '2024.0.0'
+          - boot: '3.4.12'
+            cloud: '2024.0.3'
+          - boot: '3.5.6'
+            cloud: '2025.0.1'
+    env:
+      SPRING_BOOT_VERSION: ${{ matrix.boot }}
+      SPRING_CLOUD_VERSION: ${{ matrix.cloud }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -38,7 +51,13 @@ jobs:
 
       - name: Run checks and tests
         id: gradle
-        run: bash scripts/ci-gradle.sh check
+        run: |
+          bash scripts/ci-gradle.sh check \
+            "-PspringBootVersion=$SPRING_BOOT_VERSION" "-PspringCloudVersion=$SPRING_CLOUD_VERSION"
+
+      - name: Verify published JCube BOM
+        if: steps.gradle.outcome == 'success'
+        run: bash scripts/verify-published-bom.sh "$SPRING_BOOT_VERSION" "$SPRING_CLOUD_VERSION"
 
       - name: Summarize test results
         if: always()

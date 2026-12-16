@@ -19,6 +19,14 @@ Przeniesiono źródła Java i Kotlin oraz zaktualizowano importy, rejestrację
 Springa, konfigurację Kafka, grupy Maven i dokumentację. Pełne zadanie
 `check` oraz kompilacja testów zakończyły się powodzeniem.
 
+## [2026-12-16] Gradle | BOM JCube i testy zgodności Spring
+
+Uproszczono konfigurację Gradle i katalog wersji. Dodano publikowany BOM JCube,
+testy klientów Gradle i Maven oraz macierz Spring Boot/Cloud i ręczny workflow
+zgodności. Pełne testy przeszły lokalnie dla Boot 3.4.0, 3.4.12 i 3.5.6.
+Szczegóły i ograniczenia zakresu opisuje
+[strona zgodności](concepts/spring-compatibility.md).
+
 ## [2026-12-16] wydania | Publikacja Maven z tagów
 
 Workflow wydania publikuje moduły bibliotek do GitHub Packages. Lokalna

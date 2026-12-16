@@ -9,11 +9,11 @@ i ustaw `ravcube.search.base-packages` na pakiet repozytoriów aplikacji.
 
 ```kotlin
 dependencies {
-    implementation("com.ravcube.jcube.lib.search:api:1.2.3")
+    implementation("com.ravcube.jcube.lib.search:api")
 }
 ```
 
-Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
+Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
 
 ## Użycie
 
