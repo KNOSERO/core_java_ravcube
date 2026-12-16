@@ -79,6 +79,7 @@ spring-devtools = { module = "org.springframework.boot:spring-boot-devtools", ve
 spring-context = { module = "org.springframework:spring-context", version.ref = "spring-framework" }
 spring-jcl = { module = "org.springframework:spring-jcl", version.ref = "spring-framework" }
 spring-kafka = { module = "org.springframework.kafka:spring-kafka", version.ref = "spring-kafka" }
+spring-jdbc = { module = "org.springframework:spring-jdbc", version.ref = "spring-framework" }
 spring-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "spring-boot" }
 spring-tx = { module = "org.springframework:spring-tx", version.ref = "spring-framework" }
 spring-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "spring-boot" }

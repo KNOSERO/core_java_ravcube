@@ -10,6 +10,14 @@ import org.springframework.kafka.core.KafkaTemplate;
 import java.time.Duration;
 import java.util.Objects;
 
+/**
+ * Publishes directly to Kafka after database commit. A process failure between the commit and the
+ * Kafka acknowledgement can lose the event. Use {@code DefaultOutboxKafkaPublisher} from
+ * {@code lib:outbox} for durable delivery through EventPublisher.
+ *
+ * @deprecated Direct Kafka publishing is not crash-safe; use {@code DefaultOutboxKafkaPublisher}.
+ */
+@Deprecated(forRemoval = false)
 public class DefaultKafkaPublisher<E extends DomainEvent> extends AbstractCommitPublisher<E> {
 
     private KafkaPublishSupport<E> kafkaPublisher;

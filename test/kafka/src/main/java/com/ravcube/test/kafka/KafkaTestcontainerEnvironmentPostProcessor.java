@@ -1,6 +1,7 @@
 package com.ravcube.test.kafka;
 
 import com.ravcube.test.common.container.SharedContainer;
+import com.ravcube.test.common.container.TestContainerNetwork;
 import com.ravcube.test.common.env.BaseTestcontainerEnvironmentPostProcessor;
 import java.util.Map;
 import org.springframework.core.env.ConfigurableEnvironment;
@@ -55,7 +56,9 @@ public final class KafkaTestcontainerEnvironmentPostProcessor
 
     @Override
     protected ConfluentKafkaContainer createContainer(String imageName) {
-        return new ConfluentKafkaContainer(DockerImageName.parse(imageName));
+        return new ConfluentKafkaContainer(DockerImageName.parse(imageName))
+                .withNetwork(TestContainerNetwork.get())
+                .withListener("kafka:19092");
     }
 
     @Override

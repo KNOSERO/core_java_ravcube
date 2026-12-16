@@ -8,6 +8,14 @@ import org.springframework.kafka.core.KafkaTemplate;
 
 import java.util.Objects;
 
+/**
+ * Publishes directly to Kafka after rollback. A process failure before the Kafka send can lose the
+ * rollback notification. Use {@code DefaultOutboxKafkaRollbackPublisher} from
+ * {@code lib:outbox}; it persists rollback events and recovers pending attempts after a crash.
+ *
+ * @deprecated Direct Kafka publishing is not crash-safe; use {@code DefaultOutboxKafkaRollbackPublisher}.
+ */
+@Deprecated(forRemoval = false)
 public class DefaultKafkaRollbackPublisher<E extends DomainEvent> extends AbstractRollbackPublisher<E> {
 
     private KafkaPublishSupport<E> kafkaPublisher;

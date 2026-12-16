@@ -6,7 +6,7 @@ import com.ravcube.lib.event.routing.EventTypes;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-abstract class AbstractRollbackPublisher<E extends DomainEvent>
+public abstract class AbstractRollbackPublisher<E extends DomainEvent>
     extends SpringPublisher<E> implements AbstractEventPublisher<E> {
 
     @Override
