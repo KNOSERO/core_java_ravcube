@@ -1,2 +1,2 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
-com.ravcube.test.redis.RedisTestEnvironmentPostProcessor
+com.ravcube.jcube.test.redis.RedisTestEnvironmentPostProcessor

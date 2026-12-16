@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] pakiety | Zmieniono przestrzeń nazw na com.ravcube.jcube
+
+Przeniesiono źródła Java i Kotlin oraz zaktualizowano importy, rejestrację
+Springa, konfigurację Kafka, grupy Maven i dokumentację. Pełne zadanie
+`check` oraz kompilacja testów zakończyły się powodzeniem.
+
 ## [2026-12-16] wydania | Publikacja Maven z tagów
 
 Workflow wydania publikuje moduły bibliotek do GitHub Packages. Lokalna

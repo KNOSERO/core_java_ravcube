@@ -19,7 +19,7 @@ dependencies {
 ## Activate profiles
 
 ```java
-import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
+import static com.ravcube.jcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
 
 @SpringBootTest
 @ActiveProfiles({"redis", TEST_REDIS_PROFILE})

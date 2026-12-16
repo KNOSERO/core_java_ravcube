@@ -33,8 +33,8 @@ Event/Kafka do refreshy SSE.
 W konfiguracji aplikacji zaimportuj jawnie konfiguracje Stream i Logger:
 
 ~~~java
-import com.ravcube.lib.logger.LoggerConfiguration;
-import com.ravcube.lib.stream.config.StreamApiConfiguration;
+import com.ravcube.jcube.lib.logger.LoggerConfiguration;
+import com.ravcube.jcube.lib.stream.config.StreamApiConfiguration;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 

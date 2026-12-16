@@ -50,8 +50,8 @@ dependencies {
 W konfiguracji aplikacji zaimportuj publiczny punkt wejścia Eventu:
 
 ~~~java
-import com.ravcube.lib.event.publisher.ConfigRoutingEventPublisher;
-import com.ravcube.lib.logger.core.LoggerConfiguration;
+import com.ravcube.jcube.lib.event.publisher.ConfigRoutingEventPublisher;
+import com.ravcube.jcube.lib.logger.core.LoggerConfiguration;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
@@ -67,7 +67,7 @@ Jeżeli aplikacja korzysta z listenerów transportu Kafka, dołącz również ic
 opcjonalną konfigurację:
 
 ~~~java
-import com.ravcube.lib.event.config.ConfigKafkaEventListeners;
+import com.ravcube.jcube.lib.event.config.ConfigKafkaEventListeners;
 import org.springframework.context.annotation.Import;
 
 @Import(ConfigKafkaEventListeners.class)
@@ -94,8 +94,8 @@ bezpośrednio z adapterów Kafka.
 3. Opublikuj zdarzenie wewnątrz transakcji przez EventPublisher.
 
 ~~~java
-import com.ravcube.lib.event.DomainEvent;
-import com.ravcube.lib.event.annotation.Topic;
+import com.ravcube.jcube.lib.event.DomainEvent;
+import com.ravcube.jcube.lib.event.annotation.Topic;
 
 @Topic("policy.created")
 public record PolicyCreated(String policyId) implements DomainEvent {
@@ -110,8 +110,8 @@ public record PolicyCreated(String policyId) implements DomainEvent {
 Poniższa para obsługuje zdarzenie lokalnie po zatwierdzeniu transakcji:
 
 ~~~java
-import com.ravcube.lib.event.listener.DefaultCommitListener;
-import com.ravcube.lib.event.publisher.DefaultCommitPublisher;
+import com.ravcube.jcube.lib.event.listener.DefaultCommitListener;
+import com.ravcube.jcube.lib.event.publisher.DefaultCommitPublisher;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -129,7 +129,7 @@ class PolicyCreatedListener extends DefaultCommitListener<PolicyCreated> {
 ~~~
 
 ~~~java
-import com.ravcube.lib.event.api.EventPublisher;
+import com.ravcube.jcube.lib.event.api.EventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -317,8 +317,8 @@ spring:
 Dla komunikacji przez Kafka rejestruj publisher oraz listener w tym profilu:
 
 ~~~java
-import com.ravcube.lib.event.listener.DefaultKafkaCommitListener;
-import com.ravcube.lib.event.publisher.DefaultKafkaPublisher;
+import com.ravcube.jcube.lib.event.listener.DefaultKafkaCommitListener;
+import com.ravcube.jcube.lib.event.publisher.DefaultKafkaPublisher;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -395,7 +395,7 @@ DomainEvent, @Topic i EventPublisher zachowały nazwy pakietów. Moduł domenowy
 zależy od event:common. Aplikacja używa event:api, który dostarcza gotowe klasy
 publisherów i listenerów oraz runtime z event:core.
 Import EventPublishera pozostaje bez zmian:
-com.ravcube.lib.event.api.EventPublisher. Poprzedni import z błędnie nazwanej
+com.ravcube.jcube.lib.event.api.EventPublisher. Poprzedni import z błędnie nazwanej
 paczki inteface jest zachowany jako przestarzały alias do stopniowej migracji.
 
 Niskopoziomowe SPI routingu należy do event:common. Implementacje

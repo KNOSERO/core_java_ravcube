@@ -1,2 +1,2 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
-com.ravcube.test.elasticsearch.ElasticsearchTestEnvironmentPostProcessor
+com.ravcube.jcube.test.elasticsearch.ElasticsearchTestEnvironmentPostProcessor

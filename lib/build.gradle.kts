@@ -183,7 +183,7 @@ val forbiddenCommonDependencyGroups = setOf(
 
 subprojects {
     val modulePath = path.removePrefix(":lib:").split(':')
-    group = (listOf("com.ravcube.lib") + modulePath.dropLast(1)).joinToString(".")
+    group = (listOf("com.ravcube.jcube.lib") + modulePath.dropLast(1)).joinToString(".")
     version = providers.gradleProperty("releaseVersion").orElse("1.0.0-SNAPSHOT").get()
 
     val library = this

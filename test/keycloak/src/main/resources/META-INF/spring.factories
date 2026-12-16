@@ -1,2 +1,2 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
-com.ravcube.test.keycloak.KeycloakTestEnvironmentPostProcessor
+com.ravcube.jcube.test.keycloak.KeycloakTestEnvironmentPostProcessor

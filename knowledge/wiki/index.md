@@ -37,7 +37,7 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
   Testcontainers, integracje Redis/SSE i moduły `test:*`.
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
-  GitHub Actions, wersjonowanie, publikacja Maven i Docusaurus.
+  przestrzeń nazw, GitHub Actions, wersjonowanie, publikacja Maven i Docusaurus.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
   między instancjami, Redis Pub/Sub i dostarczanie SSE.
 - [Trwała publikacja Event](concepts/event-outbox.md) — transakcyjny outbox

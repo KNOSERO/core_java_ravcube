@@ -61,7 +61,7 @@ ravcube.data.base-packages
 Default:
 
 ```text
-com.ravcube
+com.ravcube.jcube
 ```
 
 Set this property when an application keeps repositories or entity views outside

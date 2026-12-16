@@ -19,7 +19,7 @@ dependencies {
 ## Profile
 
 ```java
-import static com.ravcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
+import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
 
 @ActiveProfiles({"postgresql", TEST_POSTGRESQL_PROFILE})
 ```

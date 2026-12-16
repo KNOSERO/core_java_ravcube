@@ -36,7 +36,7 @@ fi
 
 IMAGE="core-java-ravcube-docs:local"
 CONTAINER_NAME="core-java-ravcube-docs-dev"
-CONTAINER_LABEL="com.ravcube.docs=core-java-ravcube"
+CONTAINER_LABEL="com.ravcube.jcube.docs=core-java-ravcube"
 WORKSPACE_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 test_container_command() {

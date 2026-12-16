@@ -1,2 +1,2 @@
 org.springframework.boot.env.EnvironmentPostProcessor=\
-com.ravcube.test.eureka.EurekaTestEnvironmentPostProcessor
+com.ravcube.jcube.test.eureka.EurekaTestEnvironmentPostProcessor

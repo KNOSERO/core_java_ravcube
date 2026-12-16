@@ -65,5 +65,5 @@ a moduł outbox sam rejestruje connector.
 - [Test common](../../../docs/test-modules/common.md)
 - [Awaitility](../../../docs/test-modules/awaitility.md)
 - [Stream](../../../docs/libraries/stream.md)
-- [Integracja HTTP Idempotency](../../../lib/idempotency/core/src/test/java/com/ravcube/lib/idempotency/IdempotencyWebIntegrationTest.java)
-- [Integracja HTTP Security](../../../lib/security/core/src/test/java/com/ravcube/lib/security/test/SecurityApiContainerIntegrationTest.java)
+- [Integracja HTTP Idempotency](../../../lib/idempotency/core/src/test/java/com/ravcube/jcube/lib/idempotency/IdempotencyWebIntegrationTest.java)
+- [Integracja HTTP Security](../../../lib/security/core/src/test/java/com/ravcube/jcube/lib/security/test/SecurityApiContainerIntegrationTest.java)

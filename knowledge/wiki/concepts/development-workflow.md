@@ -67,9 +67,13 @@ mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
 [Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
 tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
 `lib` do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven
-ma postać `com.ravcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
-modułowi. Moduły bez rodziny używają `com.ravcube.lib`. Tag wypchnięty ręcznie
+ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
+modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięty ręcznie
 również uruchamia build.
+
+Pakiety kodu bibliotek i modułów testowych zaczynają się od
+`com.ravcube.jcube`. Zmiana przestrzeni nazw wymaga aktualizacji importów oraz
+metadanych Spring i konfiguracji zaufanych pakietów Kafka.
 
 Konfiguracja konsumenta Maven znajduje się w
 [Getting Started](../../../docs/getting-started/index.md). Publikacja wymaga

@@ -32,7 +32,7 @@ dependencies {
 ## Activate profiles
 
 ```java
-import static com.ravcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
+import static com.ravcube.jcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
 
 @SpringBootTest
 @ActiveProfiles({"kafka", TEST_KAFKA_PROFILE})
@@ -60,7 +60,7 @@ Override properties:
 
 The test profile also sets Kafka listener startup to `true`, uses
 `event-core-kafka-test` as the group id, starts from `earliest`, and trusts
-`com.ravcube.lib.*` JSON packages.
+`com.ravcube.jcube.lib.*` JSON packages.
 
 ## Good use cases
 

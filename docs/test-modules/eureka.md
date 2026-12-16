@@ -20,7 +20,7 @@ dependencies {
 ## Profile
 
 ```java
-import static com.ravcube.test.eureka.EurekaTestProfiles.TEST_EUREKA_PROFILE;
+import static com.ravcube.jcube.test.eureka.EurekaTestProfiles.TEST_EUREKA_PROFILE;
 
 @ActiveProfiles({"eureka", TEST_EUREKA_PROFILE})
 ```

@@ -26,7 +26,7 @@ dependencies {
 Then enable profiles in tests:
 
 ```java
-import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
+import static com.ravcube.jcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
 
 @ActiveProfiles({"redis", TEST_REDIS_PROFILE})
 @SpringBootTest
@@ -51,7 +51,7 @@ dependency to your Maven `pom.xml`.
 
 <dependencies>
   <dependency>
-    <groupId>com.ravcube.lib.cache</groupId>
+    <groupId>com.ravcube.jcube.lib.cache</groupId>
     <artifactId>api</artifactId>
     <version>1.2.3</version>
   </dependency>
@@ -74,9 +74,9 @@ username and a token with package read access.
 </settings>
 ```
 
-For other modules, use `com.ravcube.lib.<family>` as the group and the module
-name as the artifact, for example `com.ravcube.lib.event:api`. Modules directly
-under `lib` use the group `com.ravcube.lib`.
+For other modules, use `com.ravcube.jcube.lib.<family>` as the group and the module
+name as the artifact, for example `com.ravcube.jcube.lib.event:api`. Modules directly
+under `lib` use the group `com.ravcube.jcube.lib`.
 
 ## What not to do
 
