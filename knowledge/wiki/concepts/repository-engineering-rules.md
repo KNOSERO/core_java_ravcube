@@ -42,12 +42,14 @@ W rodzinie trójmodułowej:
 - `common` zawiera publiczne kontrakty neutralne transportowo; nie zależy od
   własnego `core` ani `api` i nie zawiera implementacji Spring, Kafka, HTTP,
   persistence ani transportu.
-- `core` zawiera implementację i adaptery; zależy od własnego `common`, nigdy
-  od własnego `api` ani `core` innej biblioteki.
-- `api` jest punktem wejścia konsumenta; składa `core` i `common` oraz eksportuje
-  publiczne punkty rozszerzeń.
+- `api` jest publiczną fasadą kompozycyjną; zależy od własnego `common` przez
+  `api(...)` i od własnego `core` przez `implementation(...)`.
+- `core` zawiera implementację i adaptery; zależy od własnego `common` przez
+  `implementation(...)`, nigdy od własnego `api` ani `core` innej biblioteki.
 
-Kierunek zależności: `api -> core`, `api -> common`, `core -> common`. Biblioteki
+Kierunek zależności: `api -> core`, `api -> common`, `core -> common`.
+Integracje między rodzinami używają `implementation(project(":lib:<rodzina>:api"))`.
+Konsument dodaje moduł `api`, aby otrzymać fasadę i runtime implementacji. Biblioteki
 jednomodułowe są właściwe, gdy podział tworzyłby puste warstwy. Istniejące
 biblioteki dwumodułowe zachowują obecny kontrakt do dedykowanej migracji. Jeśli
 dwa moduły mogą posiadać zmianę, wybierz ten bliższy stabilnemu kontraktowi.
@@ -60,8 +62,8 @@ dwa moduły mogą posiadać zmianę, wybierz ten bliższy stabilnemu kontraktowi
 3. Określ, czy typ jest kontraktem, implementacją, konfiguracją kompozycji czy
    publicznym punktem rozszerzeń.
 4. Zmień zależności Gradle przed kodem produkcyjnym.
-5. Dodaj lub zaktualizuj test granicy konsumenta w `api`, oparty wyłącznie na
-   publicznym module, którego używa aplikacja.
+5. Dodaj lub zaktualizuj test granicy konsumenta przez moduł `api`, którego
+   używa aplikacja. Moduł `api` zależy od własnego `core` przez `implementation`.
 6. Uruchom `./gradlew :lib:verifyLibraryStructure` przed testami modułów.
    Zadanie jest też częścią `check` bibliotek.
 7. Uruchom najwęższe testy, następnie pełny `check`; nie uznawaj zmiany za
@@ -102,7 +104,7 @@ dwa moduły mogą posiadać zmianę, wybierz ten bliższy stabilnemu kontraktowi
 - Wydziel konfigurację kontenerów, aplikacje testowe, klientów HTTP/SSE i
   współdzielone fakes do `support` lub modułów `test:*`.
 - Przepływ Stream API sprawdzaj przez realny Spring, granicę transakcji,
-  `test:kafka`, listener i SSE: HTTP → publisher → Kafka → listener → klient.
+  `test:redis`, listener Pub/Sub i SSE: HTTP → notifier → Redis → listener → klient.
 
 ## Dokumentacja
 
@@ -131,8 +133,9 @@ Springa, chyba że biblioteka jest wprost integracją Spring.
 
 ## Logowanie
 
-Biblioteki reusable zależą od `lib:logger:api`; backend należy do
-`lib:logger:core` i jest jawnie składany. Nie importuj bezpośrednio SLF4J,
+Biblioteki reusable zależą od `lib:logger:common`; backend należy do
+`lib:logger:core`, który eksportuje kontrakt Logger. Aplikacja dodaje `core`,
+gdy potrzebuje domyślnego backendu. Nie importuj bezpośrednio SLF4J,
 Logback ani Commons Logging do kodu domenowego, aplikacyjnego, Stream lub Event.
 Loguj kontekst techniczny i błędy; nie loguj payloadów biznesowych, tokenów,
 nagłówków autoryzacyjnych ani pełnych obiektów zdarzeń. Zmiana zachowania
@@ -141,13 +144,14 @@ operacyjnego logów wymaga aktualizacji odpowiedniej dokumentacji.
 ## Granica Stream/Event
 
 - `stream:common` utrzymuje neutralny kontrakt refreshu i błędy integracji.
-- `stream:core` odpowiada za subskrypcje, routing, limity, kolejki, cleanup i
-  serializację SSE.
-- `stream:api` eksportuje wejście HTTP i zdarzeniowe; szczegóły topiców i grup
-  konsumenckich pozostają wewnętrzne.
+- `stream:core` odpowiada za subskrypcje, routing, limity, cleanup i
+  serializację SSE oraz integrację z portem Pub/Sub.
+- `pubsub:core` zawiera adapter Redis; Stream używa `pubsub:api`.
+- `stream:api` jest fasadą konsumencką, która dołącza `stream:core`.
+- Refresh między instancjami korzysta z Redis Pub/Sub; `CacheStore` pozostaje
+  magazynem klucz-wartość, a Event osobnym mechanizmem zdarzeń.
 - Refresh niesie nazwę zasobu, ID i wersję źródłową, bez payloadu biznesowego.
-- Topic jest usługowy; każdy pod tej samej usługi ma własną grupę konsumenta.
-  Pozostałe eventy zachowują dotychczasowe routing i grupy.
+- Kanał Redis jest usługowy i wspólny dla wszystkich podów danej usługi.
 
 ## Źródła i powiązania
 

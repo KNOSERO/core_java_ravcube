@@ -21,31 +21,34 @@ jednego ID trafia wyłącznie do subskrypcji, które zawierają to ID.
 ~~~kotlin
 dependencies {
     implementation(project(":lib:stream:api"))
+    implementation(project(":lib:logger:api"))
 }
 ~~~
 
-Aplikacja korzystająca z biblioteki musi mieć dostęp do Kafka dla profilu
-kafka. Nie należy dodawać bezpośredniej zależności na stream:core; implementacja
-SSE pozostaje szczegółem biblioteki. stream:api udostępnia również fasadę
-event:api, dlatego aplikacja może wstrzyknąć EventPublisher bez dodawania osobnej
-zależności Eventu.
+Aplikacja dodaje fasadę `stream:api`, która dołącza implementację Stream i
+`pubsub:api`. Refresh między instancjami wykorzystuje osobną bibliotekę Pub/Sub
+z adapterem Redis i wymaga profili `stream` oraz `redis`. Stream nie korzysta z
+Event/Kafka do refreshy SSE.
 
-W konfiguracji aplikacji zaimportuj jeden publiczny punkt wejścia Streamu:
+W konfiguracji aplikacji zaimportuj jawnie konfiguracje Stream i Logger:
 
 ~~~java
-import com.ravcube.lib.stream.config.ClientStreamApiConfiguration;
+import com.ravcube.lib.logger.LoggerConfiguration;
+import com.ravcube.lib.stream.config.StreamApiConfiguration;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 @Configuration
-@Import(ClientStreamApiConfiguration.class)
+@Import({
+        StreamApiConfiguration.class,
+        LoggerConfiguration.class
+})
 class StreamConfiguration {
 }
 ~~~
 
-ClientStreamApiConfiguration składa implementację stream:core, konfigurację
-Eventu i backend loggera. Kod usługi nie powinien importować konfiguracji ani
-klas implementacyjnych z tych modułów bezpośrednio.
+`StreamApiConfiguration` rejestruje adaptery Stream. `LoggerConfiguration`
+udostępnia backend logowania z `logger:core`.
 
 ## Pierwsze użycie
 
@@ -59,13 +62,17 @@ Accept: text/event-stream
 Następnie aplikacja publikuje po udanej zmianie zasobu:
 
 ~~~java
-eventPublisher.publish(
-        new ClientStreamRefreshEvent("claims", claimId, claimVersion)
+refreshNotifier.publish(
+        new RefreshMessage("claims", claimId, claimVersion)
 );
 ~~~
 
+`refreshNotifier` to wstrzyknięty `RefreshNotifier` z
+`stream:common`.
+
 Publikacja musi być wykonana wewnątrz aktywnej transakcji. Po AFTER_COMMIT
-Stream rozsyła refresh do podów, a klient ponownie pobiera:
+Stream publikuje refresh do Redis dopiero po commicie. Każdy pod subskrybuje
+wspólny kanał, a klient ponownie pobiera stan:
 
 ~~~http
 GET /claims/123
@@ -96,14 +103,15 @@ sequenceDiagram
     participant Client as Klient
     participant REST as REST właściciela zasobu
     participant PodA as Pod serwisu
-    participant Kafka as Topic serwisu
+    participant Redis as Kanał Pub/Sub serwisu
 
     Client->>REST: GET /claims/123
     REST-->>Client: stan początkowy
     Client->>PodA: GET /streams/claims?ids=123
     PodA-->>Client: połączenie SSE
-    PodA->>Kafka: refresh po AFTER_COMMIT
-    Kafka-->>PodA: event grupy poda
+    PodA->>Redis: refresh po AFTER_COMMIT
+    Redis-->>PodA: broadcast do subskrybentów
+    Redis-->>PodB: broadcast do subskrybentów
     PodA-->>Client: resourceId + version
     Client->>REST: GET /claims/123
     REST-->>Client: aktualny stan
@@ -111,27 +119,25 @@ sequenceDiagram
 
 ## Wiele podów i izolacja serwisów
 
-Dla spring.application.name=claims-service i Kubernetesowego HOSTNAME:
+Dla `spring.application.name=claims-service`:
 
 ~~~text
-topic:          stream.resource.refresh.claims-service.commit
-consumer group: stream-refresh.claims-service.<hostname>
+channel:        ravcube:stream:refresh:claims-service
 ~~~
 
 ~~~mermaid
 graph LR
-    Event[Refresh claims] --> Topic[Topic claims-service]
-    Topic --> GroupA[Grupa pod-a]
-    Topic --> GroupB[Grupa pod-b]
-    GroupA --> RegistryA[SSE registry poda A]
-    GroupB --> RegistryB[SSE registry poda B]
+    Refresh[Refresh claims] --> Channel[Redis Pub/Sub claims-service]
+    Channel --> RegistryA[SSE registry poda A]
+    Channel --> RegistryB[SSE registry poda B]
     RegistryA --> ClientA[Klient A]
     RegistryB --> ClientB[Klient B]
 ~~~
 
-Każdy pod tego samego serwisu ma własną grupę konsumencką, więc każdy otrzymuje
-refresh i aktualizuje własne połączenia SSE. Inny serwis ma inny topic. Stream
-nie zmienia globalnej grupy Kafka ani routingu pozostałych eventów.
+Każdy pod tego samego serwisu subskrybuje ten sam kanał Redis, więc każdy
+otrzymuje refresh i aktualizuje własne połączenia SSE. Inny serwis ma osobny
+kanał. Redis Pub/Sub nie buforuje wiadomości dla niedostępnego poda; klient po
+reconnect pobiera aktualny stan przez REST.
 
 ## Konfiguracja
 
@@ -142,11 +148,8 @@ ravcube:
   stream:
     path: /streams
     timeout: PT30M
-    heartbeat-interval: PT15S
     max-ids-per-subscription: 100
     max-subscriptions: 1000
-    max-subscriptions-per-client: 100
-    max-pending-events-per-subscription: 100
 ~~~
 
 Wartości można nadpisać. Limity są lokalne dla jednej instancji aplikacji:
@@ -156,34 +159,27 @@ ravcube:
   stream:
     path: /custom-streams
     timeout: PT10M
-    heartbeat-interval: PT20S
     max-ids-per-subscription: 50
     max-subscriptions: 500
-    max-subscriptions-per-client: 20
-    max-pending-events-per-subscription: 50
 ~~~
+
+Aktywuj profile `stream` i `redis`. `spring.application.name` wyznacza kanał;
+można podać osobną nazwę w `ravcube.stream.pubsub.service-name`. Połączenie Redis
+konfiguruje osobna biblioteka Pub/Sub przez `spring.data.redis.*`; ustawienia
+można przekazać przez `ravcube.redis.host`, `ravcube.redis.port`,
+`ravcube.redis.database`, `ravcube.redis.username`, `ravcube.redis.password` i
+`ravcube.redis.timeout`.
 
 Znaczenie limitów:
 
 - max-ids-per-subscription ogranicza liczbę ID w jednym połączeniu.
 - max-subscriptions ogranicza liczbę połączeń w jednej JVM.
-- max-subscriptions-per-client ogranicza połączenia dla rozpoznanego klienta.
-- max-pending-events-per-subscription chroni pamięć przed wolnym klientem.
-
-Dla żądań HTTP identyfikator klienta pochodzi najpierw z uwierzytelnionego
-principal. Jeśli aplikacja nie udostępnia principal, używany jest adres połączenia.
-Nie należy ufać dowolnym nagłówkom forwarded bez konfiguracji zaufanego ingressu.
-Dodatkowy rate limiting powinien być realizowany na gatewayu lub ingressie.
 
 ## Zachowanie SSE
 
 - Stream nie wysyła initial snapshotu.
-- Heartbeat jest komentarzem SSE, nie eventem biznesowym.
-- Klient otrzymuje retry ustawione na 3 sekundy.
 - Po reconnect klient powinien ponownie pobrać stan przez REST.
-- Starsza lub równa wersja zasobu jest pomijana.
-- version musi być monotoniczna dla pary resourceName + resourceId.
-- Przepełnienie kolejki zamyka zbyt wolną subskrypcję.
+- Wiadomość jest tylko sygnałem do odczytu aktualnego stanu, nie historią zmian.
 
 Błędy subskrypcji:
 
@@ -192,56 +188,31 @@ Błędy subskrypcji:
 | brak ID, puste ID lub niepoprawne parametry | 400 Bad Request |
 | przekroczenie limitu ID lub aktywnych połączeń | 429 Too Many Requests |
 
-## Publikacja Kafka
+## Redis Pub/Sub
 
-Refresh jest publikowany wyłącznie przez obsługę Stream i dopiero po AFTER_COMMIT.
-Listener Stream korzysta z osobnej fabryki Kafka. Dziedziczy z fabryki aplikacji
-consumer factory oraz najważniejsze ustawienia kontenera, a nadpisuje tylko
-concurrency i error handling Stream.
+Refresh jest publikowany przez `RefreshNotifier` po `AFTER_COMMIT`.
+Każda instancja nasłuchuje kanału `ravcube:stream:refresh:<service-name>`.
+Domyślną nazwą usługi jest `spring.application.name`; można ją nadpisać przez
+`ravcube.stream.pubsub.service-name`. Połączenie Redis jest konfigurowane przez
+moduł Pub/Sub. Błąd publikacji jest logowany, a wiadomość nie jest ponawiana.
 
-Wspólna konfiguracja połączenia, serializacji i domyślnej grupy Kafka należy do
-`lib:event:core` (`ravcube.kafka.*`). Stream nie nadpisuje tych wartości;
-konfiguruje wyłącznie własny topic oraz grupę konsumencką wyprowadzane z
-`spring.application.name`, `ravcube.stream.kafka.service-name` i
-`ravcube.stream.kafka.instance-id`.
-
-Stream wykonuje maksymalnie trzy próby publikacji z jednosekundowym backoffem.
-Po wyczerpaniu prób powiadomienie jest traktowane jako utracone i rejestrowane w
-metryce. Jest to kanał best-effort notification, a nie trwała historia zdarzeń.
-Klient musi wykonać ponowny odczyt REST po reconnect lub wykryciu braku aktualizacji.
-
-Pozostałe eventy korzystające z DefaultKafkaPublisher zachowują dotychczasową
-politykę, ponieważ backoff i callback są używane wyłącznie przez publisher Stream.
-
-## Obserwowalność
-
-Jeśli aplikacja udostępnia Micrometer, Stream rejestruje:
-
-- ravcube.stream.subscriptions.active
-- ravcube.stream.subscriptions.rejected
-- ravcube.stream.events.queue.overflow
-- ravcube.stream.events.send.failure
-- ravcube.stream.events.publish.failure
-- ravcube.stream.heartbeat.failure
-
-Logi zawierają wyłącznie techniczny kontekst: zasób, temat, klucz techniczny
-oraz rodzaj błędu. Stream nie loguje payloadu biznesowego.
+Pub/Sub dostarcza wiadomości tylko aktywnym subskrybentom. Refresh jest
+powiadomieniem best-effort, nie trwałym zapisem ani uporządkowaną historią;
+klient odczytuje aktualny stan z REST.
 
 ## Testowanie
 
-Testy stream:core działają bez HTTP, Kafka i Spring events. Sprawdzają obserwowalne
-zachowanie SSE: routing po ID, wersje, limity, unsubscribe, cleanup, heartbeat
-oraz usuwanie wolnego klienta.
+Testy stream:core działają bez HTTP i Redis. Sprawdzają routing po ID, limity
+subskrypcji i sprzątanie zamkniętych połączeń.
 
 Testy stream:api używają pełnego Spring context, realnego klienta HTTP,
-realnej granicy transakcji i Kafka Testcontainer. Sprawdzają:
+realnej granicy transakcji i Redis Testcontainer. Sprawdzają:
 
 ~~~text
 HTTP subscription
-    -> EventPublisher
+    -> RefreshNotifier
     -> AFTER_COMMIT
-    -> Kafka Testcontainer
-    -> stream-specific listener factory
+    -> Redis Pub/Sub Testcontainer
     -> lokalny registry SSE
     -> HTTP SSE client
 ~~~
@@ -249,6 +220,4 @@ HTTP subscription
 Weryfikowane są także routing do właściwej subskrypcji oraz brak refreshu po
 rollbacku. Testy nie zastępują tych granic mockami.
 
-Testowa aplikacja importuje wyłącznie ClientStreamApiConfiguration. Dzięki temu
-test wykrywa brakujący element publicznej fasady zamiast maskować go szerokim
-skanowaniem pakietów stream i event.
+Testowa aplikacja importuje jawnie konfigurację Stream i Logger.

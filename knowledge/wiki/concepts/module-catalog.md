@@ -17,31 +17,41 @@ się różnią, potwierdź stan w kodzie builda oraz module.
 | Rodzina / moduł | Rola |
 | --- | --- |
 | `lib:common` | Małe, niezależne od frameworków narzędzia współdzielone. |
-| `lib:cache:api` | Kontrakt przechowywania w cache. |
-| `lib:cache:core` | Implementacja pamięciowa i Redis. |
+| `lib:cache:common` | Neutralny kontrakt przechowywania w cache. |
+| `lib:cache:api` | Kontrakty Cache bez implementacji. |
+| `lib:cache:core` | Implementacje pamięciowe i Redis; eksportuje API i common. |
+| `lib:pubsub:common` | Neutralne kontrakty publishera i handlera wiadomości. |
+| `lib:pubsub:api` | Fasada Pub/Sub dołączająca implementację Redis. |
+| `lib:pubsub:core` | Adapter Redis Pub/Sub dla publikacji i subskrypcji. |
 | `lib:idempotency:core` | Idempotencja żądań Spring MVC. |
 | `lib:data` | Wspólne wzorce Spring Data JPA, QueryDSL i Entity Views. |
-| `lib:search:api` | Kontrakty wyszukiwania. |
-| `lib:search:core` | Integracja Elasticsearch i query helpers. |
+| `lib:search:api` | Publiczne kontrakty zapytań i repozytorium wyszukiwania. |
+| `lib:search:core` | Implementacja repozytorium Elasticsearch i konfiguracja Spring; eksportuje API. |
 | `lib:event:common` | Neutralne kontrakty zdarzeń. |
-| `lib:event:core` | Routing lokalny, transakcje Spring i adapter Kafka. |
-| `lib:event:api` | Fasada i eksportowany punkt wejścia Event. |
-| `lib:stream:common` | Neutralny kontrakt powiadomienia o odświeżeniu. |
-| `lib:stream:core` | SSE, subskrypcje, routing, limity i serializacja powiadomień. |
-| `lib:stream:api` | Fasada Stream oraz wejścia HTTP i zdarzeniowe. |
-| `lib:security:api` | Kontrakt kontekstu bezpieczeństwa i klienta Keycloak. |
-| `lib:security:core` | Konfiguracja Spring Security i integracja Keycloak. |
-| `lib:eureka:api` | Kontrakty integracji discovery. |
-| `lib:eureka:core` | Integracja Eureka. |
+| `lib:event:api` | Fasada oraz publiczne klasy `Default...Publisher` i `Default...Listener`. |
+| `lib:event:core` | Routing, adaptery i abstrakcyjne bazy publisherów używane przez API. |
+| `lib:outbox:common` | Kontrakt writer’a outbox. |
+| `lib:outbox:api` | Konfiguracja fasady PostgreSQL outbox. |
+| `lib:outbox:core` | Encje i repozytoria JPA oraz recovery dla Debezium CDC; korzysta z `lib:data`. |
+| `lib:stream:common` | Neutralny kontrakt powiadomienia o odświeżeniu i port publikacji. |
+| `lib:stream:api` | Fasada Stream dołączająca implementację. |
+| `lib:stream:core` | SSE, HTTP, Redis Pub/Sub i subskrypcje. |
+| `lib:security:api` | Kontrakt klienta Keycloak. |
+| `lib:security:core` | SecurityContext i integracja Spring Security/Keycloak; eksportuje API. |
+| `lib:eureka:api` | Publiczne kontrakty i typy klienta Eureka. |
+| `lib:eureka:core` | Integracja Eureka; eksportuje API. |
 | `lib:fault-tolerance:core` | Domyślna konfiguracja CircuitBreaker/Resilience4j. |
-| `lib:logger:api` | Neutralne kontrakty `Logger` i `LoggerFactory`. |
-| `lib:logger:core` | Domyślna implementacja przez Spring Commons Logging. |
+| `lib:logger:common` | Neutralne kontrakty `Logger` i `LoggerFactory`. |
+| `lib:logger:api` | Kontrakty Logger bez implementacji. |
+| `lib:logger:core` | Implementacja Spring Commons Logging; eksportuje API i common. |
 
-`cache`, `search`, `security`, `eureka`, `event` i `stream` mają moduły API/core
-(Event i Stream dodatkowo `common`). `idempotency:core`, `fault-tolerance:core`,
-`data` i `common` są modułami skupionymi. `logger:api` i `logger:core` rozdzielają
-kontrakt od implementacji. Dla każdej rodziny sprawdź jej przewodnik, bo same
-nazwy modułów nie określają dokładnego sposobu konfiguracji.
+`cache`, `pubsub`, `event`, `logger` i `stream` mają neutralne kontrakty w `common`,
+fasadę `api` zależną przez `implementation` od własnego `core` oraz implementację
+w `core` zależną od `common`. `search`, `security` i
+`eureka` mają dwa moduły API/core, gdzie `core` eksportuje API. `idempotency:core`, `fault-tolerance:core`,
+`data` i `common` są modułami skupionymi. `outbox` jest osobną rodziną
+`api/common/core` obok `event`. Dla każdej rodziny sprawdź jej
+przewodnik, bo same nazwy modułów nie określają dokładnego sposobu konfiguracji.
 
 ## Współdzielone moduły testowe
 

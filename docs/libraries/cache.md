@@ -4,6 +4,7 @@ Modules:
 
 ```text
 lib:cache:api
+lib:cache:common
 lib:cache:core
 ```
 
@@ -12,8 +13,11 @@ implementations for memory and Redis.
 
 ## Responsibility
 
-`CacheStore` is the stable contract. Code that only needs cache behavior should
-depend on `lib:cache:api`, not directly on Redis.
+`CacheStore` is the stable, framework-neutral contract in `lib:cache:common`.
+Reusable libraries that only need the contract should depend on `common`.
+`lib:cache:api` exports that contract without an implementation. The
+implementation in `lib:cache:core` depends on and exports the API. Applications
+should depend on `core` to get both the contract and a cache implementation.
 
 `lib:cache:core` provides two implementations:
 
@@ -26,7 +30,6 @@ depend on `lib:cache:api`, not directly on Redis.
 
 ```kotlin
 dependencies {
-    implementation(project(":lib:cache:api"))
     implementation(project(":lib:cache:core"))
 }
 ```

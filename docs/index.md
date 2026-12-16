@@ -15,6 +15,7 @@ security, discovery, fault tolerance, and container-based testing.
 
 - [Common](libraries/common.md)
 - [Cache](libraries/cache.md)
+- [Pub/Sub](libraries/pubsub.md)
 - [Idempotency](libraries/idempotency.md)
 - [Data](libraries/data.md)
 - [Search](libraries/search.md)
@@ -23,3 +24,4 @@ security, discovery, fault tolerance, and container-based testing.
 - [Security](libraries/security.md)
 - [Eureka](libraries/eureka.md)
 - [Fault Tolerance](libraries/fault-tolerance.md)
+- [Logger](libraries/logger.md)

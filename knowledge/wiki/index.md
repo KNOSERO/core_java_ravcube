@@ -30,16 +30,18 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
   na podstawie konfiguracji Gradle.
 - [Możliwości bibliotek](concepts/library-capabilities.md) — zakres każdej
   rodziny oraz odnośniki do jej przewodnika.
-- [Granice i zależności modułów](concepts/module-boundaries.md) — role
-  `common`, `core`, `api` oraz zasady zmian bibliotek.
+- [Granice i zależności modułów](concepts/module-boundaries.md) — kontrakty w
+  `common`/`api`, implementacje w `core` i kierunek zależności.
 - [Zasady rozwoju repozytorium](concepts/repository-engineering-rules.md) —
   szczegółowe reguły inżynieryjne przeniesione z głównego `AGENTS.md`.
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
-  Testcontainers i moduły `test:*`.
-- [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, kontrola
-  struktury, Gradle i strona Docusaurus.
-- [Granica Event i Stream](concepts/stream-event-boundary.md) — zdarzenia,
-  Kafka, powiadomienia SSE i granice modułów.
+  Testcontainers, integracje Redis/SSE i moduły `test:*`.
+- [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
+  GitHub Actions, wersjonowanie i Docusaurus.
+- [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
+  między instancjami, Redis Pub/Sub i dostarczanie SSE.
+- [Trwała publikacja Event](concepts/event-outbox.md) — transakcyjny outbox
+  PostgreSQL, rejestracja Debezium, testy przepływu Kafka, recovery i dostarczanie.
 
 ## Źródło wzorca LLM
 

@@ -1,7 +1,7 @@
 ---
 type: concept
 title: "Proces rozwoju i dokumentacja"
-updated: "2026-12-13"
+updated: "2026-12-16"
 source_count: 3
 tags: [workflow, Gradle, documentation]
 ---
@@ -46,6 +46,26 @@ skrypt PowerShell na Windows oraz Bash na pozostałych platformach. Narzędzia
 dokumentacji działają w Dockerze lub Podmanie; wynik builda trafia do
 `docs-site/build/`. Domyślny port serwera developerskiego to `3000`, można go
 zmienić przez `-PdocsPort=...`.
+
+## GitHub Actions
+
+[CI](../../../.github/workflows/ci.yml) uruchamia `check` na PR-ach
+na Javie 21. Testy integracyjne korzystają z Dockera
+dostępnego na runnerze Ubuntu.
+
+[Tagowanie](../../../.github/workflows/tag.yml) rozpoznaje merge PR na podstawie
+commitu i API GitHub. Od ostatniego tagu `vMAJOR.MINOR.PATCH` merge do
+`develop` zwiększa MINOR, a do `master` MAJOR. Pozostałe składowe są zerowane.
+Bez istniejącego tagu punktem odniesienia jest `1.0.0`. Wydania z `develop`
+mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
+
+[Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
+tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje archiwum
+JAR-ów w GitHub Release. Tag wypchnięty ręcznie również uruchamia build.
+
+[Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
+dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być
+GitHub Actions. Ścieżka strony jest wyliczana z nazwy repozytorium.
 
 ## Źródła
 

@@ -45,11 +45,11 @@ istnieją również moduły jedno- i dwuwarstwowe. Szczegóły opisuje
 
 ## Ważne obserwacje
 
-- Lista Gradle zawiera `lib:logger:api` i `lib:logger:core`.
-- Publiczny przewodnik Logger istnieje i jest w sidebarze Docusaurusa, ale
-  Logger pominięto w tabeli `docs/getting-started/project-map.md` oraz w
-  sekcji „Module Groups” strony `docs/index.md`.
-- Nie traktuj braku wpisu na stronie mapy jako dowodu, że modułu nie ma.
+- Cache, Event, Logger i Stream rozdzielają neutralne kontrakty (`common`),
+  publiczne kontrakty (`api`) i implementacje (`core`). Moduły `core` eksportują
+  kontrakty; `api` nie zależy od `core`.
+- Search umieszcza publiczne kontrakty zależne od Elasticsearch w `api`, a
+  repozytorium i konfigurację w `core`, które eksportuje API.
 
 ## Powiązane strony
 

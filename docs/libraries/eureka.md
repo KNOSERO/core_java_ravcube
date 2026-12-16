@@ -10,6 +10,17 @@ lib:eureka:core
 Eureka support is used when services discover other services by name instead of
 calling fixed URLs.
 
+## Dependency
+
+Applications should depend on `lib:eureka:core`, which exports the Eureka API
+and supplies the implementation.
+
+```kotlin
+dependencies {
+    implementation(project(":lib:eureka:core"))
+}
+```
+
 ## Use When
 
 Use Eureka when an application needs service discovery through Spring Cloud

@@ -17,7 +17,6 @@ To use Redis-backed cache in an application module:
 
 ```kotlin
 dependencies {
-    implementation(project(":lib:cache:api"))
     implementation(project(":lib:cache:core"))
 
     testImplementation(project(":test:redis"))

@@ -1,66 +1,72 @@
 ---
 type: concept
-title: "Granica Event i Stream"
+title: "Granica Stream, Redis i SSE"
 updated: "2026-12-13"
 source_count: 3
-tags: [event, stream, Kafka, SSE]
+tags: [stream, Redis, Pub/Sub, SSE]
 ---
 
-# Granica Event i Stream
+# Granica Stream, Redis i SSE
 
-Event dostarcza typowane zdarzenia lokalnie lub przez Kafka, zwykle po
-zakończeniu transakcji. Stream używa Event/Kafka do rozgłaszania lekkich
-powiadomień o zmianie zasobu do instancji, które utrzymują lokalne połączenia
-SSE.
+Stream rozsyła lekkie sygnały o zmianie zasobu przez Redis Pub/Sub. Każda
+instancja subskrybuje wspólny kanał usługi i przekazuje sygnał do własnych
+połączeń SSE. Redis służy tu jako transport wiadomości, nie magazyn `CacheStore`.
 
 ## Właścicielstwo modułów
 
-- `stream:common` — neutralny kontrakt odświeżenia: nazwa zasobu, ID zasobu i
-  wersja źródłowa.
-- `stream:core` — subskrypcje SSE, routing, limity, kolejki, cleanup i
-  serializacja powiadomień.
-- `stream:api` — publiczna konfiguracja, HTTP controller i wejście zdarzeniowe.
-- `event:common` — neutralne kontrakty `DomainEvent`, `@Topic` i
-  `EventPublisher`.
-- `event:core` — implementacja publishera, routing, granica transakcji Spring
-  i adapter Kafka.
-- `event:api` — kompozycja i publiczna powierzchnia dla konsumenta.
+- `stream:common` — neutralny kontrakt odświeżenia i port
+  `RefreshNotifier`.
+- `stream:api` — fasada konsumencka, która dołącza własny `stream:core`.
+- `stream:core` — HTTP/SSE, subskrypcje, routing, podstawowe limity, cleanup i
+  obsługa refreshu przez port Pub/Sub.
+- `pubsub:common` — kontrakty publikowania i obsługi wiadomości.
+- `pubsub:api` — fasada kompozycyjna Pub/Sub.
+- `pubsub:core` — Redis publisher i listener container.
+- `cache:common` — kontrakt przechowywania wartości `CacheStore`.
+- `cache:core` — implementacje magazynu pamięciowego i Redis.
+- `event:*` — osobny mechanizm zdarzeń; Stream nie używa go do refreshy SSE.
+
+Aplikacja importuje `StreamApiConfiguration` i `LoggerConfiguration`.
+Stream nie używa Event do transportu refreshy SSE.
 
 ## Przepływ od zmiany do klienta
 
 ```mermaid
 sequenceDiagram
   participant HTTP as HTTP/API
-  participant E as EventPublisher
   participant TX as Transakcja Spring
-  participant K as Kafka
+  participant B as PubSubPublisher
+  participant R as Redis Pub/Sub
   participant P as Pod serwisu
   participant SSE as Lokalny registry SSE
   participant C as Klient SSE
-  HTTP->>E: zgłoszenie refreshu bez payloadu biznesowego
-  E->>TX: publikacja w transakcji
-  TX-->>K: AFTER_COMMIT
-  K-->>P: osobna grupa konsumenta poda
+  HTTP->>TX: zapis zmiany i refresh
+  TX-->>B: publikacja po AFTER_COMMIT
+  B->>R: publish(channel, payload)
+  R-->>P: broadcast do wszystkich podów usługi
   P->>SSE: dopasuj resourceName, resourceId, version
   SSE-->>C: powiadomienie o odświeżeniu
 ```
 
-Refresh jest usługowym powiadomieniem, nie historią zdarzeń ani kopią stanu.
-Klient pobiera aktualny stan przez REST. Każdy pod tej samej usługi ma własną
-grupę konsumencką, aby każdy lokalny registry SSE otrzymał refresh. Pozostałe
-typy Event zachowują dotychczasowe routing i grupy.
+Refresh jest usługowym powiadomieniem, nie historią ani kopią stanu. Pub/Sub nie
+buforuje wiadomości dla niedostępnego subskrybenta. Klient pobiera aktualny stan
+przez REST po reconnect.
 
 ## Zachowanie Stream istotne dla integracji
 
 - Nie wysyła initial snapshotu.
-- Heartbeat jest komentarzem SSE.
-- Wersja zasobu jest monotoniczna dla pary nazwa/ID; starsza lub równa wersja
-  jest pomijana.
-- Limity subskrypcji i kolejki są lokalne dla instancji; przepełnienie może
-  zamknąć wolną subskrypcję.
+- Liczba ID w subskrypcji i liczba połączeń mają lokalne limity.
+- Wiadomość jest tylko wskazówką do pobrania aktualnego stanu, nie historią zmian.
+- Wszystkie pody usługi używają kanału `ravcube:stream:refresh:<service-name>`.
 - Publikacja po commit jest best-effort; po reconnect klient odczytuje REST.
-- Test API obejmuje HTTP, prawdziwą granicę transakcji, Kafka Testcontainer,
+- Test API obejmuje HTTP, prawdziwą granicę transakcji, Redis Testcontainer,
   listener i klienta SSE; testy `stream:core` nie obejmują tych adapterów.
+
+W `stream:core` kod jest podzielony tematycznie na `domain` (modele Kotlin),
+`web` (HTTP) oraz pakiety `config`, `pubsub` i `sse`. Nie ma osobnych warstw
+`infrastructure` ani `application`: kontroler i adapter Pub/Sub delegują
+bezpośrednio do registry, bo nie ma przypadku użycia wymagającego orkiestracji.
+Modele domenowe nie zależą od Springa.
 
 ## Źródła
 
