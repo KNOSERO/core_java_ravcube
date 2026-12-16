@@ -49,6 +49,9 @@ jobs:
       - name: Configure Elasticsearch host limits
         run: sudo sysctl -w vm.max_map_count=262144
 
+      - name: Check Docker availability
+        run: docker info
+
       - name: Run checks and tests
         id: gradle
         run: |

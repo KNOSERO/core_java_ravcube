@@ -8,6 +8,14 @@ tags: [testing, Testcontainers]
 
 # Strategia testowania i test-support
 
+## Wersje kontenerów
+
+[Główna konfiguracja Gradle](../../../build.gradle.kts) wymusza BOM
+Testcontainers w wersji z [katalogu](../../../gradle/libs.versions.toml).
+Zapobiega to mieszaniu modułów Testcontainers 2 z rdzeniem 1.x zarządzanym
+przez Spring Boot. Testy integracyjne wymagają dostępnego Dockera lub Podmana.
+W GitHub Actions krok `docker info` sprawdza dostępność demona przed testami.
+
 Testy są wykonywalnym kontraktem zachowania. Testują obserwowalne wyniki przez
 publiczne granice i opisują scenariusz językiem domeny. Nie testują prywatnych
 pól, metod, kolekcji ani przypadkowej liczby wywołań współpracowników.

@@ -1,5 +1,12 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] CI | Wyrównanie wersji Testcontainers
+
+Wykryto, że BOM Spring Boot wymuszał rdzeń Testcontainers 1.21.3 przy modułach
+2.0.5. Główna konfiguracja wymusza teraz BOM 2.0.5. CI sprawdza dostępność
+Dockera, a domyślny cache konfiguracji Gradle jest wyłączony ze względu na
+kontrolę struktury projektów. Pełne `check` przeszło lokalnie.
+
 ## [2026-12-16] Data | Podział na API, core i common
 
 Kontrakt encji trafił do `data:common`, fabryka Blaze i wykonanie zapytań do

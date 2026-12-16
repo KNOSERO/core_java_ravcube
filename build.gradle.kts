@@ -17,13 +17,14 @@ allprojects {
         }
 
         // Build and test against the selected Spring versions without exporting them.
-        val springBaseline = configurations.create("springBaseline") {
+        val dependencyBaseline = configurations.create("dependencyBaseline") {
             isCanBeConsumed = false
             isCanBeResolved = false
         }
         dependencies {
-            add(springBaseline.name, enforcedPlatform("org.springframework.boot:spring-boot-dependencies:${springBootVersion.get()}"))
-            add(springBaseline.name, platform("org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion.get()}"))
+            add(dependencyBaseline.name, enforcedPlatform("org.springframework.boot:spring-boot-dependencies:${springBootVersion.get()}"))
+            add(dependencyBaseline.name, platform("org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion.get()}"))
+            add(dependencyBaseline.name, enforcedPlatform("org.testcontainers:testcontainers-bom:${libs.versions.testcontainers.get()}"))
             add("testImplementation", libs.junit.jupiter)
             add("testRuntimeOnly", libs.junit.launcher)
         }
@@ -33,7 +34,7 @@ allprojects {
                 "testCompileClasspath", "testRuntimeClasspath", "testAnnotationProcessor"
             )
         }.configureEach {
-            extendsFrom(springBaseline)
+            extendsFrom(dependencyBaseline)
         }
         tasks.withType<Test>().configureEach {
             useJUnitPlatform()
