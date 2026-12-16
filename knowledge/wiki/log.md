@@ -1,5 +1,10 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] ci | Podsumowanie testów w GitHub Actions
+
+CI zapisuje wynik Gradle i liczby testów z raportów JUnit XML w podsumowaniu
+przebiegu. Brak raportów jest sygnalizowany osobno.
+
 ## [2026-12-16] ci | Ponawianie błędów serwera zależności
 
 Po odpowiedzi Maven Central 429 workflow CI i wydania ponawiają Gradle

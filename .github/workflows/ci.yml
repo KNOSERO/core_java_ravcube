@@ -37,4 +37,39 @@ jobs:
         run: sudo sysctl -w vm.max_map_count=262144
 
       - name: Run checks and tests
+        id: gradle
         run: bash scripts/ci-gradle.sh check
+
+      - name: Summarize test results
+        if: always()
+        env:
+          GRADLE_OUTCOME: ${{ steps.gradle.outcome }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          reports = [
+              report
+              for root in ("lib", "test")
+              for report in Path(root).glob("**/build/test-results/test/TEST-*.xml")
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Gradle test results\n\n")
+              outcome = os.environ.get("GRADLE_OUTCOME") or "not run"
+              summary.write(f"Gradle check: **{outcome}**\n\n")
+              if not reports:
+                  summary.write("No test reports were generated. Tests may not have started.\n")
+              else:
+                  counts = dict(tests=0, failures=0, errors=0, skipped=0)
+                  for report in reports:
+                      suite = ElementTree.parse(report).getroot()
+                      for key in counts:
+                          counts[key] += int(suite.get(key, 0))
+                  failed = counts["failures"] + counts["errors"]
+                  passed = counts["tests"] - failed - counts["skipped"]
+                  summary.write("| Passed | Failed | Skipped | Total |\n")
+                  summary.write("| ---: | ---: | ---: | ---: |\n")
+                  summary.write(f"| {passed} | {failed} | {counts['skipped']} | {counts['tests']} |\n")
+          PY
