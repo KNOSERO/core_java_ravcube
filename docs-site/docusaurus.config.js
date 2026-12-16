@@ -1,7 +1,7 @@
 const path = require('path');
 
 module.exports = {
-  title: 'Ravcube Core Java',
+  title: 'JCube',
   tagline: 'Spring integration libraries with clear module boundaries.',
   url: process.env.DOCS_URL || 'http://localhost:3000',
   baseUrl: process.env.DOCS_BASE_URL || '/',
@@ -9,8 +9,8 @@ module.exports = {
     mermaid: true,
   },
   themes: ['@docusaurus/theme-mermaid'],
-  organizationName: 'ravcube',
-  projectName: 'core-java-ravcube',
+  organizationName: 'KNOSERO',
+  projectName: 'core_java_ravcube',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
   presets: [
@@ -31,7 +31,7 @@ module.exports = {
   ],
   themeConfig: {
     navbar: {
-      title: 'Ravcube Core Java',
+      title: 'JCube',
       items: [
         {to: '/', label: 'Start', position: 'left'},
         {to: '/getting-started/project-map', label: 'Modules', position: 'left'},

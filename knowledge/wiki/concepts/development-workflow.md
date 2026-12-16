@@ -82,7 +82,10 @@ przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 
 [Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
 dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być
-GitHub Actions. Ścieżka strony jest wyliczana z nazwy repozytorium.
+GitHub Actions. Workflow publikuje dokumentację pod `jcube/` względem bazowej
+ścieżki Pages. Dla repozytorium o nazwie `jcube` dokumentacja jest w jego
+głównym katalogu. W pozostałych repozytoriach główny adres przekierowuje do
+podkatalogu `jcube/`.
 
 ## Źródła
 

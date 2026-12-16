@@ -34,6 +34,7 @@ jobs:
           node-version: '22'
 
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
@@ -42,15 +43,41 @@ jobs:
 
       - name: Build documentation
         working-directory: docs-site
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        shell: bash
         run: |
-          export DOCS_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io"
-          export DOCS_BASE_URL="/${GITHUB_REPOSITORY#*/}/"
+          export DOCS_URL="${{ steps.pages.outputs.origin }}"
+          repo="${GITHUB_REPOSITORY##*/}"
+          base="${PAGES_BASE_PATH%/}"
+          if [[ "${repo,,}" == "jcube" ]]; then
+            export DOCS_BASE_URL="$base/"
+          else
+            export DOCS_BASE_URL="$base/jcube/"
+          fi
           npm run build
+
+      - name: Prepare Pages artifact
+        working-directory: docs-site
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        shell: bash
+        run: |
+          mkdir -p pages
+          repo="${GITHUB_REPOSITORY##*/}"
+          if [[ "${repo,,}" == "jcube" ]]; then
+            cp -a build/. pages/
+          else
+            mkdir -p pages/jcube
+            cp -a build/. pages/jcube/
+            target="${PAGES_BASE_PATH%/}/jcube/"
+            printf '<!doctype html><meta http-equiv="refresh" content="0;url=%s"><a href="%s">JCube</a>\n' "$target" "$target" > pages/index.html
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: docs-site/build
+          path: docs-site/pages
 
   deploy:
     name: Deploy GitHub Pages

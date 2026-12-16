@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] pages | Dokumentacja pod ścieżką jcube
+
+Workflow Pages przygotowuje witrynę pod `jcube/` i przekierowanie z katalogu
+głównego, gdy nazwa repozytorium jest inna. Dla repozytorium `jcube` publikuje
+witrynę bez dodatkowego podkatalogu.
+
 ## [2026-12-16] pakiety | Zmieniono przestrzeń nazw na com.ravcube.jcube
 
 Przeniesiono źródła Java i Kotlin oraz zaktualizowano importy, rejestrację
