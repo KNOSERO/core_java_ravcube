@@ -1,66 +1,39 @@
-# Getting Started
+# Instalacja i pierwsze użycie
 
-This project is a Gradle multi-module repository. Production code lives under
-`lib:*`. Reusable test infrastructure lives under `test:*`.
+## 1. Dodaj repozytorium
 
-## Basic workflow
+Pakiety JCube są publikowane w GitHub Packages. Do pobierania potrzebujesz tokenu GitHub z dostępem do pakietów repozytorium.
 
-1. Choose the module that already owns the technical capability.
-2. Add a Gradle dependency on that module.
-3. Enable the required Spring profile, if the module is profile-based.
-4. Use the public API shown in the documentation.
-5. Use matching `test:*` modules for container-based integration tests.
-
-## Example
-
-To use Redis-backed cache in an application module:
+Gradle, w `settings.gradle.kts`
 
 ```kotlin
-dependencies {
-    implementation(project(":lib:cache:core"))
-
-    testImplementation(project(":test:redis"))
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven("https://maven.pkg.github.com/knosero/jcube") {
+            credentials {
+                username = providers.environmentVariable("GITHUB_ACTOR").orNull
+                password = providers.environmentVariable("GITHUB_TOKEN").orNull
+            }
+        }
+    }
 }
 ```
 
-Then enable profiles in tests:
+Ustaw `GITHUB_ACTOR` na nazwę użytkownika GitHub, a `GITHUB_TOKEN` na token z uprawnieniem odczytu pakietów. Nie zapisuj tokenu w repozytorium.
 
-```java
-import static com.ravcube.jcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
-
-@ActiveProfiles({"redis", TEST_REDIS_PROFILE})
-@SpringBootTest
-class RedisCacheIntegrationTest {
-}
-```
-
-## Use a published Maven package
-
-Each version tag publishes the library modules to
-[GitHub Packages](https://github.com/KNOSERO/core_java_ravcube/packages).
-For example, to use the cache API at tag `v1.2.3`, add this repository and
-dependency to your Maven `pom.xml`.
+Maven, w `pom.xml`
 
 ```xml
 <repositories>
   <repository>
     <id>ravcube</id>
-    <url>https://maven.pkg.github.com/knosero/core_java_ravcube</url>
+    <url>https://maven.pkg.github.com/knosero/jcube</url>
   </repository>
 </repositories>
-
-<dependencies>
-  <dependency>
-    <groupId>com.ravcube.jcube.lib.cache</groupId>
-    <artifactId>api</artifactId>
-    <version>1.2.3</version>
-  </dependency>
-</dependencies>
 ```
 
-GitHub Packages requires authentication for Maven downloads. Add a matching
-server to `~/.m2/settings.xml` and set the environment variables to your GitHub
-username and a token with package read access.
+W `~/.m2/settings.xml` dodaj serwer o tym samym identyfikatorze.
 
 ```xml
 <settings>
@@ -74,12 +47,63 @@ username and a token with package read access.
 </settings>
 ```
 
-For other modules, use `com.ravcube.jcube.lib.<family>` as the group and the module
-name as the artifact, for example `com.ravcube.jcube.lib.event:api`. Modules directly
-under `lib` use the group `com.ravcube.jcube.lib`.
+## 2. Dodaj bibliotekę
 
-## What not to do
+Przykład dla pamięci podręcznej. Zastąp `1.2.3` wersją wydania, którego używasz.
 
-Do not copy container setup, Redis host properties, Kafka broker URLs, or
-Elasticsearch URLs into every test. The `test:*` modules exist to centralize
-that work.
+```kotlin
+dependencies {
+    implementation("com.ravcube.jcube.lib.cache:api:1.2.3")
+}
+```
+
+Odpowiednik w Mavenie
+
+```xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.cache</groupId>
+  <artifactId>api</artifactId>
+  <version>1.2.3</version>
+</dependency>
+```
+
+## 3. Włącz konfigurację Spring
+
+Dodaj konfigurację do aplikacji, aby Spring wykrył implementację cache.
+
+```java
+import com.ravcube.jcube.lib.cache.CacheStore;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackageClasses = CacheStore.class)
+class CacheConfiguration {}
+```
+
+Wstrzyknij `CacheStore` do serwisu Spring.
+
+```java
+import com.ravcube.jcube.lib.cache.CacheStore;
+import org.springframework.stereotype.Service;
+import java.time.Duration;
+
+@Service
+class SessionCache {
+    private final CacheStore cache;
+
+    SessionCache(CacheStore cache) {
+        this.cache = cache;
+    }
+
+    void save(String id, String value) {
+        cache.put("session:" + id, value, Duration.ofMinutes(15));
+    }
+}
+```
+
+Domyślnie cache działa w pamięci. Aby użyć Redis, włącz profil `redis` i skonfiguruj połączenie. [Więcej o cache](../libraries/cache.md).
+
+## 4. Wybierz kolejne biblioteki
+
+[Przejdź do zestawienia bibliotek](project-map.md).

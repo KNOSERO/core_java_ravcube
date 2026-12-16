@@ -8,8 +8,9 @@ tags: [libraries, capabilities]
 
 # Możliwości bibliotek
 
-To katalog orientacyjny. Szczegóły kontraktów, konfiguracji i przykładów
-sprawdzaj w przewodnikach, bo zmieniają się razem z implementacją.
+To katalog orientacyjny. [Szczegóły konfiguracji](library-configuration.md)
+i opisy przepływów znajdują się w bazie wiedzy. Publiczne przewodniki pokazują
+instalację i pierwsze użycie.
 
 | Rodzina | Co udostępnia | Przewodnik |
 | --- | --- | --- |

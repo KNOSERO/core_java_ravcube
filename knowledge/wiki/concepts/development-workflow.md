@@ -82,10 +82,9 @@ przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 
 [Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
 dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być
-GitHub Actions. Workflow publikuje dokumentację pod `jcube/` względem bazowej
-ścieżki Pages. Dla repozytorium o nazwie `jcube` dokumentacja jest w jego
-głównym katalogu. W pozostałych repozytoriach główny adres przekierowuje do
-podkatalogu `jcube/`.
+GitHub Actions. Workflow pobiera ścieżkę bazową z konfiguracji Pages.
+Dla repozytorium `KNOSERO/jcube` domyślny adres to
+`https://knosero.github.io/jcube/`.
 
 ## Źródła
 

@@ -3,7 +3,7 @@ module.exports = {
     'index',
     {
       type: 'category',
-      label: 'Getting Started',
+      label: 'Pierwsze kroki',
       items: [
         'getting-started/index',
         'getting-started/project-map',
@@ -11,7 +11,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Production Libraries',
+      label: 'Biblioteki',
       items: [
         'libraries/common',
         'libraries/cache',
@@ -20,6 +20,7 @@ module.exports = {
         'libraries/data',
         'libraries/search',
         'libraries/event',
+        'libraries/outbox',
         'libraries/logger',
         'libraries/stream',
         'libraries/security',
@@ -29,7 +30,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Test Modules',
+      label: 'Narzędzia do testów',
       items: [
         'test-modules/index',
         'test-modules/common',

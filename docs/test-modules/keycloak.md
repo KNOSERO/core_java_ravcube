@@ -1,14 +1,8 @@
-# Keycloak Test Module
+# Keycloak
 
-Module:
+Uruchamia Keycloak dla testów tokenów i zabezpieczeń.
 
-```text
-test:keycloak
-```
-
-Use this module when a test needs a real Keycloak server.
-
-## Dependency
+## Użycie w repozytorium
 
 ```kotlin
 dependencies {
@@ -16,39 +10,14 @@ dependencies {
 }
 ```
 
-## Profile
+Aktywuj profil biblioteki i profil testowy.
 
 ```java
 import static com.ravcube.jcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
 
+@SpringBootTest
 @ActiveProfiles({"keycloak", TEST_KEYCLOAK_PROFILE})
+class IntegrationTest {}
 ```
 
-## What this module configures
-
-Injected properties:
-
-| Property | Value |
-| --- | --- |
-| `ravcube.keycloak.issuer-uri` | `http://<host>:<mapped-port>/realms/<realm>` |
-
-Override properties:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.testcontainers.keycloak.enabled` | `true` |
-| `ravcube.testcontainers.keycloak.image` | `quay.io/keycloak/keycloak:26.0.7` |
-| `ravcube.testcontainers.keycloak.realm` | `master` |
-
-The container starts Keycloak in development mode with admin credentials
-`admin` / `admin`. Use the production `keycloak` profile together with
-`TEST_KEYCLOAK_PROFILE`.
-
-## Good use cases
-
-- token acquisition,
-- token validation,
-- auth endpoint integration,
-- security filter behavior.
-
-For pure authorization rules, prefer unit tests over a Keycloak container.
+Profil testowy dostarcza adres połączenia. Wymaga działającego środowiska kontenerowego.

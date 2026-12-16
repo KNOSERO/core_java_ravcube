@@ -1,63 +1,30 @@
 # Eureka
 
-Modules:
+Rejestruje usługę w Eureka i pozwala odkrywać inne usługi po nazwie.
 
-```text
-lib:eureka:api
-lib:eureka:core
-```
-
-Eureka support is used when services discover other services by name instead of
-calling fixed URLs.
-
-## Dependency
-
-Applications should depend on `lib:eureka:core`, which exports the Eureka API
-and supplies the implementation.
+## Instalacja
 
 ```kotlin
 dependencies {
-    implementation(project(":lib:eureka:core"))
+    implementation("com.ravcube.jcube.lib.eureka:api:1.2.3")
 }
 ```
 
-## Use When
+Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
 
-Use Eureka when an application needs service discovery through Spring Cloud
-Netflix Eureka.
+## Użycie
 
-It is commonly combined with:
-
-- OpenFeign clients,
-- Spring Cloud LoadBalancer,
-- `lib:fault-tolerance:core`,
-- `test:eureka` for integration tests.
-
-## Configuration
-
-Enable Eureka support with the `eureka` Spring profile.
+Włącz profil `eureka` i ustaw adres serwera w konfiguracji aplikacji.
 
 ```yaml
 spring:
+  application:
+    name: orders
   profiles:
     active: eureka
+ravcube:
+  eureka:
+    default-zones: http://localhost:8761/eureka/
 ```
 
-Important properties:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.eureka.app-name` | `ravcube-service` |
-| `ravcube.eureka.default-zones` | `http://localhost:8761/eureka/` |
-| `ravcube.eureka.client.fetch-registry` | `true` |
-| `ravcube.eureka.client.register-with-eureka` | `true` |
-| `ravcube.eureka.client.registry-fetch-interval-seconds` | `5` |
-| `ravcube.eureka.instance.lease-renewal-interval-in-seconds` | `10` |
-| `ravcube.eureka.instance.lease-expiration-duration-in-seconds` | `30` |
-
-The module maps these values into Spring Cloud Netflix Eureka client settings.
-
-## Testing
-
-Use `test:eureka` when the behavior depends on real registration or discovery.
-Do not use Eureka tests for plain HTTP client logic.
+Klient OpenFeign może odwołać się do zarejestrowanej usługi po nazwie.

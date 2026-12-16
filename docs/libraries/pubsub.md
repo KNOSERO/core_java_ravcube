@@ -1,65 +1,33 @@
 # Pub/Sub
 
-## Zakres
-
-`lib:pubsub` udostępnia kontrakt publikowania i obsługi wiadomości na kanałach
-oraz adapter Redis Pub/Sub. Każda instancja aplikacji subskrybuje kanał
-niezależnie, więc wiadomość trafia do wszystkich aktywnych subskrybentów. Moduł
-nie przechowuje wiadomości ani ich nie odtwarza po reconnect.
-
-## Moduły
-
-| Moduł | Rola |
-| --- | --- |
-| `lib:pubsub:common` | Neutralne kontrakty `PubSubPublisher` i `PubSubMessageHandler`. |
-| `lib:pubsub:api` | Fasada, która dołącza implementację Redis. |
-| `lib:pubsub:core` | Publikacja i subskrypcja przez Spring Data Redis. |
+Rozsyła tekstowe sygnały do aktywnych subskrybentów Redis. Włącz profil `redis` i zaimportuj `PubSubApiConfiguration`.
 
 ## Instalacja
 
-~~~kotlin
+```kotlin
 dependencies {
-    implementation(project(":lib:pubsub:api"))
+    implementation("com.ravcube.jcube.lib.pubsub:api:1.2.3")
 }
-~~~
+```
 
-Aktywuj profil `redis`. Połączenie konfiguruje moduł przez `spring.data.redis.*`;
-można ustawić bezpośrednio te właściwości albo użyć `ravcube.redis.host`,
-`ravcube.redis.port`, `ravcube.redis.database`, `ravcube.redis.username`,
-`ravcube.redis.password` i `ravcube.redis.timeout`. Cache i Pub/Sub mogą
-współdzielić tę samą instancję Redis.
+Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
 
-Import `PubSubApiConfiguration` włącza adapter Redis:
+## Użycie
 
-~~~java
+```java
+import com.ravcube.jcube.lib.pubsub.PubSubApiConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
 @Import(PubSubApiConfiguration.class)
-class MessagingConfiguration {
-}
-~~~
+class MessagingConfiguration {}
+```
 
-Jeśli używasz Stream, `StreamApiConfiguration` importuje tę konfigurację
-automatycznie.
+Wstrzyknij `PubSubPublisher` i wyślij wiadomość.
 
-## Publikowanie
+```java
+publisher.publish("orders.changed", orderId);
+```
 
-Wstrzyknij `PubSubPublisher` i wyślij tekst na nazwany kanał:
-
-~~~java
-long subscribersNotified = pubSubPublisher.publish("orders.changed", payload);
-~~~
-
-Wynikiem jest liczba aktywnych subskrybentów, które Redis powiadomił. Zero
-oznacza, że w chwili publikacji nikt nie nasłuchiwał kanału.
-
-## Odbieranie
-
-Zarejestruj bean implementujący `PubSubMessageHandler`. Moduł automatycznie
-subskrybuje kanał zwrócony przez `channel()` i przekazuje tekst do `onMessage`.
-Wszystkie instancje subskrybujące ten sam kanał otrzymują tę samą wiadomość;
-nie ma grupy konsumentów rozdzielającej wiadomości pomiędzy pody.
-
-## Dostarczenie
-
-Redis Pub/Sub dostarcza wiadomości tylko aktywnym subskrybentom. Nie jest
-trwałym logiem ani kolejką. Stosuj go do sygnałów, dla których odbiorca może
-odzyskać stan ze źródła prawdy, np. ponownie pobierając dane przez REST.
+Aby odbierać wiadomości, zarejestruj bean implementujący `PubSubMessageHandler`. Redis Pub/Sub nie odtwarza wiadomości pominiętych podczas rozłączenia.

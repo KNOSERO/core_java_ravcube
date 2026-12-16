@@ -2,7 +2,11 @@ const path = require('path');
 
 module.exports = {
   title: 'JCube',
-  tagline: 'Spring integration libraries with clear module boundaries.',
+  tagline: 'Biblioteki integracyjne dla aplikacji Spring.',
+  i18n: {
+    defaultLocale: 'pl',
+    locales: ['pl'],
+  },
   url: process.env.DOCS_URL || 'http://localhost:3000',
   baseUrl: process.env.DOCS_BASE_URL || '/',
   markdown: {
@@ -10,7 +14,7 @@ module.exports = {
   },
   themes: ['@docusaurus/theme-mermaid'],
   organizationName: 'KNOSERO',
-  projectName: 'core_java_ravcube',
+  projectName: 'jcube',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
   presets: [
@@ -34,18 +38,18 @@ module.exports = {
       title: 'JCube',
       items: [
         {to: '/', label: 'Start', position: 'left'},
-        {to: '/getting-started/project-map', label: 'Modules', position: 'left'},
-        {to: '/test-modules', label: 'Testing', position: 'left'},
+        {to: '/getting-started/project-map', label: 'Biblioteki', position: 'left'},
+        {to: '/test-modules', label: 'Testy', position: 'left'},
       ],
     },
     footer: {
       style: 'dark',
       links: [
         {
-          title: 'Modules',
+          title: 'Biblioteki',
           items: [
-            {label: 'Production libraries', to: '/libraries/common'},
-            {label: 'Test modules', to: '/test-modules'},
+            {label: 'Biblioteki produkcyjne', to: '/libraries/common'},
+            {label: 'Narzędzia do testów', to: '/test-modules'},
           ],
         },
       ],

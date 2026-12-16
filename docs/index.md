@@ -1,27 +1,11 @@
-# Ravcube Core Java
+# JCube
 
-Ravcube Core Java provides reusable Spring integration libraries and shared test
-infrastructure. It standardizes common technical capabilities across services:
-cache, idempotency, persistence helpers, search, events, client streams,
-security, discovery, fault tolerance, and container-based testing.
+JCube to zestaw bibliotek dla aplikacji Spring. Pomaga korzystać z pamięci podręcznej, baz danych, zdarzeń i innych integracji.
 
-## Start Here
+## Zacznij tutaj
 
-- [Project Map](getting-started/project-map.md) explains module ownership.
-- [Production Libraries](libraries/common.md) explains how to use each library.
-- [Test Modules](test-modules/index.md) explains reusable container test support.
+- [Instalacja i pierwsze użycie](getting-started/index.md)
+- [Wybór biblioteki](getting-started/project-map.md)
+- [Narzędzia do testów](test-modules/index.md)
 
-## Module Groups
-
-- [Common](libraries/common.md)
-- [Cache](libraries/cache.md)
-- [Pub/Sub](libraries/pubsub.md)
-- [Idempotency](libraries/idempotency.md)
-- [Data](libraries/data.md)
-- [Search](libraries/search.md)
-- [Event](libraries/event.md)
-- [Stream](libraries/stream.md)
-- [Security](libraries/security.md)
-- [Eureka](libraries/eureka.md)
-- [Fault Tolerance](libraries/fault-tolerance.md)
-- [Logger](libraries/logger.md)
+Każda biblioteka ma krótki przykład instalacji i użycia.

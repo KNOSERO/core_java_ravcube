@@ -1,5 +1,12 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-16] dokumentacja | Przewodniki klientów JCube
+
+Publiczne strony zawierają polskie instrukcje instalacji i pierwszego użycia.
+Szczegóły Event, Stream, konfiguracji bibliotek i testów znajdują się w wiki.
+Pages korzysta ze ścieżki bazowej repozytorium, a konfiguracja publikacji Maven
+odczytuje nazwę repozytorium z GitHub Actions.
+
 ## [2026-12-16] pages | Dokumentacja pod ścieżką jcube
 
 Workflow Pages przygotowuje witrynę pod `jcube/` i przekierowanie z katalogu

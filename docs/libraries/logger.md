@@ -1,76 +1,24 @@
 # Logger
 
-## Wyjaśnienie
-
-Biblioteka udostępnia jedną abstrakcję logowania, dzięki czemu moduły infrastrukturalne
-nie zależą bezpośrednio od konkretnej biblioteki aplikacji.
-
-Aplikacja korzysta z:
-
-~~~text
-moduł aplikacji
-    -> logger:core
-       -> logger:api
-       -> logger:common (LoggerFactory / Logger)
-    -> Spring Commons Logging
-    -> backend logowania aplikacji
-~~~
-
-~~~mermaid
-graph LR
-    Consumer[Moduł aplikacji] --> LoggerCore[logger:core]
-    Stream[stream:core] --> LoggerCommon[logger:common]
-    Event[event:core] --> LoggerCommon
-    LoggerCore --> LoggerApi[logger:api]
-    LoggerCore --> LoggerCommon
-    LoggerCore --> Spring[Spring logging facade]
-    Spring --> Runtime[Logger runtime aplikacji]
-~~~
+Udostępnia wspólny interfejs logowania z domyślną implementacją Spring.
 
 ## Instalacja
 
-Dla własnej biblioteki:
-
-~~~kotlin
+```kotlin
 dependencies {
-    implementation(project(":lib:logger:common"))
+    implementation("com.ravcube.jcube.lib.logger:api:1.2.3")
 }
-~~~
+```
 
-W aplikacji Spring z gotową implementacją:
+Wersję zastąp wersją opublikowanego wydania. Konfigurację repozytorium znajdziesz w [pierwszych krokach](../getting-started/index.md).
 
-~~~kotlin
-dependencies {
-    implementation(project(":lib:logger:core"))
-}
-~~~
+## Użycie
 
-Event i Stream używają kontraktu z `logger:common`. Aplikacja dodaje
-`logger:core`, gdy chce domyślną implementację Spring Commons Logging.
+Zaimportuj `LoggerConfiguration` i wstrzyknij `LoggerFactory` do serwisu.
 
-## Pierwsze użycie
+```java
+var logger = loggerFactory.getLogger(OrderService.class);
+logger.info("Utworzono zamówienie {}", orderId);
+```
 
-~~~java
-public final class ExampleComponent {
-    private final Logger logger;
-
-    public ExampleComponent(LoggerFactory loggerFactory) {
-        this.logger = loggerFactory.getLogger(ExampleComponent.class);
-    }
-
-    public void run(String resourceName) {
-        logger.info("Starting resource {}", resourceName);
-    }
-}
-~~~
-
-Logujemy przebieg, identyfikatory techniczne i błędy. Nie logujemy payloadów
-biznesowych, tokenów, nagłówków autoryzacyjnych ani całych obiektów eventów.
-
-## Własna implementacja
-
-Aplikacja może dostarczyć własny bean LoggerFactory. Implementacja zachowuje
-poziomy debug, info, warn i error. Domyślna implementacja używa Spring Commons
-Logging, więc wybór backendu pozostaje po stronie aplikacji.
-
-`Logger` i `LoggerFactory` z `logger:common` nie zawierają zależności od Springa.
+Nie zapisuj w logach tokenów ani danych wrażliwych.

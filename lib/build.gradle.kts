@@ -188,6 +188,7 @@ subprojects {
 
     val library = this
     val moduleArtifactId = modulePath.last()
+    val githubRepository = providers.environmentVariable("GITHUB_REPOSITORY").orElse("KNOSERO/jcube").get()
     pluginManager.withPlugin("java-library") {
         apply(plugin = "maven-publish")
         extensions.configure<PublishingExtension> {
@@ -201,14 +202,14 @@ subprojects {
                     }
                     pom {
                         name.set(moduleArtifactId)
-                        url.set("https://github.com/KNOSERO/core_java_ravcube")
+                        url.set("https://github.com/$githubRepository")
                     }
                 }
             }
             repositories {
                 maven {
                     name = "GitHubPackages"
-                    url = uri("https://maven.pkg.github.com/knosero/core_java_ravcube")
+                    url = uri("https://maven.pkg.github.com/${githubRepository.lowercase()}")
                     credentials {
                         username = providers.environmentVariable("GITHUB_ACTOR").orNull
                         password = providers.environmentVariable("GITHUB_TOKEN").orNull
