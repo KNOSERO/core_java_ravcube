@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Version tags for realese branches and stable GitHub releases."""
+"""Version tags for release branches and stable GitHub releases."""
 
 import argparse
 import json
@@ -10,7 +10,7 @@ import time
 
 NUMBER = r"(?:0|[1-9][0-9]*)"
 VERSION = rf"({NUMBER})\.({NUMBER})\.({NUMBER})"
-BRANCH = re.compile(rf"realese/{VERSION}")
+BRANCH = re.compile(rf"release/{VERSION}")
 TAG = re.compile(rf"v{VERSION}")
 
 

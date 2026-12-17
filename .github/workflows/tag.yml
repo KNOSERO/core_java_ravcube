@@ -3,7 +3,7 @@ name: Create version tag and promote releases
 on:
   push:
     branches:
-      - 'realese/**'
+      - 'release/**'
       - master
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   tag:
     name: Tag release branch
-    if: startsWith(github.ref_name, 'realese/')
+    if: startsWith(github.ref_name, 'release/')
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -54,7 +54,7 @@ jobs:
           release=$(jq -c --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
             [.[] | select(.merged_at != null and .base.ref == "master"
               and .merge_commit_sha == $sha and .head.repo.full_name == $repo
-              and (.head.ref | startswith("realese/")))] | first // empty
+              and (.head.ref | startswith("release/")))] | first // empty
           ' <<< "$pulls")
           if [[ -z "$release" ]]; then
             echo "No merged release pull request for this push."
