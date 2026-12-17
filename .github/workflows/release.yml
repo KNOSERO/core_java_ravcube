@@ -1,4 +1,4 @@
-name: Build tagged release
+  name: Build tagged release
 
 on:
   workflow_dispatch:
