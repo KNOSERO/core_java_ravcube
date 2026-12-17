@@ -18,7 +18,7 @@ dependencyResolutionManagement {
 
 Maven ma Central domyślnie skonfigurowane.
 
-**Dostępność wydania:** obecny workflow JCube publikuje pakiety do GitHub Packages. Powyższa konfiguracja zadziała dla danego wydania po opublikowaniu go w Maven Central. Do czasu publikacji użyj konfiguracji GitHub Packages poniżej.
+Wersje wydań scalone z `release/*` do `master` są publikowane w Maven Central. Dostępność pakietów zależy od pomyślnego zakończenia publikacji. Dla wcześniejszych wydań dostępnych wyłącznie w GitHub Packages użyj konfiguracji poniżej.
 
 <details>
 <summary>Pobieranie z GitHub Packages</summary>

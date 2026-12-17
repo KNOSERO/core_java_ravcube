@@ -33,37 +33,23 @@ jobs:
           tag=$(python3 scripts/release-version.py create "$RELEASE_BRANCH")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-  promote:
+  resolve:
     name: Find merged release tag
     if: github.ref_name == 'master'
     runs-on: ubuntu-latest
     outputs:
-      tag: ${{ steps.promote.outputs.tag }}
+      tag: ${{ steps.resolve.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Resolve merged release branch
-        id: promote
+        id: resolve
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
-        run: |
-          pulls=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
-          release=$(jq -c --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
-            [.[] | select(.merged_at != null and .base.ref == "master"
-              and .merge_commit_sha == $sha and .head.repo.full_name == $repo
-              and (.head.ref | startswith("release/")))] | first // empty
-          ' <<< "$pulls")
-          if [[ -z "$release" ]]; then
-            echo "No merged release pull request for this push."
-            exit 0
-          fi
-          branch=$(jq -r '.head.ref' <<< "$release")
-          commit=$(jq -r '.head.sha' <<< "$release")
-          tag=$(python3 scripts/release-version.py resolve "$branch" "$commit")
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        run: bash scripts/resolve-merged-release.sh
 
   preview:
     name: Build and publish release branch libraries
@@ -76,10 +62,47 @@ jobs:
     with:
       tag: ${{ needs.tag.outputs.tag }}
 
-  stable:
+  publish_central:
+    name: Publish merged version to Maven Central
+    needs: resolve
+    if: needs.resolve.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: jcube-central-${{ needs.resolve.outputs.tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Publish signed libraries and BOM
+        env:
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing Maven Central username}"
+          : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing Maven Central password}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing GPG signing key}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKeyPassword?Missing GPG key password}"
+          ./gradlew --no-daemon --no-configuration-cache publishAndReleaseToMavenCentral \
+            -PcentralRelease=true "-PreleaseVersion=${RELEASE_TAG#v}"
+
+  promote:
     name: Promote published release to stable
-    needs: promote
-    if: needs.promote.outputs.tag != ''
+    needs: [resolve, publish_central]
+    if: needs.resolve.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
     concurrency:
@@ -91,24 +114,6 @@ jobs:
       - name: Promote release after its libraries and archive are published
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.promote.outputs.tag }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         shell: bash
-        run: |
-          archive="jcube-${RELEASE_TAG#v}.tar.gz"
-          ready=false
-          for attempt in $(seq 1 90); do
-            if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets 2>/dev/null) &&
-              jq -e --arg archive "$archive" \
-                '(.isDraft == false) and any(.assets[]; .name == $archive)' <<< "$release" > /dev/null; then
-              ready=true
-              break
-            fi
-            sleep 15
-          done
-          if [[ "$ready" != true ]]; then
-            echo "Release publication did not finish. Check the release branch workflow." >&2
-            exit 1
-          fi
-          latest=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
-            python3 scripts/release-version.py latest "$RELEASE_TAG")
-          gh release edit "$RELEASE_TAG" --prerelease=false --latest="$latest"
+        run: bash scripts/promote-release.sh

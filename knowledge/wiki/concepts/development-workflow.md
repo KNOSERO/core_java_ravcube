@@ -84,8 +84,9 @@ tagu. Przykładowo po `v3.1.0` push do `release/3.0.0` tworzy `v3.2.0`.
 
 Push do `release/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
 Release oznaczone jako prerelease. Wersja Maven odpowiada tagowi bez prefiksu
-`v`. Merge PR z tej gałęzi do `master` promuje istniejące wydanie do stabilnego
-po sprawdzeniu obecności archiwum. Biblioteki nie są publikowane ponownie.
+`v`. Merge PR z tej gałęzi do `master` publikuje biblioteki i BOM z commitu
+scalenia do Maven Central. Następnie promuje GitHub Release do stabilnego
+po sprawdzeniu obecności archiwum. Pozostałe pushe do `master` nie publikują.
 Push do `develop` i pozostałe zmiany na `master` nie tworzą tagów.
 GitHub Release otrzymuje `latest` tylko wtedy, gdy żadna opublikowana stabilna
 wersja nie jest wyższa. GitHub Packages aktualizuje metadane Maven podczas
@@ -99,6 +100,14 @@ modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięt
 nie uruchamia publikacji. Istniejący tag można wskazać w ręcznym uruchomieniu
 workflow wydania.
 
+Plik [tag.yml](../../../.github/workflows/tag.yml) pokazuje kolejność zadań.
+Na `release/*` tworzy tag i wywołuje `release.yml`. Na `master` rozpoznaje
+scalone wydanie, publikuje je w Central i promuje GitHub Release.
+Szczegóły obsługują skrypty
+[rozpoznawania wydania](../../../scripts/resolve-merged-release.sh),
+[publikacji do GitHub Packages](../../../scripts/publish-github-packages.sh) i
+[promocji wydania](../../../scripts/promote-release.sh).
+
 Publikacja Maven ponawia do czterech prób po timeoutach i wybranych błędach
 serwera. Zadania zakończone powodzeniem w danym przebiegu są pomijane przy
 kolejnej próbie. Po przerwaniu całego przebiegu sprawdź stan pakietów przed
@@ -110,10 +119,16 @@ Pakiety kodu bibliotek i modułów testowych zaczynają się od
 metadanych Spring i konfiguracji zaufanych pakietów Kafka.
 
 Konfiguracja konsumenta Maven znajduje się w
-[Getting Started](../../../docs/getting-started/index.md). Przewodnik pokazuje
-publiczny Maven Central i zaznacza, że obecny workflow publikuje wyłącznie do
-GitHub Packages. Pobieranie z Central wymaga wcześniejszej publikacji wydania
-w tym repozytorium. Publikacja do GitHub Packages wymaga
+[Getting Started](../../../docs/getting-started/index.md). Publikację do Central
+konfiguruje [skrypt Gradle](../../../gradle/central-publishing.gradle).
+W ustawieniach GitHub Actions dodaj sekrety `MAVEN_CENTRAL_USERNAME` i
+`MAVEN_CENTRAL_PASSWORD` z tokenu Central Portal oraz `MAVEN_SIGNING_KEY`
+z prywatnym kluczem GPG w formacie ASCII i `MAVEN_SIGNING_PASSWORD` z hasłem
+klucza (może być puste). Przestrzeń `com.ravcube` musi być zweryfikowana w
+Central Portal, a klucz publiczny udostępniony do weryfikacji podpisów.
+Po błędzie publikacji sprawdź stan wdrożenia w Central Portal przed ponowieniem
+zadania. Opublikowanych wersji nie można nadpisać.
+Publikacja do GitHub Packages wymaga
 `packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
 przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 

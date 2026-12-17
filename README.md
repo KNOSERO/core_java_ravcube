@@ -25,7 +25,7 @@ dependencies {
 }
 ~~~
 
-Zastąp `1.2.3` wersją wydania JCube. Obecnie wydania są publikowane w GitHub Packages. Konfigurację dostępu, Gradle i Maven znajdziesz w [instrukcji instalacji](https://knosero.github.io/jcube/getting-started/). Maven Central umożliwia pobieranie bez tokena po opublikowaniu tam wydania.
+Zastąp `1.2.3` wersją wydania JCube. Wydania scalone do `master` są publikowane w Maven Central. Konfigurację dostępu do Maven Central i GitHub Packages znajdziesz w [instrukcji instalacji](https://knosero.github.io/jcube/getting-started/).
 
 Następnie zaimportuj konfigurację biblioteki w Spring.
 
