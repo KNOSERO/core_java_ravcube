@@ -336,3 +336,20 @@ rollbacku batcha, osieroconej próby po awarii procesu, recovery bez duplikatów
 blokady współdzielonej w PostgreSQL, braku wysyłki bez publishera i zachowania
 prób do audytu. Test nie uruchamia Kafka Connect; weryfikuje zapis w schemacie
 Debezium Outbox Event Router. `:lib:verifyLibraryStructure` również przeszedł.
+
+## [2026-12-17] poprawka | Stabilizacja diagramów Mermaid
+
+Przypięto Mermaid 11.4.1 i dodano ładowanie przejść D3. Build kontenerowy oraz
+test renderowania diagramów Event i Stream w Chrome zakończyły się powodzeniem.
+Pages uruchamia test przeglądarkowy przed publikacją.
+
+## [2026-12-17] poprawka | Prefiks serwera testowego Pages
+
+Serwer testowy otrzymuje prefiks użyty podczas budowania. Build z `/jcube/`
+oraz test czterech diagramów w Chrome przeszły lokalnie.
+
+## [2026-12-17] konfiguracja | Publikacja wydań w Maven Central
+
+Dodano podpisywanie i publikację bibliotek oraz BOM z `master` po scaleniu
+wydania `release/*`. Konfiguracja wymaga sekretów Central Portal i GPG w GitHub
+Actions. Zaktualizowano przewodnik instalacji i opis procesu wydawania.
