@@ -2,7 +2,7 @@
 
 ## Wymagania
 
-Przykłady zakładają aplikację Spring Boot z JDK 21. Wersję Spring Boot wybiera aplikacja. JCube sprawdzamy na liniach 3.5 i 4.x. Aktualną macierz znajdziesz w [zgodności wersji](../getting-started/versions.md).
+Przykłady zakładają aplikację Spring Boot z JDK 21. Domyślną wersją projektu jest Boot 4.2.0. JCube wspiera też Boot 3.5.6. Aktualną macierz znajdziesz w [zgodności wersji](../getting-started/versions.md).
 
 ## 1. Dostęp do pakietów
 
@@ -69,8 +69,8 @@ BOM JCube ustala wersje bibliotek i modułów testowych. Zastąp przykładową w
 
 ~~~kotlin
 dependencies {
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.6"))
-    implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2025.0.1"))
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
+    implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2026.0.0"))
     implementation(platform("com.ravcube.jcube:bom:1.2.3"))
     implementation("com.ravcube.jcube.lib.cache:api")
 }
@@ -86,14 +86,14 @@ W Maven zaimportuj BOM w `dependencyManagement`. Spring Boot powinien być zarz�
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-dependencies</artifactId>
-      <version>3.5.6</version>
+      <version>4.2.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework.cloud</groupId>
       <artifactId>spring-cloud-dependencies</artifactId>
-      <version>2025.0.1</version>
+      <version>2026.0.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

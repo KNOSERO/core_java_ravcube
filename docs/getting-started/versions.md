@@ -2,7 +2,7 @@
 
 ## Wersje
 
-BOM JCube zarządza wersjami artefaktów JCube. Wersję Spring Boot ustala aplikacja. Jeżeli używasz Spring Cloud, wybierz linię Cloud zgodną z wybraną wersją Boot.
+BOM JCube zarządza wersjami artefaktów JCube. Domyślnym celem projektu jest Spring Boot 4.2.0. Wersję Spring Boot w aplikacji wybiera jej autor. Jeżeli używasz Spring Cloud, wybierz linię Cloud zgodną z wybraną wersją Boot.
 
 CI sprawdza następujące pary.
 
@@ -12,7 +12,7 @@ CI sprawdza następujące pary.
 | 4.1.3 | 2025.1.5 |
 | 4.2.0 | 2026.0.0 |
 
-Aktualną macierz znajdziesz w [workflow CI](https://github.com/KNOSERO/jcube/blob/master/.github/workflows/ci.yml). Integracja Data z Hibernate wymaga dopasowania wariantu Hibernate do wersji Boot, zgodnie z [przewodnikiem Data](../libraries/data/views.md).
+Aktualną macierz znajdziesz w [workflow CI](https://github.com/KNOSERO/jcube/blob/master/.github/workflows/ci.yml). Domyślna publikacja Data korzysta z Hibernate 7.2. Dla Boot 3.5 zastosuj wariant Hibernate 6.2 zgodnie z [przewodnikiem Data](../libraries/data/views.md).
 
 ## Profile
 

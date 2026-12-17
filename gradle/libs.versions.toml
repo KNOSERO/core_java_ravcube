@@ -8,8 +8,8 @@ guava = "33.3.1-jre"
 idempotency4j = "0.2.0"
 
 # QueryDSL
-spring-boot = "3.5.6"
-spring-cloud = "2025.0.1"
+spring-boot = "4.2.0"
+spring-cloud = "2026.0.0"
 
 # Test and annotation tooling
 testcontainers = "2.0.5"

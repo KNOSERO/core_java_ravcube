@@ -1,5 +1,12 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Gradle | Domyślny Spring Boot 4.2.0
+
+Zmieniono domyślne wersje Boot i Cloud na 4.2.0 i 2026.0.0. Wybór integracji
+Blaze uwzględnia teraz także domyślną wersję z katalogu. CI nadal sprawdza
+Boot 3.5.6. [Przewodnik Data](../../docs/libraries/data/views.md) opisuje
+dobór integracji Hibernate dla klienta Boot 3.5.
+
 ## [2026-12-17] Dokumentacja | Strona startowa README
 
 Rozbudowano [README](../../README.md) o nawigację do GitHub Pages, szybki start,

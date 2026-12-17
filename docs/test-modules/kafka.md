@@ -41,6 +41,10 @@ class IntegrationTest {
 
 Profil `kafka` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
 
+W aplikacji Spring Boot 4 dodaj też `org.springframework.boot:spring-boot-kafka`
+do zależności testowych, jeśli test uruchamia automatyczną konfigurację Kafka.
+Wersję ustala BOM Spring Boot aplikacji.
+
 ## Test Outbox z PostgreSQL
 
 Dodaj także [moduł PostgreSQL](postgresql.md). Aktywuj oba profile testowe, aby kontenery mogły komunikować się we wspólnej sieci.

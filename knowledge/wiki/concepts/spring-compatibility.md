@@ -37,9 +37,9 @@ Jacksona 2, a testy Elasticsearch wybierają obraz dla wersji Boot.
 
 Integracja Blaze z Hibernate zależy od wersji Hibernate. [Data core](../../../lib/data/core/build.gradle.kts)
 wybiera w testach integrację 6.2 dla Boot 3 i 7.2 dla Boot 4. Domyślna
-publikacja zawiera integrację 6.2. Klient Boot 4 musi wykluczyć
-`com.blazebit:blaze-persistence-integration-hibernate-6.2` ze wszystkich
-ścieżek zależności i dodać `com.blazebit:blaze-persistence-integration-hibernate-7.2`
+publikacja Boot 4.2 zawiera integrację 7.2. Klient Boot 3 musi wykluczyć
+`com.blazebit:blaze-persistence-integration-hibernate-7.2` ze wszystkich
+ścieżek zależności i dodać `com.blazebit:blaze-persistence-integration-hibernate-6.2`
 w wersji Blaze używanej przez JCube. Dla automatycznej konfiguracji Kafki
 Boot 4 aplikacja potrzebuje modułu `org.springframework.boot:spring-boot-kafka`.
 

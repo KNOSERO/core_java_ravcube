@@ -47,7 +47,7 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
   przestrzeń nazw, GitHub Actions, wersjonowanie, publikacja Maven i Pages oraz
   dostęp do pakietów przez GitHub Packages i Maven Central.
 - [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
-  wersji JCube, macierz Spring Boot/Cloud i integracja Hibernate dla Boot 4.
+  wersji JCube, docelowy Boot 4.2, wsparcie Boot 3.5 i integracja Hibernate.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
   między instancjami, Redis Pub/Sub i dostarczanie SSE.
 - [Trwała publikacja Event](concepts/event-outbox.md) — transakcyjny outbox

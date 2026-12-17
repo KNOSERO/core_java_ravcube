@@ -2,6 +2,8 @@ plugins {
     `java-library`
 }
 
+val springBootVersion = providers.gradleProperty("springBootVersion").orElse(libs.versions.spring.boot)
+
 dependencies {
     api(project(":lib:event:common"))
     implementation(project(":lib:event:core"))
@@ -20,4 +22,7 @@ dependencies {
     testImplementation(libs.spring.jdbc)
     testImplementation(libs.spring.test)
     testImplementation(libs.spring.tx)
+    if (springBootVersion.get().startsWith("4.")) {
+        testRuntimeOnly("org.springframework.boot:spring-boot-kafka")
+    }
 }
