@@ -1,29 +1,49 @@
 name: Build tagged release
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_call:
     inputs:
       tag:
         required: true
         type: string
-      prerelease:
-        default: false
-        type: boolean
 
 permissions:
   contents: write
   packages: write
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: jcube-publication-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Check existing release
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+    steps:
+      - name: Check release and archive
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets); then
+            jq -e --arg archive "jcube-${RELEASE_TAG#v}.tar.gz" \
+              'any(.assets[]; .name == $archive)' <<< "$release" > /dev/null || {
+                echo "Existing release is missing its archive; recover the partial publication first." >&2
+                exit 1
+              }
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
     name: Build library artifacts
+    needs: check
+    if: needs.check.outputs.exists == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -74,9 +94,9 @@ jobs:
             module="${jar%/build/libs/*}"
             name="${module//\//-}"
             cp "$jar" "dist/${name}-${RELEASE_VERSION}.jar"
-          done < <(find lib -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
+          done < <(find lib test -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
           test -n "$(find dist -name '*.jar' -print -quit)"
-          tar -czf "core-java-ravcube-${RELEASE_VERSION}.tar.gz" -C dist .
+          tar -czf "jcube-${RELEASE_VERSION}.tar.gz" -C dist .
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -84,6 +104,7 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           name: ${{ env.RELEASE_TAG }}
           generate_release_notes: true
-          prerelease: ${{ inputs.prerelease || false }}
+          prerelease: true
+          make_latest: 'false'
           fail_on_unmatched_files: true
-          files: core-java-ravcube-${{ steps.version.outputs.version }}.tar.gz
+          files: jcube-${{ steps.version.outputs.version }}.tar.gz

@@ -1,103 +1,79 @@
 # Security
 
-Modules:
+Integruje aplikację Spring z Keycloak i zabezpiecza żądania tokenem JWT.
 
-```text
-lib:security:api
-lib:security:core
-```
+## Instalacja
 
-The security modules integrate Spring Security with Keycloak and expose a small
-request-scoped security context.
-
-## Responsibilities
-
-| Module | Responsibility |
-| --- | --- |
-| `lib:security:api` | Keycloak client contract, without implementation. |
-| `lib:security:core` | `SecurityContext`, Spring Security configuration and auth endpoints; exports API. |
-
-Applications should depend on `lib:security:core`; it exports the client
-contract from `api` and supplies the Spring Security implementation.
-
-```kotlin
+~~~kotlin
 dependencies {
-    implementation(project(":lib:security:core"))
+    implementation("com.ravcube.jcube.lib.security:api")
 }
-```
+~~~
 
-## SecurityContext
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-`SecurityContext` stores roles and claims for the current request flow.
+<details>
+<summary>Maven</summary>
 
-```java
-List<String> roles = SecurityContext.getRoles();
-Map<String, Object> claims = SecurityContext.getClaims();
-```
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.security</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
 
-Infrastructure must clear the context after request processing.
+</details>
 
-## Auth Endpoints
+## Konfiguracja
 
-Default path:
+~~~java
+import com.ravcube.jcube.lib.security.config.SecurityApiConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
-```text
-/auth
-```
+@Configuration
+@Import(SecurityApiConfiguration.class)
+class SecurityConfiguration {}
+~~~
 
-Endpoints:
+Włącz profil `keycloak` i podaj adres realm oraz identyfikator klienta.
 
-```http
-POST /auth/login
-POST /auth/refresh
-POST /auth/logout
-```
-
-Request and response DTOs:
-
-| Type | Fields |
-| --- | --- |
-| `LoginRequest` | `username`, `password` |
-| `RefreshTokenRequest` | `refreshToken` |
-| `TokenResponse` | `accessToken`, `refreshToken` |
-
-## Configuration
-
-Enable Keycloak integration with the `keycloak` Spring profile.
-
-```yaml
+~~~yaml
 spring:
   profiles:
     active: keycloak
-```
+ravcube:
+  keycloak:
+    issuer-uri: https://identity.example.com/realms/orders
+    client-id: orders
+~~~
 
-Important properties:
+## Dane użytkownika
 
-| Property | Default | Purpose |
-| --- | --- | --- |
-| `ravcube.keycloak.issuer-uri` | `http://localhost:8080/realms/master` | JWT issuer and Keycloak realm URL. |
-| `ravcube.keycloak.client-id` | `admin-cli` | Client id used for password, refresh, and logout calls. |
-| `ravcube.security.auth.path` | `/auth` | Base path for auth endpoints and permit-all matchers. |
+~~~java
+import com.ravcube.jcube.lib.security.SecurityContext;
 
-`KeycloakAuthClient` calls:
+var roles = SecurityContext.getRoles();
+var claims = SecurityContext.getClaims();
+~~~
 
-```text
-{issuer-uri}/protocol/openid-connect/token
-{issuer-uri}/protocol/openid-connect/logout
-```
+Kontekst jest dostępny podczas obsługi uwierzytelnionego żądania. Domyślna ścieżka logowania to `/auth/login`.
 
-`KeycloakAuthService` maps Keycloak `access_token` and `refresh_token` fields
-into `TokenResponse`. Feign errors from Keycloak are propagated as
-`ResponseStatusException` with the Keycloak status when possible.
+## Logowanie i odświeżanie
 
-## Security filter
+Klient Keycloak musi mieć włączoną obsługę bezpośrednich grantów dla logowania hasłem. Wyślij żądanie POST z nazwą użytkownika i hasłem.
 
-The default `SecurityFilterChain` permits login, refresh, and logout. Other
-requests require authentication. `SecurityContextTokenFilter` copies JWT claims
-and granted authorities into `SecurityContext` for the request and clears the
-thread-local context in `finally`.
+~~~http
+POST /auth/login
+Content-Type: application/json
 
-## Testing
+{"username":"example","password":"<hasło>"}
+~~~
 
-Use `test:keycloak` when a test needs real token behavior, Keycloak responses,
-or Spring Security integration with a real identity provider.
+Odpowiedź zawiera `accessToken` i `refreshToken`. Token dostępu przekaż w nagłówku `Authorization: Bearer <token>`. Do `POST /auth/refresh` oraz `POST /auth/logout` przekaż JSON z polem `refreshToken`.
+
+Ścieżkę bazową zmienisz przez `ravcube.security.auth.path`. Zabezpiecz tokeny przed zapisem w logach.
+
+## Testy integracyjne
+
+- [Keycloak w testach](../test-modules/keycloak.md)

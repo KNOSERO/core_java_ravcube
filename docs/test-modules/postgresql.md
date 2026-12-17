@@ -1,66 +1,61 @@
-# PostgreSQL Test Module
+# PostgreSQL
 
-Module:
+Uruchamia usługę PostgreSQL na potrzeby testów integracyjnych. Użyj z biblioteką Data lub Outbox.
 
-```text
-test:postgresql
-```
+## Instalacja
 
-Use this module when a test needs a real PostgreSQL database.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:postgresql"))
+    testImplementation("com.ravcube.jcube.test:postgresql")
 }
-```
+~~~
 
-## Profile
+<details>
+<summary>Maven</summary>
 
-```java
-import static com.ravcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>postgresql</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
 
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
+
+@SpringBootTest
 @ActiveProfiles({"postgresql", TEST_POSTGRESQL_PROFILE})
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-## What this module configures
+Profil `test-postgresql` uruchamia konfigurację źródła danych dla testu. Profil `postgresql` możesz wykorzystać do ustawień własnej aplikacji. Wymagany jest Docker lub zgodne środowisko.
 
-The module uses Testcontainers JDBC instead of manually starting a container.
-When `test-postgresql` is active, it registers:
+Jeżeli aplikacja używa Spring JDBC lub JPA, możesz sprawdzić połączenie przez `JdbcTemplate`.
 
-| Property | Value |
-| --- | --- |
-| `spring.datasource.url` | `jdbc:tc:postgresql:<version>:///<database>` |
-| `spring.datasource.username` | configured test username |
-| `spring.datasource.password` | configured test password |
-| `spring.datasource.driver-class-name` | `org.testcontainers.jdbc.ContainerDatabaseDriver` |
-| `spring.jpa.hibernate.ddl-auto` | `create-drop` |
+~~~java
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-Override properties:
+// Dodaj do klasy testowej z @SpringBootTest i @ActiveProfiles powyżej
+@Autowired JdbcTemplate jdbc;
 
-| Property | Default |
-| --- | --- |
-| `ravcube.testcontainers.postgres.version` | `18-alpine` |
-| `ravcube.testcontainers.postgres.database` | `test` |
-| `ravcube.testcontainers.postgres.username` | `test` |
-| `ravcube.testcontainers.postgres.password` | `test` |
+@Test
+void connectsToDatabase() {
+    assertEquals(Integer.valueOf(1), jdbc.queryForObject("select 1", Integer.class));
+}
+~~~
 
-## Good use cases
-
-- JPA mappings,
-- migrations,
-- repository queries,
-- transaction behavior,
-- database-specific SQL.
-
-Use a unit test instead when behavior does not depend on the database.
-
-## PostgreSQL and Kafka together
-
-When both `test-postgresql` and `test-kafka` are active, PostgreSQL runs on
-the shared container network with logical WAL enabled. This lets Kafka Connect
-reach PostgreSQL using `ravcube.testcontainers.postgres.network-host` and
-`ravcube.testcontainers.postgres.database`. The usual datasource properties
-remain available to Spring. Activate the production `postgresql` profile when
-the application uses it.
+Profil testowy konfiguruje źródło danych JDBC i ustawienie Hibernate `create-drop`. Przy jednoczesnym profilu `test-kafka` kontener PostgreSQL jest dostępny we wspólnej sieci kontenerowej.

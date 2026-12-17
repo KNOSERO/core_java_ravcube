@@ -16,7 +16,6 @@ się różnią, potwierdź stan w kodzie builda oraz module.
 
 | Rodzina / moduł | Rola |
 | --- | --- |
-| `lib:common` | Małe, niezależne od frameworków narzędzia współdzielone. |
 | `lib:cache:common` | Neutralny kontrakt przechowywania w cache. |
 | `lib:cache:api` | Kontrakty Cache bez implementacji. |
 | `lib:cache:core` | Implementacje pamięciowe i Redis; eksportuje API i common. |
@@ -24,7 +23,9 @@ się różnią, potwierdź stan w kodzie builda oraz module.
 | `lib:pubsub:api` | Fasada Pub/Sub dołączająca implementację Redis. |
 | `lib:pubsub:core` | Adapter Redis Pub/Sub dla publikacji i subskrypcji. |
 | `lib:idempotency:core` | Idempotencja żądań Spring MVC. |
-| `lib:data` | Wspólne wzorce Spring Data JPA, QueryDSL i Entity Views. |
+| `lib:data:common` | Neutralny kontrakt encji `EntityClass`. |
+| `lib:data:api` | Repozytoria, serwis bazowy i konfiguracja Blaze dla aplikacji. |
+| `lib:data:core` | Fabryka repozytoriów i obsługa zapytań Blaze. |
 | `lib:search:api` | Publiczne kontrakty zapytań i repozytorium wyszukiwania. |
 | `lib:search:core` | Implementacja repozytorium Elasticsearch i konfiguracja Spring; eksportuje API. |
 | `lib:event:common` | Neutralne kontrakty zdarzeń. |
@@ -49,7 +50,7 @@ się różnią, potwierdź stan w kodzie builda oraz module.
 fasadę `api` zależną przez `implementation` od własnego `core` oraz implementację
 w `core` zależną od `common`. `search`, `security` i
 `eureka` mają dwa moduły API/core, gdzie `core` eksportuje API. `idempotency:core`, `fault-tolerance:core`,
-`data` i `common` są modułami skupionymi. `outbox` jest osobną rodziną
+`data` ma warstwy `api/common/core`, a `common` jest modułem skupionym. `outbox` jest osobną rodziną
 `api/common/core` obok `event`. Dla każdej rodziny sprawdź jej
 przewodnik, bo same nazwy modułów nie określają dokładnego sposobu konfiguracji.
 

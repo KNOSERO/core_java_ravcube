@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":lib:outbox:common"))
-    implementation(project(":lib:data"))
+    implementation(project(":lib:data:api"))
     implementation(project(":lib:logger:api"))
     implementation(libs.jackson.databind)
     implementation(libs.spring.context)

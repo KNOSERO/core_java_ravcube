@@ -1,44 +1,43 @@
-# Test Modules
+# Moduły testowe
 
-The `test:*` modules provide reusable integration-test infrastructure. They keep
-test classes focused on behavior instead of container setup.
+Moduły JCube Test uruchamiają usługi w Testcontainers i przekazują adresy do Spring Boot. Są publikowane wraz z bibliotekami produkcyjnymi. Dostęp do repozytorium opisuje [instalacja JCube](../getting-started/index.md).
 
-## Standard usage pattern
+Do testów Spring Boot dodaj także §spring-boot-starter-test§ w zakresie testowym. Wersję startera ustala BOM Spring Boot aplikacji.
 
-1. Add the matching `test:*` dependency.
-2. Import the profile constant.
-3. Activate the production profile and the test profile.
-4. Let the test module provide connection properties.
+## Instalacja
 
-Example:
+Skonfiguruj repozytorium i BOM jak w [instalacji JCube](../getting-started/index.md). Dodaj potrzebny moduł tylko do testów.
 
-```java
-import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
-
-@SpringBootTest
-@ActiveProfiles({"redis", TEST_REDIS_PROFILE})
-class RedisBackedCacheTest {
+~~~kotlin
+dependencies {
+    implementation(platform("com.ravcube.jcube:bom:1.2.3"))
+    testImplementation("com.ravcube.jcube.test:redis")
 }
-```
+~~~
 
-## Usage Rules
+W Maven dodaj zależność ze zakresem `test`.
 
-Do not hardcode profile names like `"test-redis"` in every class. Use the
-public constants from the test module.
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>redis</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
 
-Do not copy host, port, broker, URL, or credential properties into tests unless
-the test specifically verifies a custom override.
+## Profile testowe
 
-Most container modules can be disabled with an
-`ravcube.testcontainers.<name>.enabled=false` property. Use this only when a test
-intentionally connects to an externally managed service.
+Aktywuj profil biblioteki i odpowiadający mu profil testowy w `@ActiveProfiles`. Profil testowy uruchamia kontener i dostarcza adres połączenia. Bez niego aplikacja może połączyć się z adresem skonfigurowanym lokalnie.
 
-Image overrides are module-specific and documented on each module page. A shared
-container pins its image for the current JVM; do not request different images
-for the same module in one test run.
+Testy wymagają działającego Dockera lub zgodnego środowiska. Kontenery pobierają obrazy przy pierwszym uruchomieniu.
 
-## When not to use a test module
+## Wybierz usługę
 
-If the behavior can be tested without a real external dependency, write a unit
-or integration test without a container. Containers are slower and should prove
-real integration behavior.
+- [Redis](redis.md)
+- [Kafka](kafka.md)
+- [PostgreSQL](postgresql.md)
+- [Elasticsearch](elasticsearch.md)
+- [Keycloak](keycloak.md)
+- [Eureka](eureka.md)
+- [Oczekiwanie na warunek](awaitility.md)
+- [Wspólna infrastruktura](common.md)

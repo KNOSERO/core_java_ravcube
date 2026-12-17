@@ -17,7 +17,5 @@ dependencies {
     testImplementation(libs.spring.tx)
     testImplementation(libs.spring.web)
     testImplementation(libs.spring.test)
-    testImplementation(libs.junit.jupiter)
     testImplementation(libs.rest.assured)
-    testRuntimeOnly(libs.junit.launcher)
 }

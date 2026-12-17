@@ -12,8 +12,7 @@ dependencies {
     testImplementation(project(":test:awaitility"))
     testImplementation(project(":test:common"))
     testImplementation(project(":test:redis"))
-    testImplementation(libs.junit.jupiter)
     testImplementation(libs.rest.assured)
+    testImplementation(libs.jackson.databind)
     testImplementation(libs.spring.test)
-    testRuntimeOnly(libs.junit.launcher)
 }

@@ -1,7 +1,7 @@
 # Indeks bazy wiedzy
 
 Wiki obejmuje dwa powiązane tematy: wzorzec osobistej bazy wiedzy utrzymywanej
-przez LLM oraz repozytorium `core_java_ravcube`. Strony projektu opierają się
+przez LLM oraz repozytorium `jcube`. Strony projektu opierają się
 bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 [zaimportowany tekst źródłowy](sources/llm-maintained-knowledge-bases.md).
 
@@ -27,17 +27,27 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 - [Nawigacja i narzędzia](concepts/navigation-and-tools.md) — indeks, dziennik,
   Obsidian, wyszukiwanie i opcjonalne formaty wyjściowe.
 - [Katalog modułów](concepts/module-catalog.md) — moduły produkcyjne i testowe
-  na podstawie konfiguracji Gradle.
+  na podstawie konfiguracji Gradle, w tym warstwy Data.
 - [Możliwości bibliotek](concepts/library-capabilities.md) — zakres każdej
   rodziny oraz odnośniki do jej przewodnika.
+- [Konfiguracja bibliotek](concepts/library-configuration.md) — zachowanie,
+  ustawienia i szczegóły integracji.
+- [Szczegóły Event](concepts/event-reference.md) i
+  [Stream](concepts/stream-reference.md) — przepływy, konfiguracja i
+  [przewodnik komunikacji Event](../../docs/libraries/event/communication.md).
+- [Konfiguracja modułów testowych](concepts/test-module-reference.md) — profile
+  i kontenery.
 - [Granice i zależności modułów](concepts/module-boundaries.md) — kontrakty w
   `common`/`api`, implementacje w `core` i kierunek zależności.
 - [Zasady rozwoju repozytorium](concepts/repository-engineering-rules.md) —
   szczegółowe reguły inżynieryjne przeniesione z głównego `AGENTS.md`.
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
-  Testcontainers, integracje Redis/SSE i moduły `test:*`.
+  wersje Testcontainers, integracje Redis/SSE oraz publikowane moduły `test:*`.
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
-  GitHub Actions, wersjonowanie, publikacja Maven i Docusaurus.
+  przestrzeń nazw, GitHub Actions, prerelease z `realese/*`, publikacja Maven i Pages oraz
+  dostęp do pakietów przez GitHub Packages i Maven Central.
+- [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
+  wersji JCube, docelowy Boot 4.2, wsparcie Boot 3.5 i integracja Hibernate.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
   między instancjami, Redis Pub/Sub i dostarczanie SSE.
 - [Trwała publikacja Event](concepts/event-outbox.md) — transakcyjny outbox

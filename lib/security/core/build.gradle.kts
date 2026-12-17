@@ -4,7 +4,6 @@ plugins {
 
 dependencies {
     implementation(project(":lib:security:common"))
-    implementation(platform(libs.spring.cloud.dependencies))
     implementation(libs.spring.cloud.starter.openfeign)
     implementation(libs.spring.boot.security)
     implementation(libs.spring.boot.oauth2.resource.server)
@@ -14,6 +13,7 @@ dependencies {
     testImplementation(libs.spring.test)
     testImplementation(libs.jakarta.servlet.api)
     testImplementation(project(":test:keycloak"))
+    testImplementation(project(":lib:security:api"))
     testImplementation(libs.rest.assured)
-    testRuntimeOnly(libs.junit.launcher)
+    testImplementation(libs.jackson.databind)
 }

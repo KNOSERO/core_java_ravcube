@@ -8,4 +8,5 @@ dependencies {
 
     testImplementation(project(":test:awaitility"))
     testImplementation(project(":test:redis"))
+    testImplementation(project(":lib:cache:api"))
 }

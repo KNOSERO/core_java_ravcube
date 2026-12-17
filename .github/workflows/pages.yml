@@ -34,6 +34,7 @@ jobs:
           node-version: '22'
 
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
@@ -42,9 +43,13 @@ jobs:
 
       - name: Build documentation
         working-directory: docs-site
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        shell: bash
         run: |
-          export DOCS_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io"
-          export DOCS_BASE_URL="/${GITHUB_REPOSITORY#*/}/"
+          export DOCS_URL="${{ steps.pages.outputs.origin }}"
+          base="${PAGES_BASE_PATH%/}"
+          export DOCS_BASE_URL="$base/"
           npm run build
 
       - name: Upload Pages artifact
