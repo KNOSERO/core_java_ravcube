@@ -100,6 +100,14 @@ modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięt
 nie uruchamia publikacji. Istniejący tag można wskazać w ręcznym uruchomieniu
 workflow wydania.
 
+Plik [tag.yml](../../../.github/workflows/tag.yml) pokazuje kolejność zadań.
+Na `release/*` tworzy tag i wywołuje `release.yml`. Na `master` rozpoznaje
+scalone wydanie, publikuje je w Central i promuje GitHub Release.
+Szczegóły obsługują skrypty
+[rozpoznawania wydania](../../../scripts/resolve-merged-release.sh),
+[publikacji do GitHub Packages](../../../scripts/publish-github-packages.sh) i
+[promocji wydania](../../../scripts/promote-release.sh).
+
 Publikacja Maven ponawia do czterech prób po timeoutach i wybranych błędach
 serwera. Zadania zakończone powodzeniem w danym przebiegu są pomijane przy
 kolejnej próbie. Po przerwaniu całego przebiegu sprawdź stan pakietów przed
