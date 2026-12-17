@@ -76,6 +76,11 @@ Skrypt [Gradle w CI](../../../scripts/ci-gradle.sh) ponawia build maksymalnie
 trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończą
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
+CI uruchamia wersje Springa na osobnych runnerach. Każdy build używa
+`--parallel --max-workers=2 --build-cache`. Testy bibliotek nadal wykonują się
+przy każdym sprawdzeniu. Publikacja GitHub i Central korzysta z jednego
+checkoutu i wyników kompilacji, a dokumentacja działa w osobnym zadaniu.
+
 [Wydanie](../../../.github/workflows/release.yml) uruchamia się po scaleniu PR
 z `release/MAJOR.MINOR.PATCH` do `master`. Pozostałe pushe do `master` nie
 publikują. Workflow wykonuje kolejno trzy zadania
@@ -120,9 +125,10 @@ Publikacja do GitHub Packages wymaga
 `packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
 przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 
-[Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
-dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być
-GitHub Actions. Workflow pobiera ścieżkę bazową z konfiguracji Pages.
+[Wydanie](../../../.github/workflows/release.yml) zawiera zadania `docs_build`
+i `docs_deploy`. Budują i publikują Docusaurus przy każdym pushu do `master`,
+także gdy scalony PR nie zmienia dokumentacji. W ustawieniach repozytorium
+źródłem Pages musi być GitHub Actions. Workflow pobiera ścieżkę bazową z Pages.
 Dla repozytorium `KNOSERO/jcube` domyślny adres to
 `https://knosero.github.io/jcube/`.
 

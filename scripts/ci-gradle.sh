@@ -6,7 +6,7 @@ log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
 for delay in 10 30 60 0; do
-  ./gradlew --no-daemon "$@" 2>&1 | tee "$log"
+  ./gradlew "$@" 2>&1 | tee "$log"
   status=${PIPESTATUS[0]}
   if (( status == 0 )); then
     exit 0

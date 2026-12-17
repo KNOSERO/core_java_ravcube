@@ -42,11 +42,11 @@ jobs:
           bash scripts/prepare-release-tag.sh
 
   github_release:
-    name: Publish GitHub Packages and Release
+    name: Publish GitHub and Maven Central
     needs: tag
     if: needs.tag.outputs.tag != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - name: Checkout workflow scripts
         uses: actions/checkout@v6
@@ -71,24 +71,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/publish-github-release.sh
 
-  maven_central:
-    name: Publish to Maven Central
-    needs: [tag, github_release]
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: refs/tags/${{ needs.tag.outputs.tag }}
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: gradle/actions/setup-gradle@v5
-
       - name: Sign and publish libraries and BOM
+        working-directory: source
         env:
           RELEASE_TAG: ${{ needs.tag.outputs.tag }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -100,5 +84,88 @@ jobs:
           : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing Maven Central username}"
           : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing Maven Central password}"
           : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing GPG signing key}"
-          ./gradlew --no-daemon --no-configuration-cache publishAndReleaseToMavenCentral \
+          ./gradlew --parallel --max-workers=2 --build-cache --no-configuration-cache publishAndReleaseToMavenCentral \
             -PcentralRelease=true "-PreleaseVersion=${RELEASE_TAG#v}"
+
+  docs_build:
+    name: Build Docusaurus site
+    permissions:
+      contents: read
+      pages: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: docs-site
+        run: npm ci --no-audit --no-fund
+
+      - name: Build documentation
+        working-directory: docs-site
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        shell: bash
+        run: |
+          export DOCS_URL="${{ steps.pages.outputs.origin }}"
+          base="${PAGES_BASE_PATH%/}"
+          export DOCS_BASE_URL="$base/"
+          npm run build
+
+      - name: Verify Mermaid diagrams in Chrome
+        working-directory: docs-site
+        shell: bash
+        run: |
+          export DOCS_BASE_URL="${PAGES_BASE_PATH%/}/"
+          ./node_modules/.bin/docusaurus serve --host 127.0.0.1 --port 3000 --no-open > /tmp/jcube-docs-serve.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in {1..30}; do
+            if curl -fsS "http://127.0.0.1:3000${DOCS_BASE_URL}" > /dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then
+            cat /tmp/jcube-docs-serve.log
+            exit 1
+          fi
+          CHROME_PATH="$(command -v google-chrome)" node ../scripts/tests/docs-mermaid-smoke.mjs "http://127.0.0.1:3000${DOCS_BASE_URL}"
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs-site/build
+
+  docs_deploy:
+    name: Deploy GitHub Pages
+    runs-on: ubuntu-latest
+    needs: docs_build
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

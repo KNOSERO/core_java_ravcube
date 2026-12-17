@@ -5,7 +5,7 @@ boot="${1:?Podaj wersję Spring Boot}"
 cloud="${2:?Podaj wersję Spring Cloud}"
 repo="$(pwd)/build/compatibility-repository"
 
-./gradlew --no-daemon --no-configuration-cache publishToMavenLocal \
+./gradlew --parallel --max-workers=2 --build-cache --no-configuration-cache publishToMavenLocal \
   "-Dmaven.repo.local=$repo" -PreleaseVersion=1.2.3 \
   "-PspringBootVersion=$boot" "-PspringCloudVersion=$cloud"
 
@@ -42,7 +42,7 @@ PY
 for metadata in gradle maven; do
   options=()
   if [[ "$metadata" == maven ]]; then options+=("-PuseMavenPom=true"); fi
-  ./gradlew --no-daemon --no-configuration-cache -p verification/consumer verifySpringSelection \
+  ./gradlew --no-configuration-cache -p verification/consumer verifySpringSelection \
     "-PjcubeRepository=$repo" "-PspringBootVersion=$boot" "-PspringCloudVersion=$cloud" "${options[@]}"
 done
 

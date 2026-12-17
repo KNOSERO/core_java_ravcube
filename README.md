@@ -9,7 +9,7 @@ Cache, dane, zdarzenia, wyszukiwanie i SSE w jednym zestawie bibliotek.
 [**Dokumentacja**](https://knosero.github.io/jcube/) · [Pierwsze kroki](https://knosero.github.io/jcube/getting-started/) · [Biblioteki](https://knosero.github.io/jcube/getting-started/project-map) · [Wydania](https://github.com/KNOSERO/jcube/releases)
 
 [![CI](https://github.com/KNOSERO/jcube/actions/workflows/ci.yml/badge.svg)](https://github.com/KNOSERO/jcube/actions/workflows/ci.yml)
-[![Dokumentacja](https://github.com/KNOSERO/jcube/actions/workflows/pages.yml/badge.svg)](https://github.com/KNOSERO/jcube/actions/workflows/pages.yml)
+[![Wydanie i dokumentacja](https://github.com/KNOSERO/jcube/actions/workflows/release.yml/badge.svg)](https://github.com/KNOSERO/jcube/actions/workflows/release.yml)
 [![Licencja MIT](https://img.shields.io/badge/licencja-MIT-blue.svg)](LICENSE)
 
 </div>
