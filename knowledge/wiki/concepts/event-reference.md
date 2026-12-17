@@ -1,7 +1,7 @@
 ---
 type: concept
 title: "Szczegóły biblioteki Event"
-updated: "2026-12-16"
+updated: "2026-12-17"
 tags: [event, reference]
 ---
 
@@ -11,6 +11,8 @@ Biblioteka Event przekazuje typowane zdarzenia domenowe po zakończeniu transakc
 Służy do uruchamiania reakcji lokalnie albo przez Kafka, bez wiązania kodu
 domenowego z mechanizmem transportowym. Nie jest magazynem zdarzeń ani
 mechanizmem odtwarzania historii.
+
+Przepływ z perspektywy klienta pokazuje [przewodnik komunikacji](../../../docs/libraries/event/communication.md). Routing wybiera publisher według dokładnej klasy zdarzenia i pomija typ bez publishera.
 
 ## Moduły i granice
 

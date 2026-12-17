@@ -2,6 +2,12 @@
 
 Kieruje zdarzenia do obsługi po zatwierdzeniu lub wycofaniu transakcji. Obsługuje też publikację do Kafka.
 
+## Jak działa komunikacja
+
+Serwis wywołuje `EventPublisher.publish(...)` w transakcji. Zarejestrowany publisher wybiera sposób obsługi zdarzenia. W aplikacji listener może obsłużyć je po commit lub rollback. W komunikacji między usługami Outbox zapisuje wiadomość w PostgreSQL, a Debezium przekazuje ją do Kafka.
+
+[Zobacz przepływ komunikacji, przykłady listenerów i obsługę błędów](event/communication.md).
+
 ## Instalacja
 
 ~~~kotlin

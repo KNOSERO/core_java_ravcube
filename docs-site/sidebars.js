@@ -31,7 +31,7 @@ module.exports = {
           'libraries/cache/redis', 'libraries/cache/operations',
         ]),
         topic('Event', 'libraries/event', [
-          'libraries/event/transactions', 'libraries/event/kafka',
+          'libraries/event/communication', 'libraries/event/transactions', 'libraries/event/kafka',
           topic('Outbox', 'libraries/outbox', ['libraries/outbox/configuration']),
         ]),
         topic('Search', 'libraries/search', ['libraries/search/queries']),

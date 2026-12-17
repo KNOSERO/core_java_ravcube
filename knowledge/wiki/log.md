@@ -1,5 +1,10 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Dokumentacja | Komunikacja Event
+
+Dodano [przewodnik komunikacji Event](../../docs/libraries/event/communication.md)
+z przepływem lokalnym, Outbox, Debezium, Kafka i obsługą rollback.
+
 ## [2026-12-17] Dokumentacja | Metoda RefreshNotifier.publish
 
 Wyeksponowano metodę instancji w [przewodniku Stream](../../docs/libraries/stream.md)
