@@ -3,7 +3,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-import textwrap
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,10 +17,7 @@ class PublishWorkflowTest(unittest.TestCase):
         if not bash:
             self.skipTest("Bash is required")
 
-        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-        step = workflow.split("      - name: Publish Maven packages", 1)[1]
-        step = step.split("      - name: Package library artifacts", 1)[0]
-        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        script = (ROOT / "scripts/publish-github-packages.sh").read_text(encoding="utf-8")
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

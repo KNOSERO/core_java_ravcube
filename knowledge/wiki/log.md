@@ -353,3 +353,9 @@ oraz test czterech diagramów w Chrome przeszły lokalnie.
 Dodano podpisywanie i publikację bibliotek oraz BOM z `master` po scaleniu
 wydania `release/*`. Konfiguracja wymaga sekretów Central Portal i GPG w GitHub
 Actions. Zaktualizowano przewodnik instalacji i opis procesu wydawania.
+
+## [2026-12-18] poprawka | Składnia i czytelność workflow wydania
+
+Poprawiono wcięcie nagłówka `release.yml`, które powodowało błąd parsowania YAML.
+Długie polecenia rozpoznawania, publikacji i promocji wydania przeniesiono do
+skryptów. Testy skryptów wydania przeszły lokalnie.
