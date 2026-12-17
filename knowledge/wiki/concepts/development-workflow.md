@@ -68,12 +68,12 @@ trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończ
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
 [Tagowanie](../../../.github/workflows/tag.yml) reaguje na push do
-`realese/MAJOR.MINOR.PATCH`. Skrypt wybiera najwyższy MINOR w danej wersji
+`release/MAJOR.MINOR.PATCH`. Skrypt wybiera najwyższy MINOR w danej wersji
 MAJOR i zwiększa go o jeden, zerując PATCH. Dla nowego MAJOR tworzy
 `vMAJOR.0.0`. Ponowne uruchomienie dla tego samego commitu używa istniejącego
-tagu. Przykładowo po `v3.1.0` push do `realese/3.0.0` tworzy `v3.2.0`.
+tagu. Przykładowo po `v3.1.0` push do `release/3.0.0` tworzy `v3.2.0`.
 
-Push do `realese/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
+Push do `release/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
 Release oznaczone jako prerelease. Wersja Maven odpowiada tagowi bez prefiksu
 `v`. Merge PR z tej gałęzi do `master` promuje istniejące wydanie do stabilnego
 po sprawdzeniu obecności archiwum. Biblioteki nie są publikowane ponownie.

@@ -15,8 +15,8 @@ SPEC.loader.exec_module(release)
 class ReleaseVersionTest(unittest.TestCase):
     def test_increments_only_selected_major(self):
         tags = ["v3.9.4", "v3.10.0", "v4.2.0", "v3.11.0-rc1"]
-        self.assertEqual("v3.11.0", release.next_tag("realese/3.0.0", tags))
-        self.assertEqual("v5.0.0", release.next_tag("realese/5.0.0", tags))
+        self.assertEqual("v3.11.0", release.next_tag("release/3.0.0", tags))
+        self.assertEqual("v5.0.0", release.next_tag("release/5.0.0", tags))
 
     def test_older_release_does_not_replace_latest(self):
         pages = [[{"tag_name": "v4.0.0", "draft": False, "prerelease": False}],
@@ -44,11 +44,11 @@ class ReleaseVersionTest(unittest.TestCase):
                 release.git("commit", "--allow-empty", "-m", "first")
                 release.git("tag", "-a", "v3.1.0", "-m", "previous")
                 release.git("push", "origin", "refs/tags/v3.1.0")
-                tag = release.create_tag("realese/3.0.0")
+                tag = release.create_tag("release/3.0.0")
                 self.assertEqual("v3.2.0", tag)
-                self.assertEqual(tag, release.create_tag("realese/3.0.0"))
-                self.assertEqual(tag, release.tag_at_commit("realese/3.0.0", "HEAD"))
-                self.assertIsNone(release.tag_at_commit("realese/4.0.0", "HEAD"))
+                self.assertEqual(tag, release.create_tag("release/3.0.0"))
+                self.assertEqual(tag, release.tag_at_commit("release/3.0.0", "HEAD"))
+                self.assertIsNone(release.tag_at_commit("release/4.0.0", "HEAD"))
                 self.assertIn(tag, release.git("ls-remote", "--tags", "origin").stdout)
             finally:
                 os.chdir(previous)

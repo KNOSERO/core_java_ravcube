@@ -1,8 +1,8 @@
 # Dziennik bazy wiedzy
 
-## [2026-12-17] CI | Wydania z gałęzi realese
+## [2026-12-17] CI | Wydania z gałęzi release
 
-Push do `realese/*` tworzy tag, publikuje biblioteki Maven i prerelease.
+Push do `release/*` tworzy tag, publikuje biblioteki Maven i prerelease.
 Merge PR do `master` promuje istniejące wydanie. Starsze wydania nie zastępują
 nowszego stabilnego GitHub Release jako `latest`.
 

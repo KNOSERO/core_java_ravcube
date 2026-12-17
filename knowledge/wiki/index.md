@@ -44,7 +44,7 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
   wersje Testcontainers, integracje Redis/SSE oraz publikowane moduły `test:*`.
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
-  przestrzeń nazw, GitHub Actions, prerelease z `realese/*`, publikacja Maven i Pages oraz
+  przestrzeń nazw, GitHub Actions, prerelease z `release/*`, publikacja Maven i Pages oraz
   dostęp do pakietów przez GitHub Packages i Maven Central.
 - [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
   wersji JCube, docelowy Boot 4.2, wsparcie Boot 3.5 i integracja Hibernate.
