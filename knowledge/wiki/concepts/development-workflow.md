@@ -87,7 +87,14 @@ tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
  `lib` i BOM do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven bibliotek produkcyjnych
 ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
 modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięty ręcznie
-również uruchamia build.
+nie uruchamia publikacji. Istniejący tag można wskazać w ręcznym uruchomieniu
+workflow wydania.
+
+Publikacja Maven ponawia do czterech prób po timeoutach i wybranych błędach
+serwera. Zadania zakończone powodzeniem w danym przebiegu są pomijane przy
+kolejnej próbie. Po przerwaniu całego przebiegu sprawdź stan pakietów przed
+ponownym uruchomieniem. Niepełna publikacja pojedynczego artefaktu może
+wymagać ręcznego odzyskania.
 
 Pakiety kodu bibliotek i modułów testowych zaczynają się od
 `com.ravcube.jcube`. Zmiana przestrzeni nazw wymaga aktualizacji importów oraz
