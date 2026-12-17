@@ -46,6 +46,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      - name: Test release versioning
+        if: matrix.boot == '4.2.0'
+        run: python3 -m unittest discover -s scripts/tests -v
+
       - name: Configure Elasticsearch host limits
         run: sudo sysctl -w vm.max_map_count=262144
 

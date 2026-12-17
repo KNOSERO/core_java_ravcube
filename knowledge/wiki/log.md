@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] CI | Wydania z gałęzi realese
+
+Push do `realese/*` tworzy tag, publikuje biblioteki Maven i prerelease.
+Merge PR do `master` promuje istniejące wydanie. Starsze wydania nie zastępują
+nowszego stabilnego GitHub Release jako `latest`.
+
 ## [2026-12-17] Gradle | Domyślny Spring Boot 4.2.0
 
 Zmieniono domyślne wersje Boot i Cloud na 4.2.0 i 2026.0.0. Wybór integracji

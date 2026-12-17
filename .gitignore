@@ -12,3 +12,4 @@ docs-site/build
 docs-site/node_modules/*
 docs-site/.docusaurus
 docs-site/static/javadoc/*
+__pycache__/

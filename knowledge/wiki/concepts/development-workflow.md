@@ -67,11 +67,20 @@ Skrypt [Gradle w CI](../../../scripts/ci-gradle.sh) ponawia build maksymalnie
 trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończą
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
-[Tagowanie](../../../.github/workflows/tag.yml) rozpoznaje merge PR na podstawie
-commitu i API GitHub. Od ostatniego tagu `vMAJOR.MINOR.PATCH` merge do
-`develop` zwiększa MINOR, a do `master` MAJOR. Pozostałe składowe są zerowane.
-Bez istniejącego tagu punktem odniesienia jest `1.0.0`. Wydania z `develop`
-mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
+[Tagowanie](../../../.github/workflows/tag.yml) reaguje na push do
+`realese/MAJOR.MINOR.PATCH`. Skrypt wybiera najwyższy MINOR w danej wersji
+MAJOR i zwiększa go o jeden, zerując PATCH. Dla nowego MAJOR tworzy
+`vMAJOR.0.0`. Ponowne uruchomienie dla tego samego commitu używa istniejącego
+tagu. Przykładowo po `v3.1.0` push do `realese/3.0.0` tworzy `v3.2.0`.
+
+Push do `realese/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
+Release oznaczone jako prerelease. Wersja Maven odpowiada tagowi bez prefiksu
+`v`. Merge PR z tej gałęzi do `master` promuje istniejące wydanie do stabilnego
+po sprawdzeniu obecności archiwum. Biblioteki nie są publikowane ponownie.
+Push do `develop` i pozostałe zmiany na `master` nie tworzą tagów.
+GitHub Release otrzymuje `latest` tylko wtedy, gdy żadna opublikowana stabilna
+wersja nie jest wyższa. GitHub Packages aktualizuje metadane Maven podczas
+publikacji i nie udostępnia w tym workflow osobnego ustawienia `latest`.
 
 [Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
 tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
