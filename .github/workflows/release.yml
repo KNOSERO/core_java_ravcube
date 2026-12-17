@@ -1,116 +1,104 @@
-  name: Build tagged release
+name: Release JCube
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to publish
-        required: true
-        type: string
-  workflow_call:
-    inputs:
-      tag:
+        description: Existing tag to publish or resume
         required: true
         type: string
 
 permissions:
   contents: write
   packages: write
+  pull-requests: read
 
 concurrency:
-  group: jcube-publication-${{ inputs.tag }}
+  group: jcube-release
   cancel-in-progress: false
 
 jobs:
-  check:
-    name: Check existing release
+  tag:
+    name: Create or select release tag
+    if: github.ref_name == 'master'
     runs-on: ubuntu-latest
     outputs:
-      exists: ${{ steps.check.outputs.exists }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - name: Check release and archive
-        id: check
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release version
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-        shell: bash
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
-          if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets); then
-            jq -e --arg archive "jcube-${RELEASE_TAG#v}.tar.gz" \
-              'any(.assets[]; .name == $archive)' <<< "$release" > /dev/null || {
-                echo "Existing release is missing its archive; recover the partial publication first." >&2
-                exit 1
-              }
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash scripts/prepare-release-tag.sh
 
-  release:
-    name: Build library artifacts
-    needs: check
-    if: needs.check.outputs.exists == 'false'
+  github_release:
+    name: Publish GitHub Packages and Release
+    needs: tag
+    if: needs.tag.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - name: Checkout tagged commit
+      - name: Checkout workflow scripts
+        uses: actions/checkout@v6
+
+      - name: Checkout tagged source
         uses: actions/checkout@v6
         with:
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
+          path: source
 
-      - name: Read version from tag
-        id: version
-        shell: bash
-        run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid version tag: $RELEASE_TAG" >&2
-            exit 1
-          fi
-          echo "version=${RELEASE_TAG#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v6
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v5
 
-      - name: Build libraries
+      - name: Publish packages and create release
         env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: bash scripts/ci-gradle.sh assemble "-PreleaseVersion=$RELEASE_VERSION"
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-github-release.sh
 
-      - name: Publish Maven packages
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: bash scripts/publish-github-packages.sh
-      - name: Package library artifacts
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        shell: bash
-        run: |
-          mkdir -p dist
-          while IFS= read -r -d '' jar; do
-            module="${jar%/build/libs/*}"
-            name="${module//\//-}"
-            cp "$jar" "dist/${name}-${RELEASE_VERSION}.jar"
-          done < <(find lib test -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
-          test -n "$(find dist -name '*.jar' -print -quit)"
-          tar -czf "jcube-${RELEASE_VERSION}.tar.gz" -C dist .
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
+  maven_central:
+    name: Publish to Maven Central
+    needs: [tag, github_release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
         with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          name: ${{ env.RELEASE_TAG }}
-          generate_release_notes: true
-          prerelease: true
-          make_latest: 'false'
-          fail_on_unmatched_files: true
-          files: jcube-${{ steps.version.outputs.version }}.tar.gz
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Sign and publish libraries and BOM
+        env:
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing Maven Central username}"
+          : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing Maven Central password}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing GPG signing key}"
+          ./gradlew --no-daemon --no-configuration-cache publishAndReleaseToMavenCentral \
+            -PcentralRelease=true "-PreleaseVersion=${RELEASE_TAG#v}"

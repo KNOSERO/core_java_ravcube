@@ -18,12 +18,6 @@ class ReleaseVersionTest(unittest.TestCase):
         self.assertEqual("v3.11.0", release.next_tag("release/3.0.0", tags))
         self.assertEqual("v5.0.0", release.next_tag("release/5.0.0", tags))
 
-    def test_older_release_does_not_replace_latest(self):
-        pages = [[{"tag_name": "v4.0.0", "draft": False, "prerelease": False}],
-                 [{"tag_name": "v5.0.0", "draft": False, "prerelease": True}]]
-        self.assertFalse(release.is_latest("v3.12.0", pages))
-        self.assertTrue(release.is_latest("v4.1.0", pages))
-
     def test_invalid_branch_is_rejected(self):
         with self.assertRaises(ValueError):
             release.next_tag("develop", [])
