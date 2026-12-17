@@ -61,6 +61,8 @@ a zależności instalowane przez `npm ci` z
 `d3-transition` przed użyciem diagramów. Workflow Pages sprawdza renderowanie
 diagramów Event i Stream oraz interakcję z węzłem w Chrome przez
 [test przeglądarkowy](../../../scripts/tests/docs-mermaid-smoke.mjs).
+Serwer testowy Pages otrzymuje ten sam `DOCS_BASE_URL` co build, aby działał
+również pod prefiksem repozytorium.
 
 ## GitHub Actions
 
