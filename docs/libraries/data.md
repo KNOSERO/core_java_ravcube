@@ -1,88 +1,66 @@
 # Data
 
-Module:
+Ułatwia tworzenie repozytoriów JPA, zapytań QueryDSL i widoków Blaze Entity Views.
 
-```text
-lib:data
-```
+## Instalacja
 
-`lib:data` provides reusable Spring Data JPA patterns for services that use
-QueryDSL predicates and Blaze Persistence Entity Views.
-
-## Main Contracts
-
-| Type | Responsibility |
-| --- | --- |
-| `EntityClass<ID>` | Minimal entity identifier contract. |
-| `GenericRepository<T, ID>` | JPA repository with QueryDSL and Entity View support. |
-| `EntityViewExecutor<T>` | Executes Blaze Entity View projections from QueryDSL predicates. |
-| `GenericService<T, Q, ID>` | Common read/write operations built around QueryDSL paths. |
-
-## Use When
-
-Use this module when a JPA-backed service follows common repository patterns:
-find one, find all, page, count, exists, create, and delete.
-
-Do not use it when a use case needs a more explicit domain API. Generic service
-helpers should reduce boilerplate, not hide business behavior.
-
-## Example
-
-```java
-interface PolicyRepository extends GenericRepository<Policy, Long> {
+~~~kotlin
+dependencies {
+    implementation("com.ravcube.jcube.lib.data:api")
 }
-```
+~~~
 
-```java
-@Service
-class PolicyService extends GenericService<Policy, QPolicy, Long> {
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-    Optional<Policy> findByNumber(String number) {
-        return findOne(policy -> policy.number.eq(number));
-    }
-}
-```
+<details>
+<summary>Maven</summary>
 
-Entity View projection:
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.data</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
 
-```java
-List<PolicySummaryView> summaries =
-        policyService.findAll(policy -> policy.customerId.eq(customerId), PolicySummaryView.class);
-```
+</details>
 
-## Configuration
+## Konfiguracja
 
-`BlazeConfig` enables JPA repositories and Entity Views under:
+~~~java
+import com.ravcube.jcube.lib.data.config.BlazeConfig;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
-```text
-ravcube.data.base-packages
-```
+@Configuration
+@Import(BlazeConfig.class)
+class DataConfiguration {}
+~~~
 
-Default:
+Ustaw pakiet zawierający repozytoria i widoki aplikacji.
 
-```text
-com.ravcube
-```
+~~~yaml
+ravcube:
+  data:
+    base-packages: com.example.orders
+~~~
 
-Set this property when an application keeps repositories or entity views outside
-the default package tree.
+Skonfiguruj źródło danych Spring Boot. Encja może implementować `EntityClass<ID>`, jeśli chcesz korzystać z `GenericService`.
 
-## Service operations
+## Repozytorium
 
-`GenericService` provides:
+~~~java
+import com.ravcube.jcube.lib.data.repository.GenericRepository;
 
-| Operation | Purpose |
-| --- | --- |
-| `findOne` | Find one entity by QueryDSL predicate. |
-| `findAll` | Find entities by predicate, sort, or QueryDSL order specifiers. |
-| `findAll(..., Class<R>)` | Find Entity View projections. |
-| `findPage` | Find a Spring `Page`. |
-| `count` / `exists` | Query aggregate checks. |
-| `create` | Save an entity. |
-| `delete` | Delete by id or entity id. |
-| `treat` | Build QueryDSL type treatment for inheritance queries. |
+interface OrderRepository extends GenericRepository<Order, Long> {}
+~~~
 
-## Testing
+Repozytorium dziedziczy operacje Spring Data JPA i obsługę predykatów QueryDSL. `Order` jest encją JPA aplikacji.
 
-Use `test:postgresql` when query behavior depends on real database mappings,
-SQL generation, transactions, or Blaze Entity View integration.
+## Więcej
+
+- [Zapytania i serwis](data/queries.md)
+- [Widoki i zależności Hibernate](data/views.md)
+
+## Testy integracyjne
+
+- [PostgreSQL w testach](../test-modules/postgresql.md)

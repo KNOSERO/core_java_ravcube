@@ -1,95 +1,74 @@
-# Kafka Test Module
+# Kafka
 
-Module:
+Uruchamia usługę Kafka na potrzeby testów integracyjnych. Użyj z biblioteką Event lub Outbox.
 
-```text
-test:kafka
-```
+## Instalacja
 
-Use `test:kafka` when a test must prove behavior against a real Kafka broker.
-
-## What problem this module solves
-
-Kafka integration tests usually need the same boilerplate:
-
-- start Kafka,
-- wait until the broker is ready,
-- expose bootstrap servers to Spring,
-- use a stable test profile,
-- cleanly reuse the container across tests.
-
-This module centralizes that work. A test should describe event behavior, not
-how Kafka was started.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:kafka"))
+    testImplementation("com.ravcube.jcube.test:kafka")
 }
-```
+~~~
 
-## Activate profiles
+<details>
+<summary>Maven</summary>
 
-```java
-import static com.ravcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>kafka</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
+
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
 
 @SpringBootTest
 @ActiveProfiles({"kafka", TEST_KAFKA_PROFILE})
-class PolicyEventKafkaIntegrationTest {
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
 }
-```
+~~~
 
-The `kafka` profile enables production Kafka configuration. The
-`TEST_KAFKA_PROFILE` profile enables the reusable test container.
+Profil `kafka` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
 
-## What this module configures
+W aplikacji Spring Boot 4 dodaj też `org.springframework.boot:spring-boot-kafka`
+do zależności testowych, jeśli test uruchamia automatyczną konfigurację Kafka.
+Wersję ustala BOM Spring Boot aplikacji.
 
-Injected properties:
+## Test Outbox z PostgreSQL
 
-| Property | Value |
-| --- | --- |
-| `spring.kafka.bootstrap-servers` | Kafka Testcontainer bootstrap servers. |
+Dodaj także [moduł PostgreSQL](postgresql.md). Aktywuj oba profile testowe, aby kontenery mogły komunikować się we wspólnej sieci.
 
-Override properties:
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
+import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
 
-| Property | Default |
-| --- | --- |
-| `ravcube.testcontainers.kafka.enabled` | `true` |
-| `ravcube.testcontainers.kafka.image` | `confluentinc/cp-kafka:7.7.0` |
+@SpringBootTest
+@ActiveProfiles({"kafka", "postgresql", TEST_KAFKA_PROFILE, TEST_POSTGRESQL_PROFILE})
+class OutboxIntegrationTest {}
+~~~
 
-The test profile also sets Kafka listener startup to `true`, uses
-`event-core-kafka-test` as the group id, starts from `earliest`, and trusts
-`com.ravcube.lib.*` JSON packages.
+Skonfiguruj również Kafka Connect z Debezium zgodnie z [Outbox](../libraries/outbox/configuration.md). Moduły Kafka i PostgreSQL uruchamiają odpowiednie usługi.
 
-## Good use cases
+## Ustawienia
 
-Use this module to verify:
+Własny obraz możesz wskazać przez `ravcube.testcontainers.kafka.image`, na przykład w `application-test-kafka.yml`.
 
-- a publisher writes an event to Kafka,
-- a listener consumes an event from Kafka,
-- topic names are resolved correctly,
-- Kafka headers are created correctly,
-- serialization works with the configured infrastructure.
-
-## Bad use cases
-
-Do not use Kafka for tests that only check domain object creation.
-
-Prefer a unit test for this:
-
-```java
-PolicyCreated event = new PolicyCreated("policy-1");
-
-assertEquals("policy-1", event.getKey());
-```
-
-Use Kafka only when the broker is part of the behavior being tested.
-
-## Connecting Kafka Connect
-
-The test broker also exposes `kafka:19092` on the shared container network.
-A Kafka Connect container on that network can use this address as its bootstrap
-server. With `test-postgresql` active, PostgreSQL is reachable on the same
-network. Activate `kafka` alongside `TEST_KAFKA_PROFILE` when testing the
-application's Kafka profile.
+~~~yaml
+ravcube:
+  testcontainers:
+    kafka:
+      image: confluentinc/cp-kafka:7.7.0
+~~~

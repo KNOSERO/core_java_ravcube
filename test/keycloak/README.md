@@ -17,7 +17,7 @@ testImplementation(project(":test:keycloak"))
 Aktywuj profil bazowy i testowy:
 
 ```java
-import static com.ravcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
+import static com.ravcube.jcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
 
 @ActiveProfiles({"keycloak", TEST_KEYCLOAK_PROFILE})
 ```

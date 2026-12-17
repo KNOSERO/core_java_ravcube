@@ -2,6 +2,8 @@ plugins {
     `java-library`
 }
 
+val springBootVersion = providers.gradleProperty("springBootVersion").orElse(libs.versions.spring.boot)
+
 dependencies {
     api(project(":lib:event:common"))
     implementation(project(":lib:event:core"))
@@ -9,12 +11,10 @@ dependencies {
     implementation(project(":lib:outbox:common"))
     implementation(project(":lib:logger:api"))
     api(libs.spring.context)
-
-    testImplementation(libs.junit.jupiter)
     testImplementation(project(":lib:event:core"))
     testImplementation(project(":lib:outbox:api"))
     testImplementation(project(":lib:outbox:core"))
-    testImplementation(project(":lib:data"))
+    testImplementation(project(":lib:data:api"))
     testImplementation(project(":lib:logger:core"))
     testImplementation(project(":test:kafka"))
     testImplementation(project(":test:postgresql"))
@@ -22,5 +22,7 @@ dependencies {
     testImplementation(libs.spring.jdbc)
     testImplementation(libs.spring.test)
     testImplementation(libs.spring.tx)
-    testRuntimeOnly(libs.junit.launcher)
+    if (springBootVersion.get().startsWith("4.")) {
+        testRuntimeOnly("org.springframework.boot:spring-boot-kafka")
+    }
 }

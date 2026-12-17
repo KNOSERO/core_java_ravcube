@@ -114,8 +114,9 @@ do `docs/test-modules/`, orientacja projektu do `docs/getting-started/`; zmiany
 stron wymagają aktualizacji `docs-site/sidebars.js`.
 
 Przewodniki opisują użycie i zachowanie widoczne dla konsumenta. Wewnętrzne
-reguły architektury pozostają w tej bazie wiedzy i repozytoryjnym schemacie
-agenta. Dokumentuj wyłącznie zweryfikowane ścieżki Gradle, pakiety,
+szczegóły konfiguracji, architektury i testów zapisuj w `knowledge/wiki/`.
+Publiczne strony JCube pisz po polsku. Zaczynaj od instalacji i pokazuj krótki
+przykład użycia w aplikacji. Dokumentuj wyłącznie zweryfikowane ścieżki Gradle, pakiety,
 właściwości, endpointy, beany i nazwy zdarzeń. Diagramy architektury, cyklu
 życia i zależności zapisuj jako Mermaid.
 

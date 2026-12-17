@@ -1,64 +1,35 @@
-# Awaitility Test Module
+# Oczekiwanie na warunek
 
-Module:
+Moduł udostępnia `Eventually` do sprawdzania wyników operacji asynchronicznych.
 
-```text
-test:awaitility
-```
-
-Use `test:awaitility` when a test must wait for asynchronous behavior.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:awaitility"))
+    testImplementation("com.ravcube.jcube.test:awaitility")
 }
-```
+~~~
 
-## Wait until an operation succeeds
+<details>
+<summary>Maven</summary>
 
-```java
-ResponseEntity<String> response = Eventually.untilSucceeds(
-        Duration.ofSeconds(30),
-        Duration.ofMillis(250),
-        () -> client.call()
-);
-```
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>awaitility</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
 
-## Wait until an assertion passes
+</details>
 
-```java
-Eventually.untilAsserted(
-        Duration.ofSeconds(10),
-        Duration.ofMillis(100),
-        () -> assertEquals(1, repository.count())
-);
-```
+~~~java
+import com.ravcube.jcube.test.awaitility.Eventually;
+import java.time.Duration;
 
-## Wait until a condition is true
-
-```java
 Eventually.until(
-        Duration.ofSeconds(10),
-        Duration.ofMillis(100),
-        () -> listener.hasReceived("policy-1")
+    Duration.ofSeconds(10),
+    Duration.ofMillis(100),
+    () -> listener.hasReceived("order-1")
 );
-```
+~~~
 
-## Wait until an expected exception appears
-
-```java
-IllegalStateException exception = Eventually.untilThrows(
-        Duration.ofSeconds(10),
-        Duration.ofMillis(100),
-        IllegalStateException.class,
-        () -> client.callUnavailableService(),
-        thrown -> thrown.getMessage().contains("unavailable")
-);
-```
-
-## Rule
-
-Use `Eventually` instead of `Thread.sleep(...)`. A test should wait for a real
-condition, not for a guessed amount of time.
+Pierwszy czas określa limit oczekiwania, drugi odstęp między sprawdzeniami. `untilAsserted` pozwala ponawiać asercje.

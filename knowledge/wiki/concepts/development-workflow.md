@@ -8,6 +8,9 @@ tags: [workflow, Gradle, documentation]
 
 # Proces rozwoju i dokumentacja
 
+[README](../../../README.md) prowadzi do publicznej dokumentacji, pokazuje
+pierwszą zależność i podaje polecenia lokalne dla Windows, Linux i macOS.
+
 ## Zmiana biblioteki
 
 Przed edycją sprawdź moduł, istniejące rozszerzenia, publiczne importy i testy.
@@ -28,6 +31,11 @@ Używaj dokładnych ścieżek `:lib:*` i `:test:*` z
 [`settings.gradle.kts`](../../../settings.gradle.kts). Kontrola struktury
 modułów jest dostępna jako `:lib:verifyLibraryStructure` i jest również częścią
 `check` bibliotek.
+
+[`lib/build.gradle.kts`](../../../lib/build.gradle.kts) ustawia wspólne
+parametry i testy bibliotek. [Kontrola struktury](../../../gradle/library-structure.gradle.kts)
+oraz [publikacja Maven](../../../gradle/library-publishing.gradle.kts) mają
+osobne skrypty. Skrypt publikacji jest stosowany do modułów `java-library`.
 
 ## Dokumentacja publiczna
 
@@ -50,7 +58,8 @@ zmienić przez `-PdocsPort=...`.
 ## GitHub Actions
 
 [CI](../../../.github/workflows/ci.yml) uruchamia `check` na PR-ach
-na Javie 21. Testy integracyjne korzystają z Dockera
+na Javie 21 dla dwóch par Spring Boot i Cloud. Sprawdza też opublikowany
+BOM JCube w niezależnych projektach Gradle i Maven. Testy integracyjne korzystają z Dockera
 dostępnego na runnerze Ubuntu.
 Podsumowanie przebiegu zawiera wynik `check` oraz liczbę testów zaliczonych,
 niezaliczonych i pominiętych z raportów JUnit XML.
@@ -58,27 +67,52 @@ Skrypt [Gradle w CI](../../../scripts/ci-gradle.sh) ponawia build maksymalnie
 trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończą
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
-[Tagowanie](../../../.github/workflows/tag.yml) rozpoznaje merge PR na podstawie
-commitu i API GitHub. Od ostatniego tagu `vMAJOR.MINOR.PATCH` merge do
-`develop` zwiększa MINOR, a do `master` MAJOR. Pozostałe składowe są zerowane.
-Bez istniejącego tagu punktem odniesienia jest `1.0.0`. Wydania z `develop`
-mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
+[Tagowanie](../../../.github/workflows/tag.yml) reaguje na push do
+`release/MAJOR.MINOR.PATCH`. Skrypt wybiera najwyższy MINOR w danej wersji
+MAJOR i zwiększa go o jeden, zerując PATCH. Dla nowego MAJOR tworzy
+`vMAJOR.0.0`. Ponowne uruchomienie dla tego samego commitu używa istniejącego
+tagu. Przykładowo po `v3.1.0` push do `release/3.0.0` tworzy `v3.2.0`.
+
+Push do `release/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
+Release oznaczone jako prerelease. Wersja Maven odpowiada tagowi bez prefiksu
+`v`. Merge PR z tej gałęzi do `master` promuje istniejące wydanie do stabilnego
+po sprawdzeniu obecności archiwum. Biblioteki nie są publikowane ponownie.
+Push do `develop` i pozostałe zmiany na `master` nie tworzą tagów.
+GitHub Release otrzymuje `latest` tylko wtedy, gdy żadna opublikowana stabilna
+wersja nie jest wyższa. GitHub Packages aktualizuje metadane Maven podczas
+publikacji i nie udostępnia w tym workflow osobnego ustawienia `latest`.
 
 [Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
 tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
-`lib` do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven
-ma postać `com.ravcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
-modułowi. Moduły bez rodziny używają `com.ravcube.lib`. Tag wypchnięty ręcznie
-również uruchamia build.
+ `lib` i BOM do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven bibliotek produkcyjnych
+ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
+modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięty ręcznie
+nie uruchamia publikacji. Istniejący tag można wskazać w ręcznym uruchomieniu
+workflow wydania.
+
+Publikacja Maven ponawia do czterech prób po timeoutach i wybranych błędach
+serwera. Zadania zakończone powodzeniem w danym przebiegu są pomijane przy
+kolejnej próbie. Po przerwaniu całego przebiegu sprawdź stan pakietów przed
+ponownym uruchomieniem. Niepełna publikacja pojedynczego artefaktu może
+wymagać ręcznego odzyskania.
+
+Pakiety kodu bibliotek i modułów testowych zaczynają się od
+`com.ravcube.jcube`. Zmiana przestrzeni nazw wymaga aktualizacji importów oraz
+metadanych Spring i konfiguracji zaufanych pakietów Kafka.
 
 Konfiguracja konsumenta Maven znajduje się w
-[Getting Started](../../../docs/getting-started/index.md). Publikacja wymaga
+[Getting Started](../../../docs/getting-started/index.md). Przewodnik pokazuje
+publiczny Maven Central i zaznacza, że obecny workflow publikuje wyłącznie do
+GitHub Packages. Pobieranie z Central wymaga wcześniejszej publikacji wydania
+w tym repozytorium. Publikacja do GitHub Packages wymaga
 `packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
 przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 
 [Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
 dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być
-GitHub Actions. Ścieżka strony jest wyliczana z nazwy repozytorium.
+GitHub Actions. Workflow pobiera ścieżkę bazową z konfiguracji Pages.
+Dla repozytorium `KNOSERO/jcube` domyślny adres to
+`https://knosero.github.io/jcube/`.
 
 ## Źródła
 

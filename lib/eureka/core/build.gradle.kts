@@ -3,7 +3,6 @@ plugins {
 }
 
 dependencies {
-    implementation(platform(libs.spring.cloud.dependencies))
     implementation(libs.spring.cloud.starter.eureka.client)
     implementation(libs.jackson.databind)
 
@@ -12,5 +11,4 @@ dependencies {
     testImplementation(libs.spring.web)
     testImplementation(project(":test:awaitility"))
     testImplementation(project(":test:eureka"))
-    testRuntimeOnly(libs.junit.launcher)
 }

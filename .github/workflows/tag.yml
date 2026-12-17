@@ -1,9 +1,9 @@
-name: Create version tag
+name: Create version tag and promote releases
 
 on:
   push:
     branches:
-      - develop
+      - 'release/**'
       - master
 
 permissions:
@@ -13,87 +13,60 @@ permissions:
 
 jobs:
   tag:
-    name: Tag merged version
+    name: Tag release branch
+    if: startsWith(github.ref_name, 'release/')
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
-      prerelease: ${{ steps.tag.outputs.prerelease }}
     steps:
-      - name: Checkout full history and tags
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - name: Check whether this push merged a pull request
-        id: merged
+      - name: Create next tag in major version
+        id: tag
+        env:
+          RELEASE_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag=$(python3 scripts/release-version.py create "$RELEASE_BRANCH")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  promote:
+    name: Find merged release tag
+    if: github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.promote.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve merged release branch
+        id: promote
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          for attempt in 1 2 3 4 5; do
-            pulls=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
-            if jq -e --arg branch "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" \
-              'any(.[]; .merged_at != null and .base.ref == $branch and .merge_commit_sha == $sha)' <<< "$pulls" > /dev/null; then
-              echo "merged=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "merged=false" >> "$GITHUB_OUTPUT"
-
-      - name: Create next version tag
-        id: tag
-        if: steps.merged.outputs.merged == 'true'
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          if [[ "$GITHUB_REF_NAME" == "develop" ]]; then
-            prerelease=true
-          else
-            prerelease=false
+          pulls=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls")
+          release=$(jq -c --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            [.[] | select(.merged_at != null and .base.ref == "master"
+              and .merge_commit_sha == $sha and .head.repo.full_name == $repo
+              and (.head.ref | startswith("release/")))] | first // empty
+          ' <<< "$pulls")
+          if [[ -z "$release" ]]; then
+            echo "No merged release pull request for this push."
+            exit 0
           fi
+          branch=$(jq -r '.head.ref' <<< "$release")
+          commit=$(jq -r '.head.sha' <<< "$release")
+          tag=$(python3 scripts/release-version.py resolve "$branch" "$commit")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-          for attempt in 1 2 3 4 5; do
-            git fetch --tags origin
-
-            # Reuse the tag if this workflow is rerun for the same branch and commit.
-            for existing in $(git tag --points-at HEAD --list 'v*'); do
-              subject=$(git for-each-ref --format='%(contents:subject)' "refs/tags/$existing")
-              if [[ "$subject" == "Release $existing ($GITHUB_REF_NAME)" ]]; then
-                echo "tag=$existing" >> "$GITHUB_OUTPUT"
-                echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
-                exit 0
-              fi
-            done
-
-            latest=$(git tag --list 'v[0-9]*' --sort=-version:refname | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found { print; found=1 }')
-            current="${latest#v}"
-            current="${current:-1.0.0}"
-            IFS=. read -r major minor patch <<< "$current"
-
-            if [[ "$GITHUB_REF_NAME" == "develop" ]]; then
-              minor=$((minor + 1))
-            else
-              major=$((major + 1))
-              minor=0
-            fi
-            tag="v$major.$minor.0"
-            git tag -a "$tag" -m "Release $tag ($GITHUB_REF_NAME)"
-            if git push origin "refs/tags/$tag"; then
-              echo "tag=$tag" >> "$GITHUB_OUTPUT"
-              echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            git tag -d "$tag"
-            sleep 2
-          done
-          echo "Could not push a version tag" >&2
-          exit 1
-
-  release:
-    name: Build and publish tagged version
+  preview:
+    name: Build and publish release branch libraries
     needs: tag
     if: needs.tag.outputs.tag != ''
     uses: ./.github/workflows/release.yml
@@ -102,4 +75,40 @@ jobs:
       packages: write
     with:
       tag: ${{ needs.tag.outputs.tag }}
-      prerelease: ${{ needs.tag.outputs.prerelease == 'true' }}
+
+  stable:
+    name: Promote published release to stable
+    needs: promote
+    if: needs.promote.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: jcube-stable-promotion
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Promote release after its libraries and archive are published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.promote.outputs.tag }}
+        shell: bash
+        run: |
+          archive="jcube-${RELEASE_TAG#v}.tar.gz"
+          ready=false
+          for attempt in $(seq 1 90); do
+            if release=$(gh release view "$RELEASE_TAG" --json isDraft,assets 2>/dev/null) &&
+              jq -e --arg archive "$archive" \
+                '(.isDraft == false) and any(.assets[]; .name == $archive)' <<< "$release" > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 15
+          done
+          if [[ "$ready" != true ]]; then
+            echo "Release publication did not finish. Check the release branch workflow." >&2
+            exit 1
+          fi
+          latest=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            python3 scripts/release-version.py latest "$RELEASE_TAG")
+          gh release edit "$RELEASE_TAG" --prerelease=false --latest="$latest"

@@ -1,98 +1,43 @@
 # Idempotency
 
-Module:
+Chroni operacje HTTP przed ponownym wykonaniem z tym samym kluczem.
 
-```text
-lib:idempotency:core
-```
+## Instalacja
 
-Idempotency protects command endpoints from being executed twice when the client
-retries the same request.
-
-## Responsibility
-
-This module integrates `idempotency4j` with Spring MVC. If a `CacheStore` bean
-exists, idempotency entries are stored through cache. With Redis enabled, this
-becomes distributed idempotency.
-
-If no `CacheStore` bean exists, the module falls back to the in-memory
-`idempotency4j` store. Use the cache-backed store for behavior that must survive
-multiple application instances.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    implementation(project(":lib:idempotency:core"))
-    implementation(project(":lib:cache:core"))
+    implementation("com.ravcube.jcube.lib.idempotency:core")
 }
-```
+~~~
 
-## Example endpoint
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-```java
-@RestController
-class PaymentController {
+<details>
+<summary>Maven</summary>
 
-    private final PaymentService paymentService;
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.idempotency</groupId>
+  <artifactId>core</artifactId>
+</dependency>
+~~~
 
-    PaymentController(PaymentService paymentService) {
-        this.paymentService = paymentService;
-    }
+</details>
 
-    @Idempotent(ttl = "PT1H")
-    @PostMapping("/payments")
-    PaymentResponse create(@RequestBody PaymentRequest request) {
-        return paymentService.create(request);
-    }
-}
-```
+## Użycie
 
-The client sends:
+Konfiguracja Spring Boot włącza obsługę adnotacji automatycznie.
 
-```http
-POST /payments
-Idempotency-Key: 7abf7f83-8f70-4f81-93dd-3fbaaa269302
-Content-Type: application/json
-```
+~~~java
+import io.github.josipmusa.idempotency.spring.web.Idempotent;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
-## Explain
-
-The first request executes the controller. A repeated request with the same key
-and the same body returns the stored response. A repeated key with a different
-body is rejected by the idempotency library because the fingerprint changed.
-
-## Configuration
-
-The cache-backed store uses this property:
-
-| Property | Default | Purpose |
-| --- | --- | --- |
-| `ravcube.idempotency.key-prefix` | `idempotency` | Prefix for entries stored in `CacheStore`. |
-
-With Redis-backed cache, activate both the Redis profile and the idempotency
-starter configuration:
-
-```java
-@Idempotent(ttl = "PT1H", lockTimeout = "PT10S")
+@Idempotent(ttl = "PT1H")
 @PostMapping("/payments")
 PaymentResponse create(@RequestBody PaymentRequest request) {
     return paymentService.create(request);
 }
-```
+~~~
 
-## Runtime behavior
-
-- New requests create an in-progress entry with a lock timeout.
-- Completed responses are stored for the annotation TTL.
-- A completed duplicate with the same fingerprint returns the stored response.
-- A duplicate with a different fingerprint is rejected by the idempotency
-  library.
-- Failed entries are retained briefly so a retry can acquire the key again.
-- The cache-backed store uses compare-and-replace operations, so distributed
-  behavior depends on the selected `CacheStore` implementation.
-
-## Design warning
-
-Idempotency is for command endpoints. Do not use it to hide non-deterministic
-business logic. The command itself should still be designed as a clear use case.
+Klient przekazuje nagłówek `Idempotency-Key`. Ponowienie z tym samym kluczem i treścią może zwrócić zapisaną odpowiedź. Bez `CacheStore` dane są lokalne. Dla wielu instancji dodaj [Cache](cache.md) z Redisem.

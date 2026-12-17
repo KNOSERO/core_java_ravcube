@@ -1,31 +1,57 @@
 name: Build tagged release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish
+        required: true
+        type: string
   workflow_call:
     inputs:
       tag:
         required: true
         type: string
-      prerelease:
-        default: false
-        type: boolean
 
 permissions:
   contents: write
   packages: write
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: jcube-publication-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Check existing release
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+    steps:
+      - name: Check release and archive
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets); then
+            jq -e --arg archive "jcube-${RELEASE_TAG#v}.tar.gz" \
+              'any(.assets[]; .name == $archive)' <<< "$release" > /dev/null || {
+                echo "Existing release is missing its archive; recover the partial publication first." >&2
+                exit 1
+              }
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
     name: Build library artifacts
+    needs: check
+    if: needs.check.outputs.exists == 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -62,7 +88,47 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon publishAllPublicationsToGitHubPackagesRepository --no-configuration-cache "-PreleaseVersion=$RELEASE_VERSION"
+        shell: bash
+        run: |
+          set +e
+          set -uo pipefail
+          log=$(mktemp)
+          completed=$(mktemp)
+          verified=$(mktemp)
+          trap 'rm -f "$log" "$completed" "$verified"' EXIT
+
+          for delay in 15 45 90 0; do
+            exclusions=()
+            while IFS= read -r task; do
+              exclusions+=(-x "$task")
+            done < "$completed"
+
+            ./gradlew --no-daemon --no-configuration-cache --console=plain --continue \
+              "-Dorg.gradle.internal.http.connectionTimeout=60000" \
+              "-Dorg.gradle.internal.http.socketTimeout=180000" \
+              publishAllPublicationsToGitHubPackagesRepository \
+              "-PreleaseVersion=$RELEASE_VERSION" "${exclusions[@]}" 2>&1 | tee "$log"
+            status=${PIPESTATUS[0]}
+            if (( status == 0 )); then
+              exit 0
+            fi
+
+            # Keep successful publication tasks out of subsequent attempts.
+            sed -nE 's/^> Task (:[^[:space:]]*:publish[^[:space:]]*PublicationToGitHubPackagesRepository)( (UP-TO-DATE|FROM-CACHE))?$/\1/p' \
+              "$log" >> "$completed"
+            while IFS= read -r task; do
+              if ! grep -Fqx "> Task $task FAILED" "$log"; then
+                echo "$task"
+              fi
+            done < "$completed" | sort -u > "$verified"
+            cp "$verified" "$completed"
+            if (( delay == 0 )) || ! grep -Eiq \
+              'read timed out|connect timed out|connection (reset|timed out)|remote host terminated the handshake|received status code (429|500|502|503|504)' "$log"; then
+              exit "$status"
+            fi
+            echo "GitHub Packages unavailable. Retrying in $delay seconds." >&2
+            sleep "$delay"
+          done
 
       - name: Package library artifacts
         env:
@@ -74,9 +140,9 @@ jobs:
             module="${jar%/build/libs/*}"
             name="${module//\//-}"
             cp "$jar" "dist/${name}-${RELEASE_VERSION}.jar"
-          done < <(find lib -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
+          done < <(find lib test -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
           test -n "$(find dist -name '*.jar' -print -quit)"
-          tar -czf "core-java-ravcube-${RELEASE_VERSION}.tar.gz" -C dist .
+          tar -czf "jcube-${RELEASE_VERSION}.tar.gz" -C dist .
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -84,6 +150,7 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           name: ${{ env.RELEASE_TAG }}
           generate_release_notes: true
-          prerelease: ${{ inputs.prerelease || false }}
+          prerelease: true
+          make_latest: 'false'
           fail_on_unmatched_files: true
-          files: core-java-ravcube-${{ steps.version.outputs.version }}.tar.gz
+          files: jcube-${{ steps.version.outputs.version }}.tar.gz

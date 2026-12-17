@@ -15,7 +15,7 @@ testImplementation(project(":test:elasticsearch"))
 Aktywuj profile:
 
 ```java
-import static com.ravcube.test.elasticsearch.ElasticsearchTestProfiles.TEST_ELASTICSEARCH_PROFILE;
+import static com.ravcube.jcube.test.elasticsearch.ElasticsearchTestProfiles.TEST_ELASTICSEARCH_PROFILE;
 
 @ActiveProfiles({"elasticsearch", TEST_ELASTICSEARCH_PROFILE})
 ```

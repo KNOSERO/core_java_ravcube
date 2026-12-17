@@ -1,57 +1,53 @@
-# Eureka Test Module
+# Eureka
 
-Module:
+Uruchamia usługę Eureka na potrzeby testów integracyjnych. Użyj z biblioteką Eureka.
 
-```text
-test:eureka
-```
+## Instalacja
 
-Use this module when a test needs real Eureka registration or discovery
-behavior.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:eureka"))
+    testImplementation("com.ravcube.jcube.test:eureka")
 }
-```
+~~~
 
-## Profile
+<details>
+<summary>Maven</summary>
 
-```java
-import static com.ravcube.test.eureka.EurekaTestProfiles.TEST_EUREKA_PROFILE;
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>eureka</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
 
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.eureka.EurekaTestProfiles.TEST_EUREKA_PROFILE;
+
+@SpringBootTest
 @ActiveProfiles({"eureka", TEST_EUREKA_PROFILE})
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-## What this module configures
+Profil `eureka` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
 
-Injected properties:
+## Ustawienia
 
-| Property | Value |
-| --- | --- |
-| `eureka.client.service-url.defaultZone` | Comma-separated URLs for the started Eureka servers. |
+Własny obraz możesz wskazać przez `ravcube.testcontainers.eureka.image`, na przykład w `application-test-eureka.yml`.
 
-Override properties:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.testcontainers.eureka.enabled` | `true` |
-| `ravcube.testcontainers.eureka.image` | `steeltoeoss/eureka-server:4.1.1`, pinned by manifest digest. |
-| `ravcube.testcontainers.eureka.count` | `1` |
-
-The module only starts Eureka when the test profile is active and
-`eureka.client.service-url.defaultZone` is missing or still points to the default
-`http://localhost:8761/eureka/`.
-
-The test profile also registers a primary `ServiceInstanceListSupplier` for the
-current test service. This keeps local Feign/load-balancer calls deterministic
-while the application still uses the Eureka-related profiles.
-
-## Good use cases
-
-- service registration,
-- service discovery by name,
-- OpenFeign client discovery,
-- fault-tolerance behavior through discovered services.
+~~~yaml
+ravcube:
+  testcontainers:
+    eureka:
+      image: ${EUREKA_TEST_IMAGE}
+~~~

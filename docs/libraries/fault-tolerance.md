@@ -1,61 +1,42 @@
-# Fault Tolerance
+# Odporność
 
-Module:
+Konfiguruje circuit breaker dla wywołań OpenFeign.
 
-```text
-lib:fault-tolerance:core
-```
+## Instalacja
 
-This module provides Spring Cloud CircuitBreaker and Resilience4j defaults for
-downstream service calls.
+~~~kotlin
+dependencies {
+    implementation("com.ravcube.jcube.lib.fault-tolerance:core")
+}
+~~~
 
-## Use When
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-Use it when a service calls another service and the caller needs predictable
-failure behavior.
+<details>
+<summary>Maven</summary>
 
-## Enable
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.fault-tolerance</groupId>
+  <artifactId>core</artifactId>
+</dependency>
+~~~
 
-```yaml
-spring:
-  profiles:
-    active: fault-tolerance
-```
+</details>
 
-With service discovery:
+## Konfiguracja
 
-```yaml
+Włącz profil `fault-tolerance`. Jeżeli korzystasz z Eureka, aktywuj oba profile.
+
+~~~yaml
 spring:
   profiles:
     active: eureka,fault-tolerance
-```
+ravcube:
+  fault-tolerance:
+    circuitbreaker:
+      failure-rate-threshold: 50
+      wait-duration-in-open-state: 10s
+~~~
 
-## Behavior
-
-The module protects the current call path. It does not replay old requests in
-the background. When a downstream service is unavailable, the current call fails
-fast or uses a configured fallback. A later call can pass after the circuit
-breaker closes.
-
-## Configuration
-
-The profile enables OpenFeign circuit breaker integration:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.fault-tolerance.openfeign.circuitbreaker.enabled` | `true` |
-
-Circuit breaker defaults:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.fault-tolerance.circuitbreaker.sliding-window-type` | `COUNT_BASED` |
-| `ravcube.fault-tolerance.circuitbreaker.sliding-window-size` | `10` |
-| `ravcube.fault-tolerance.circuitbreaker.minimum-number-of-calls` | `5` |
-| `ravcube.fault-tolerance.circuitbreaker.failure-rate-threshold` | `50` |
-| `ravcube.fault-tolerance.circuitbreaker.wait-duration-in-open-state` | `10s` |
-| `ravcube.fault-tolerance.circuitbreaker.permitted-number-of-calls-in-half-open-state` | `3` |
-| `ravcube.fault-tolerance.circuitbreaker.automatic-transition-from-open-to-half-open-enabled` | `true` |
-
-Use with Eureka when Feign clients should resolve service names. Use without
-Eureka when Feign clients call direct URLs.
+Po przekroczeniu progu błędów mechanizm czasowo otwiera obwód. Dla klienta Feign możesz zdefiniować fallback zgodnie z konfiguracją Spring Cloud.
