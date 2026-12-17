@@ -16,7 +16,6 @@ się różnią, potwierdź stan w kodzie builda oraz module.
 
 | Rodzina / moduł | Rola |
 | --- | --- |
-| `lib:common` | Małe, niezależne od frameworków narzędzia współdzielone. |
 | `lib:cache:common` | Neutralny kontrakt przechowywania w cache. |
 | `lib:cache:api` | Kontrakty Cache bez implementacji. |
 | `lib:cache:core` | Implementacje pamięciowe i Redis; eksportuje API i common. |

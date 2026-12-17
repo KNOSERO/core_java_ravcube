@@ -4,7 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":lib:common"))
     implementation(project(":lib:event:common"))
     implementation(project(":lib:outbox:common"))
     implementation(project(":lib:logger:api"))

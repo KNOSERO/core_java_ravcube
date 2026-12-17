@@ -15,7 +15,6 @@ plugins {
 rootProject.name = "jcube"
 include("bom")
 include("lib")
-include("lib:common")
 include("lib:cache:common")
 include("lib:cache:api")
 include("lib:cache:core")

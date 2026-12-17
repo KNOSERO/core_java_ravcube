@@ -48,7 +48,7 @@ module.exports = {
         {
           title: 'Biblioteki',
           items: [
-            {label: 'Biblioteki produkcyjne', to: '/libraries/common'},
+            {label: 'Biblioteki produkcyjne', to: '/libraries/cache'},
             {label: 'Narzędzia do testów', to: '/test-modules'},
           ],
         },

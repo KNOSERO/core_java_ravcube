@@ -14,7 +14,6 @@ instalację i pierwsze użycie.
 
 | Rodzina | Co udostępnia | Przewodnik |
 | --- | --- | --- |
-| Common | `UniqueIndex` do budowy niemutowalnej mapy i odrzucania zduplikowanych kluczy. | [Common](../../../docs/libraries/common.md) |
 | Cache | `CacheStore`; pamięć lokalna bez profilu `redis`, Redis-backed store z profilem `redis`; typed get, TTL i compare-and-replace. | [Cache](../../../docs/libraries/cache.md) |
 | Pub/Sub | Kontrakty publikacji i odbioru wiadomości oraz adapter Redis broadcast. | [Pub/Sub](../../../docs/libraries/pubsub.md) |
 | Idempotency | Ochrona endpointu komend przed retry duplikującym tę samą operację; może korzystać z `CacheStore`. | [Idempotency](../../../docs/libraries/idempotency.md) |

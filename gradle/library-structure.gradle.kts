@@ -81,7 +81,7 @@ val verifyLibraryStructure by tasks.registering {
             .filterKeys { it.endsWith(":common") }
             .forEach { (source, dependencies) ->
                 dependencies
-                    .filterNot { it == ":lib:common" || it.endsWith(":common") }
+                    .filterNot { it.endsWith(":common") }
                     .forEach { target ->
                         violations += "$source may depend only on common library modules, not $target"
                     }

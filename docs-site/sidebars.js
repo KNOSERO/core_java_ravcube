@@ -13,7 +13,6 @@ module.exports = {
       type: 'category',
       label: 'Biblioteki',
       items: [
-        'libraries/common',
         'libraries/cache',
         'libraries/pubsub',
         'libraries/idempotency',

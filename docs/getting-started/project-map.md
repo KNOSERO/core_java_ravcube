@@ -2,7 +2,6 @@
 
 | Biblioteka | Zastosowanie |
 | --- | --- |
-| [Common](../libraries/common.md) | Małe narzędzia dla kodu aplikacji. |
 | [Cache](../libraries/cache.md) | Przechowywanie danych w pamięci lub Redis. |
 | [Pub/Sub](../libraries/pubsub.md) | Rozsyłanie sygnałów przez Redis. |
 | [Idempotency](../libraries/idempotency.md) | Ochrona endpointów przed powtórzeniem żądania. |

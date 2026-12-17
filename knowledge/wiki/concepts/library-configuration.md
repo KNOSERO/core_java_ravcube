@@ -70,11 +70,6 @@ minimalną liczbę wywołań, próg błędów i czas otwarcia.
 `common`. `LoggerConfiguration` rejestruje adapter Spring Commons Logging.
 Moduły korzystające z kontraktu nie muszą wybierać adaptera.
 
-## Pozostałe biblioteki
-
-`UniqueIndex.by` z [Common](../../../lib/common) zwraca niemodyfikowalną mapę
-i odrzuca puste klucze oraz duplikaty.
-
 Przepływ transakcji, ustawienia Kafka Connect, odzyskiwanie prób i ograniczenia
 opisują [Event](event-reference.md) i [Outbox](event-outbox.md).
 Powiadomienia SSE, limity i kanały Redis opisują [Stream](stream-reference.md)

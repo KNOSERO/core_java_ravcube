@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Moduły | Usunięcie lib:common
+
+Usunięto ogólny moduł `lib:common` i nieużywany `UniqueIndex`.
+`event:core` nie potrzebował tej zależności. Weryfikacja struktury i `check`
+przeszły. Katalog bibliotek opisuje pozostałe moduły `common` wewnątrz rodzin.
+
 ## [2026-12-17] CI | Rozwiązywanie wtyczek Gradle
 
 Podany przebieg zatrzymał się na HTTP 429 podczas pobierania BOM wtyczki
