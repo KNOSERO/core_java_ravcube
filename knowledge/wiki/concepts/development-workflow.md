@@ -55,6 +55,13 @@ dokumentacji działają w Dockerze lub Podmanie; wynik builda trafia do
 `docs-site/build/`. Domyślny port serwera developerskiego to `3000`, można go
 zmienić przez `-PdocsPort=...`.
 
+Wersja Mermaid jest przypięta w [package.json](../../../docs-site/package.json),
+a zależności instalowane przez `npm ci` z
+[pliku blokady](../../../docs-site/package-lock.json). Konfiguracja ładuje
+`d3-transition` przed użyciem diagramów. Workflow Pages sprawdza renderowanie
+diagramów Event i Stream oraz interakcję z węzłem w Chrome przez
+[test przeglądarkowy](../../../scripts/tests/docs-mermaid-smoke.mjs).
+
 ## GitHub Actions
 
 [CI](../../../.github/workflows/ci.yml) uruchamia `check` na PR-ach

@@ -2,10 +2,9 @@ FROM node:22-alpine AS docs-runtime
 
 WORKDIR /opt/docs-runtime
 
-COPY docs-site/package.json /tmp/package.json
+COPY docs-site/package.json docs-site/package-lock.json ./
 
-RUN cp /tmp/package.json package.json \
-    && npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 
 ENV PATH="/opt/docs-runtime/node_modules/.bin:${PATH}"
 ENV NODE_PATH="/opt/docs-runtime/node_modules"
