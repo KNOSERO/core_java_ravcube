@@ -45,7 +45,7 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
   przestrzeń nazw, GitHub Actions, wersjonowanie, publikacja Maven i Pages.
 - [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
-  wersji JCube, macierz Spring Boot/Cloud i blokady migracji do Boot 4.
+  wersji JCube, macierz Spring Boot/Cloud i integracja Hibernate dla Boot 4.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
   między instancjami, Redis Pub/Sub i dostarczanie SSE.
 - [Trwała publikacja Event](concepts/event-outbox.md) — transakcyjny outbox

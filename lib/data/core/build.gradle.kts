@@ -10,5 +10,9 @@ dependencies {
     implementation(libs.blaze.api)
     implementation(libs.blaze.querydsl)
     runtimeOnly(libs.blaze.impl)
-    runtimeOnly(libs.blaze.hibernate)
+    if (providers.gradleProperty("springBootVersion").orNull?.startsWith("4.") == true) {
+        runtimeOnly(libs.blaze.hibernate.modern)
+    } else {
+        runtimeOnly(libs.blaze.hibernate)
+    }
 }

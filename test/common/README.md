@@ -41,7 +41,7 @@ Najpierw trzeba zdecydowac, czy nowy modul jest:
 
 1. prostym modulem z jednym kontenerem
 2. modulem z niestandardowa logika startu
-3. modulem opartym o `jdbc:tc` lub inny mechanizm niewymagajacy `EnvironmentPostProcessor`
+3. modulem opartym o `jdbc:tc` lub inny mechanizm niewymagajacy listenera
 
 ### Jesli to prosty modul
 
@@ -176,14 +176,15 @@ Trzeba dodac wpis do:
 Przyklad:
 
 ```properties
-org.springframework.boot.env.EnvironmentPostProcessor=\
+org.springframework.context.ApplicationListener=\
 com.ravcube.jcube.test.elasticsearch.ElasticsearchTestEnvironmentPostProcessor
 ```
 
 Jesli nowy post processor nie zostanie tu zarejestrowany,
 modul jest niekompletny.
 
-Ten krok dotyczy tylko modulow, ktore rzeczywiscie maja `EnvironmentPostProcessor`.
+Ten krok dotyczy modulow, ktore rejestruja listener przygotowania srodowiska.
+Klasa bazowa obsluguje zdarzenie po zaladowaniu konfiguracji Spring Boot.
 
 ### Krok 5. Dodaj konfiguracje YAML
 
@@ -281,7 +282,7 @@ Prace sa zakonczone dopiero gdy:
 
 Jesli modul korzysta z `EnvironmentPostProcessor`, dodatkowo:
 
-- ma zarejestrowany `EnvironmentPostProcessor`
+- ma zarejestrowany `ApplicationListener` w `spring.factories`
 
 ## Zakazy
 

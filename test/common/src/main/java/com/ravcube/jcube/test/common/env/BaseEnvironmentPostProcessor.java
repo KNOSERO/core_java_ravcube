@@ -2,13 +2,22 @@ package com.ravcube.jcube.test.common.env;
 
 import java.util.Map;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.env.EnvironmentPostProcessor;
+import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
+import org.springframework.context.ApplicationListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.Profiles;
 
-public abstract class BaseEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
+public abstract class BaseEnvironmentPostProcessor
+        implements ApplicationListener<ApplicationEnvironmentPreparedEvent>, Ordered {
+
+    @Override
+    public final void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
+        postProcessEnvironment(event.getEnvironment(), event.getSpringApplication());
+    }
+
+    public abstract void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application);
 
     @Override
     public int getOrder() {

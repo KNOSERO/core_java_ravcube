@@ -33,7 +33,12 @@ for metadata in gradle maven; do
     "-PjcubeRepository=$repo" "-PspringBootVersion=$boot" "-PspringCloudVersion=$cloud" "${options[@]}"
 done
 
-mvn -B -f verification/maven-consumer/pom.xml "-Dmaven.repo.local=$repo" \
+maven_settings=()
+if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  maven_settings=(-s gradle/ci-maven-settings.xml)
+fi
+
+mvn -B "${maven_settings[@]}" -f verification/maven-consumer/pom.xml "-Dmaven.repo.local=$repo" \
   "-DspringBootVersion=$boot" "-DspringCloudVersion=$cloud" \
   compile dependency:tree "-DoutputFile=$(pwd)/build/maven-consumer/dependencies.txt"
 

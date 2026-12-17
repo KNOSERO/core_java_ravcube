@@ -4,6 +4,7 @@ import com.ravcube.jcube.lib.cache.DefaultCacheStore;
 import io.github.josipmusa.idempotency.core.AcquireResult;
 import io.github.josipmusa.idempotency.core.IdempotencyContext;
 import io.github.josipmusa.idempotency.core.StoredResponse;
+import io.github.josipmusa.idempotency.core.exception.IdempotencyLeaseLostException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
@@ -27,7 +28,7 @@ class CacheStoreIdempotencyStoreTest {
         IdempotencyContext context = context("same-key", Duration.ofSeconds(10));
 
         AcquireResult firstResult = firstStore.tryAcquire(context);
-        AcquireResult secondResult = secondStore.tryAcquire(context);
+        AcquireResult secondResult = secondStore.tryAcquire(context("same-key", Duration.ofMillis(40)));
 
         assertInstanceOf(AcquireResult.Acquired.class, firstResult);
         assertInstanceOf(AcquireResult.LockTimeout.class, secondResult);
@@ -39,7 +40,7 @@ class CacheStoreIdempotencyStoreTest {
         CacheStoreIdempotencyStore retryStore = new CacheStoreIdempotencyStore(cacheStore, "idempotency");
         IdempotencyContext context = context("stolen-key", Duration.ofMillis(2));
 
-        slowStore.tryAcquire(context);
+        String lease = assertInstanceOf(AcquireResult.Acquired.class, slowStore.tryAcquire(context)).leaseId();
         untilAsserted(
                 Duration.ofSeconds(1),
                 Duration.ofMillis(10),
@@ -48,8 +49,8 @@ class CacheStoreIdempotencyStoreTest {
 
         StoredResponse lateResponse = new StoredResponse(200, Map.of(), new byte[0], Instant.now());
         assertThrows(
-                IllegalStateException.class,
-                () -> slowStore.complete(context.key(), lateResponse, Duration.ofMinutes(5))
+                IdempotencyLeaseLostException.class,
+                () -> slowStore.complete(context.key(), lease, lateResponse, Duration.ofMinutes(5))
         );
     }
 
@@ -59,12 +60,12 @@ class CacheStoreIdempotencyStoreTest {
         IdempotencyContext context = context("heartbeat-key", Duration.ofSeconds(10));
         StoredResponse response = new StoredResponse(200, Map.of(), new byte[0], Instant.now());
 
-        store.tryAcquire(context);
-        Thread heartbeatThread = new Thread(() -> store.extendLock(context.key(), Duration.ofSeconds(10)));
+        String lease = assertInstanceOf(AcquireResult.Acquired.class, store.tryAcquire(context)).leaseId();
+        Thread heartbeatThread = new Thread(() -> store.extendLock(context.key(), lease, Duration.ofSeconds(10)));
         heartbeatThread.start();
         heartbeatThread.join();
 
-        assertDoesNotThrow(() -> store.complete(context.key(), response, Duration.ofMinutes(5)));
+        assertDoesNotThrow(() -> store.complete(context.key(), lease, response, Duration.ofMinutes(5)));
     }
 
     @Test
@@ -74,8 +75,8 @@ class CacheStoreIdempotencyStoreTest {
         CacheStoreIdempotencyStore retryStore = new CacheStoreIdempotencyStore(cacheStore, "idempotency");
         IdempotencyContext context = context("outsider-heartbeat-key", Duration.ofMillis(20));
 
-        ownerStore.tryAcquire(context);
-        outsiderStore.extendLock(context.key(), Duration.ofSeconds(10));
+        assertInstanceOf(AcquireResult.Acquired.class, ownerStore.tryAcquire(context));
+        outsiderStore.extendLock(context.key(), "other-lease", Duration.ofSeconds(10));
 
         untilAsserted(
                 Duration.ofSeconds(1),
@@ -93,8 +94,8 @@ class CacheStoreIdempotencyStoreTest {
 
         ownerStore.tryAcquire(context);
 
-        assertThrows(IllegalStateException.class, () -> outsiderStore.release(context.key()));
-        assertInstanceOf(AcquireResult.LockTimeout.class, retryStore.tryAcquire(context));
+        assertThrows(IdempotencyLeaseLostException.class, () -> outsiderStore.release(context.key(), "other-lease"));
+        assertInstanceOf(AcquireResult.LockTimeout.class, retryStore.tryAcquire(context(context.key(), Duration.ofMillis(40))));
     }
 
     @Test
@@ -103,7 +104,7 @@ class CacheStoreIdempotencyStoreTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> store.complete("   ", new StoredResponse(200, Map.of(), new byte[0], Instant.now()), Duration.ofMinutes(5))
+                () -> store.complete("   ", "lease", new StoredResponse(200, Map.of(), new byte[0], Instant.now()), Duration.ofMinutes(5))
         );
     }
 

@@ -1,15 +1,32 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm) apply false
+}
+
 val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.0.0-SNAPSHOT")
 val springBootVersion = providers.gradleProperty("springBootVersion")
     .orElse(libs.versions.spring.boot)
 val springCloudVersion = providers.gradleProperty("springCloudVersion")
     .orElse(libs.versions.spring.cloud)
+val isGitHubActions = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
 
 allprojects {
     version = releaseVersion.get()
     repositories {
+        if (isGitHubActions) {
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        }
         mavenCentral()
     }
     apply(from = rootProject.file("gradle/podman-testcontainers.gradle"))
+
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
+            compilerOptions {
+                languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+                apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+            }
+        }
+    }
 
     pluginManager.withPlugin("java") {
         extensions.configure<JavaPluginExtension> {

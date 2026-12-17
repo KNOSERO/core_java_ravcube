@@ -29,11 +29,26 @@ aplikacja może użyć `enforcedPlatform`, jeżeli wymaga dokładnego wyboru BOM
 
 [CI](../../../.github/workflows/ci.yml) uruchamia `check` dla par
 Boot 3.5.6 / Cloud 2025.0.1, Boot 4.1.3 / Cloud 2025.1.5 oraz
-Boot 4.2.0 / Cloud 2026.0.0. Pełne testy Boot 3.5.6 przeszły lokalnie.
-Próby `testClasses` dla obu wersji 4 kończą się błędami kompilacji.
-Wymagają migracji między innymi `EnvironmentPostProcessor`, konfiguracji
-`EntityScan`, zależności `spring-jcl` oraz wersji Kotlin i RestAssured.
-Zgodność JCube ze Spring Boot 4 pozostaje niepotwierdzona.
+Boot 4.2.0 / Cloud 2026.0.0. Pełne `check` wszystkich trzech par przeszło lokalnie.
+Konfiguracja kontenerów działa przez listener zdarzenia przygotowania
+środowiska. Outbox rejestruje pakiety encji zgodnie z wersją Boot.
+Kotlin kompiluje kod z poziomem języka i API 2.1. Testy RestAssured używają
+Jacksona 2, a testy Elasticsearch wybierają obraz dla wersji Boot.
+
+Integracja Blaze z Hibernate zależy od wersji Hibernate. [Data core](../../../lib/data/core/build.gradle.kts)
+wybiera w testach integrację 6.2 dla Boot 3 i 7.2 dla Boot 4. Domyślna
+publikacja zawiera integrację 6.2. Klient Boot 4 musi wykluczyć
+`com.blazebit:blaze-persistence-integration-hibernate-6.2` ze wszystkich
+ścieżek zależności i dodać `com.blazebit:blaze-persistence-integration-hibernate-7.2`
+w wersji Blaze używanej przez JCube. Dla automatycznej konfiguracji Kafki
+Boot 4 aplikacja potrzebuje modułu `org.springframework.boot:spring-boot-kafka`.
+
+Idempotency korzysta z idempotency4j 0.2.0. Magazyn przechowuje identyfikator
+dzierżawy w rekordzie cache, aby spóźnione żądanie nie mogło zakończyć
+dzierżawy przejętej przez inne żądanie. Przy aktualizacji z 0.1.0 należy
+opróżnić aktywne żądania i poczekać na wygaśnięcie starych wpisów cache przed
+uruchomieniem nowej wersji. Publiczne metody magazynu przyjmują teraz
+identyfikator dzierżawy.
 Pełne testy Boot 3.4.0 i 3.4.12 przeszły wcześniej lokalnie.
 Pary Boot 4 i Cloud dobrano według tabeli Spring Cloud oraz informacji
 o wydaniach [2025.1.5](https://spring.io/blog/2026/11/20/spring-cloud-2025-1-5-has-been-released/)
@@ -52,3 +67,8 @@ lub lokalnie:
 ```
 
 Testy integracyjne wymagają działającego Docker lub Podman.
+
+GitHub Actions korzysta najpierw z lustra Maven Central w Google Cloud Storage,
+aby ograniczyć błędy HTTP 429. Gradle ma także skonfigurowane Maven Central jako
+repozytorium zapasowe. Weryfikacja Maven używa
+[ustawień CI](../../../gradle/ci-maven-settings.xml).

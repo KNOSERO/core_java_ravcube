@@ -2,4 +2,3 @@ ravcube:
   testcontainers:
     elasticsearch:
       enabled: false
-      image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3

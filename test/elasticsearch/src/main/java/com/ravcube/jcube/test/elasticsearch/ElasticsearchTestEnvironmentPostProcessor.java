@@ -3,6 +3,7 @@ package com.ravcube.jcube.test.elasticsearch;
 import com.ravcube.jcube.test.common.container.SharedContainer;
 import com.ravcube.jcube.test.common.env.BaseTestcontainerEnvironmentPostProcessor;
 import java.util.Map;
+import org.springframework.boot.SpringBootVersion;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -40,6 +41,10 @@ public final class ElasticsearchTestEnvironmentPostProcessor
 
     @Override
     protected String defaultImage() {
+        String version = SpringBootVersion.getVersion();
+        if (version != null && version.startsWith("4.")) {
+            return ELASTICSEARCH_9_IMAGE;
+        }
         return DEFAULT_ELASTICSEARCH_IMAGE;
     }
 

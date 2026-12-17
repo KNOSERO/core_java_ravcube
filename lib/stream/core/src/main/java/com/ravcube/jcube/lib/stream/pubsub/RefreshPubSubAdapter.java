@@ -10,6 +10,7 @@ import com.ravcube.jcube.lib.stream.common.pubsub.RefreshMessage;
 import com.ravcube.jcube.lib.stream.common.pubsub.RefreshNotifier;
 import com.ravcube.jcube.lib.stream.domain.Refresh;
 import com.ravcube.jcube.lib.stream.sse.StreamRegistry;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -32,7 +33,7 @@ final class RefreshPubSubAdapter implements RefreshNotifier, PubSubMessageHandle
     RefreshPubSubAdapter(
             @Value("${ravcube.stream.pubsub.service-name:${spring.application.name:application}}") String serviceName,
             PubSubPublisher publisher,
-            ObjectMapper objectMapper,
+            ObjectProvider<ObjectMapper> objectMapper,
             StreamRegistry registry,
             LoggerFactory loggerFactory
     ) {
@@ -41,7 +42,7 @@ final class RefreshPubSubAdapter implements RefreshNotifier, PubSubMessageHandle
         }
         this.channel = CHANNEL_PREFIX + serviceName;
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
-        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+        this.objectMapper = objectMapper.getIfAvailable(ObjectMapper::new);
         this.registry = Objects.requireNonNull(registry, "registry must not be null");
         this.logger = Objects.requireNonNull(loggerFactory, "loggerFactory must not be null")
                 .getLogger(getClass());

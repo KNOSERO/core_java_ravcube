@@ -13,5 +13,6 @@ dependencies {
     testImplementation(project(":test:common"))
     testImplementation(project(":test:redis"))
     testImplementation(libs.rest.assured)
+    testImplementation(libs.jackson.databind)
     testImplementation(libs.spring.test)
 }

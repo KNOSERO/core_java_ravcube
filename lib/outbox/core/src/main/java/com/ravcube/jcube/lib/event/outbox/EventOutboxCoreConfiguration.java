@@ -3,6 +3,7 @@ package com.ravcube.jcube.lib.event.outbox;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ravcube.jcube.lib.data.config.BlazeConfig;
 import com.ravcube.jcube.lib.event.outbox.config.OutboxPhysicalNamingStrategy;
+import com.ravcube.jcube.lib.event.outbox.config.OutboxEntityScanRegistrar;
 import com.ravcube.jcube.lib.event.outbox.repository.OutboxAttemptRepository;
 import com.ravcube.jcube.lib.event.outbox.repository.OutboxEventRepository;
 import com.ravcube.jcube.lib.logger.LoggerFactory;
@@ -11,19 +12,19 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer;
+import org.springframework.core.env.Environment;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @EnableScheduling
 @EnableConfigurationProperties(OutboxConnectProperties.class)
-@EntityScan(basePackageClasses = com.ravcube.jcube.lib.event.outbox.entity.OutboxEventEntity.class)
-@Import(BlazeConfig.class)
+@Import({BlazeConfig.class, OutboxEntityScanRegistrar.class})
 public class EventOutboxCoreConfiguration {
 
     @Bean
@@ -44,13 +45,20 @@ public class EventOutboxCoreConfiguration {
     }
 
     @Bean
-    HibernatePropertiesCustomizer outboxNamingStrategy(
-            @Value("${ravcube.event.outbox.schema:public}") String schema,
-            @Value("${ravcube.event.outbox.event-table:ravcube_event_outbox}") String eventTable,
-            @Value("${ravcube.event.outbox.attempt-table:ravcube_event_outbox_attempt}") String attemptTable
-    ) {
-        return properties -> properties.put("hibernate.physical_naming_strategy",
-                new OutboxPhysicalNamingStrategy(schema, eventTable, attemptTable));
+    static BeanPostProcessor outboxNamingStrategy(Environment environment) {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessBeforeInitialization(Object bean, String beanName) {
+                if (bean instanceof LocalContainerEntityManagerFactoryBean factory) {
+                    factory.getJpaPropertyMap().put("hibernate.physical_naming_strategy",
+                            new OutboxPhysicalNamingStrategy(
+                                    environment.getProperty("ravcube.event.outbox.schema", "public"),
+                                    environment.getProperty("ravcube.event.outbox.event-table", "ravcube_event_outbox"),
+                                    environment.getProperty("ravcube.event.outbox.attempt-table", "ravcube_event_outbox_attempt")));
+                }
+                return bean;
+            }
+        };
     }
 
     @Bean

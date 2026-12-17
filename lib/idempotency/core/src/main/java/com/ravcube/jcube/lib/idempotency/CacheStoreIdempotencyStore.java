@@ -5,19 +5,23 @@ import io.github.josipmusa.idempotency.core.AcquireResult;
 import io.github.josipmusa.idempotency.core.IdempotencyContext;
 import io.github.josipmusa.idempotency.core.IdempotencyStore;
 import io.github.josipmusa.idempotency.core.StoredResponse;
+import io.github.josipmusa.idempotency.core.exception.IdempotencyLeaseLostException;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.UnaryOperator;
 
 public class CacheStoreIdempotencyStore implements IdempotencyStore {
 
     private static final Duration FAILED_ENTRY_TTL = Duration.ofMinutes(1);
-    private static final int MAX_ACQUIRE_ATTEMPTS = 16;
+    private static final long POLL_NANOS = TimeUnit.MILLISECONDS.toNanos(20);
 
     private final Clock clock;
     private final IdempotencyCacheKeyFactory cacheKeyFactory;
     private final IdempotencyEntryRepository entries;
-    private final AcquiredIdempotencyEntries acquiredEntries = new AcquiredIdempotencyEntries();
 
     public CacheStoreIdempotencyStore(CacheStore cacheStore, String keyPrefix) {
         this(cacheStore, Clock.systemUTC(), keyPrefix);
@@ -31,119 +35,79 @@ public class CacheStoreIdempotencyStore implements IdempotencyStore {
 
     @Override
     public AcquireResult tryAcquire(IdempotencyContext context) {
-        IdempotencyContext idempotencyContext = Objects.requireNonNull(context, "context must not be null");
-        IdempotencyCacheKey cacheKey = cacheKeyFactory.from(idempotencyContext.key());
-        IdempotencyEntry newLock = IdempotencyEntry.inProgress(idempotencyContext, clock.instant());
+        Objects.requireNonNull(context, "context must not be null");
+        IdempotencyCacheKey key = cacheKeyFactory.from(context.key());
+        String leaseId = UUID.randomUUID().toString();
+        long started = System.nanoTime();
+        long timeout = context.lockTimeout().toNanos();
 
-        for (int attempt = 0; attempt < MAX_ACQUIRE_ATTEMPTS; attempt++) {
-            IdempotencyEntry existing = entries.find(cacheKey).orElse(null);
-
-            if (existing == null && entries.putIfAbsent(cacheKey, newLock, idempotencyContext.ttl())) {
-                return acquired(cacheKey, newLock);
+        do {
+            IdempotencyEntry current = entries.find(key).orElse(null);
+            if (current != null && current.isComplete()) {
+                return current.hasSameFingerprint(context)
+                        ? AcquireResult.duplicate(current.toStoredResponse())
+                        : AcquireResult.fingerprintMismatch(current.requestFingerprint(), context.requestFingerprint());
             }
 
-            if (existing == null) {
-                continue;
+            var now = clock.instant();
+            IdempotencyEntry next = IdempotencyEntry.inProgress(context, now, leaseId);
+            boolean acquired = current == null
+                    ? entries.putIfAbsent(key, next, context.ttl())
+                    : current.canBeAcquired(now) && entries.replace(key, current, next, context.ttl());
+            if (acquired) {
+                return AcquireResult.acquired(leaseId);
             }
 
-            if (existing.isComplete()) {
-                return completed(existing, idempotencyContext);
+            long remaining = timeout - (System.nanoTime() - started);
+            if (remaining <= 0 || Thread.currentThread().isInterrupted()) {
+                break;
             }
-
-            boolean canBeAcquired = existing.canBeAcquired(clock.instant());
-            if (canBeAcquired
-                    && entries.replace(cacheKey, existing, newLock, idempotencyContext.ttl())) {
-                return acquired(cacheKey, newLock);
-            }
-
-            if (!canBeAcquired) {
-                return AcquireResult.lockTimeout(idempotencyContext.key());
-            }
-        }
-
-        return AcquireResult.lockTimeout(idempotencyContext.key());
+            LockSupport.parkNanos(Math.min(POLL_NANOS, remaining));
+        } while (System.nanoTime() - started < timeout);
+        return AcquireResult.lockTimeout(context.key());
     }
 
     @Override
-    public void complete(String key, StoredResponse response, Duration ttl) {
-        IdempotencyCacheKey cacheKey = cacheKeyFactory.from(key);
-        StoredResponse storedResponse = Objects.requireNonNull(response, "response must not be null");
-        Duration entryTtl = Objects.requireNonNull(ttl, "ttl must not be null");
-
-        try {
-            for (int attempt = 0; attempt < MAX_ACQUIRE_ATTEMPTS; attempt++) {
-                IdempotencyEntry acquiredEntry = acquiredEntries.required(cacheKey, key);
-                IdempotencyEntry completedEntry = acquiredEntry.complete(storedResponse);
-                if (entries.replace(cacheKey, acquiredEntry, completedEntry, entryTtl)) {
-                    return;
-                }
-                if (acquiredEntries.find(cacheKey).filter(updatedEntry -> !updatedEntry.equals(acquiredEntry)).isPresent()) {
-                    continue;
-                }
-                throw new IllegalStateException("Idempotency entry is no longer owned by this request for key " + key);
-            }
-            throw new IllegalStateException("Could not complete idempotency entry because it kept changing for key " + key);
-        } finally {
-            acquiredEntries.forget(cacheKey);
-        }
+    public void complete(String key, String leaseId, StoredResponse response, Duration ttl) {
+        Objects.requireNonNull(response, "response must not be null");
+        update(key, leaseId, Objects.requireNonNull(ttl, "ttl must not be null"),
+                entry -> entry.complete(response), false);
     }
 
     @Override
-    public void release(String key) {
-        IdempotencyCacheKey cacheKey = cacheKeyFactory.from(key);
-        IdempotencyEntry acquiredEntry = acquiredEntries.required(cacheKey, key);
-        try {
-            releaseAcquired(cacheKey, acquiredEntry);
-        } finally {
-            acquiredEntries.forget(cacheKey);
-        }
+    public void release(String key, String leaseId) {
+        update(key, leaseId, FAILED_ENTRY_TTL, entry -> entry.failed(FAILED_ENTRY_TTL), false);
     }
 
     @Override
-    public void extendLock(String key, Duration ttl) {
-        IdempotencyCacheKey cacheKey = cacheKeyFactory.from(key);
-        acquiredEntries.find(cacheKey)
-                .filter(IdempotencyEntry::isInProgress)
-                .ifPresent(acquiredEntry -> extendAcquiredLock(cacheKey, acquiredEntry, ttl));
+    public void extendLock(String key, String leaseId, Duration extension) {
+        Objects.requireNonNull(extension, "extension must not be null");
+        update(key, leaseId, null, entry -> entry.extendLock(clock.instant(), extension), true);
     }
 
     @Override
     public int purgeExpired() {
-        // CacheStore implementations rely on entry TTLs, so expired records are removed by the backend.
         return 0;
     }
 
-    private AcquireResult acquired(IdempotencyCacheKey cacheKey, IdempotencyEntry entry) {
-        acquiredEntries.remember(cacheKey, entry);
-        return AcquireResult.acquired();
-    }
-
-    private AcquireResult completed(IdempotencyEntry entry, IdempotencyContext context) {
-        if (!entry.hasSameFingerprint(context)) {
-            return AcquireResult.fingerprintMismatch(entry.requestFingerprint(), context.requestFingerprint());
-        }
-        return AcquireResult.duplicate(entry.toStoredResponse());
-    }
-
-    private void releaseAcquired(IdempotencyCacheKey cacheKey, IdempotencyEntry acquiredEntry) {
-        IdempotencyEntry currentEntry = acquiredEntry;
-        for (int attempt = 0; attempt < MAX_ACQUIRE_ATTEMPTS; attempt++) {
-            IdempotencyEntry failedEntry = currentEntry.failed(FAILED_ENTRY_TTL);
-            if (entries.replace(cacheKey, currentEntry, failedEntry, FAILED_ENTRY_TTL)) {
+    private void update(String key, String leaseId, Duration ttl,
+                        UnaryOperator<IdempotencyEntry> change, boolean ignoreLostLease) {
+        IdempotencyCacheKey cacheKey = cacheKeyFactory.from(key);
+        Objects.requireNonNull(leaseId, "leaseId must not be null");
+        for (int attempt = 0; attempt < 16; attempt++) {
+            IdempotencyEntry current = entries.find(cacheKey).orElse(null);
+            if (current == null || !current.isInProgress() || !leaseId.equals(current.leaseId())) {
+                if (ignoreLostLease) {
+                    return;
+                }
+                throw new IdempotencyLeaseLostException("Idempotency lease lost for key " + key);
+            }
+            if (entries.replace(cacheKey, current, change.apply(current), ttl == null ? current.ttl() : ttl)) {
                 return;
             }
-            IdempotencyEntry updatedEntry = acquiredEntries.find(cacheKey).orElse(null);
-            if (updatedEntry == null || updatedEntry.equals(currentEntry)) {
-                return;
-            }
-            currentEntry = updatedEntry;
         }
-    }
-
-    private void extendAcquiredLock(IdempotencyCacheKey cacheKey, IdempotencyEntry acquiredEntry, Duration ttl) {
-        IdempotencyEntry extendedEntry = acquiredEntry.extendLock(clock.instant(), Objects.requireNonNull(ttl, "ttl must not be null"));
-        if (entries.replace(cacheKey, acquiredEntry, extendedEntry, acquiredEntry.ttl())) {
-            acquiredEntries.replace(cacheKey, acquiredEntry, extendedEntry);
+        if (!ignoreLostLease) {
+            throw new IdempotencyLeaseLostException("Could not update idempotency lease for key " + key);
         }
     }
 }

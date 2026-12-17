@@ -8,5 +8,6 @@ interface ElasticsearchTestcontainerConstants {
     String ELASTICSEARCH_IMAGE_PROPERTY = "ravcube.testcontainers.elasticsearch.image";
     String ELASTICSEARCH_URIS_PROPERTY = "ravcube.search.uris";
     String DEFAULT_ELASTICSEARCH_IMAGE = "docker.elastic.co/elasticsearch/elasticsearch:8.14.3";
+    String ELASTICSEARCH_9_IMAGE = "docker.elastic.co/elasticsearch/elasticsearch:9.5.6";
     String ELASTICSEARCH_SHUTDOWN_HOOK_NAME = "ravcube-test-elasticsearch-stop";
 }

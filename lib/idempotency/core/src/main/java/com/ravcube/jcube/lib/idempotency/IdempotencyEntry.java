@@ -19,7 +19,8 @@ record IdempotencyEntry(
         Instant completedAt,
         Instant lockExpiresAt,
         Duration ttl,
-        String requestFingerprint
+        String requestFingerprint,
+        String leaseId
 ) implements Serializable {
 
     IdempotencyEntry {
@@ -27,7 +28,7 @@ record IdempotencyEntry(
         body = body.clone();
     }
 
-    static IdempotencyEntry inProgress(IdempotencyContext context, Instant now) {
+    static IdempotencyEntry inProgress(IdempotencyContext context, Instant now, String leaseId) {
         return new IdempotencyEntry(
                 IdempotencyEntryStatus.IN_PROGRESS,
                 0,
@@ -36,7 +37,8 @@ record IdempotencyEntry(
                 null,
                 now.plus(context.lockTimeout()),
                 context.ttl(),
-                context.requestFingerprint()
+                context.requestFingerprint(),
+                leaseId
         );
     }
 
@@ -49,7 +51,8 @@ record IdempotencyEntry(
                 response.completedAt(),
                 null,
                 ttl,
-                requestFingerprint
+                requestFingerprint,
+                leaseId
         );
     }
 
@@ -62,12 +65,13 @@ record IdempotencyEntry(
                 completedAt,
                 null,
                 failedEntryTtl,
-                requestFingerprint
+                requestFingerprint,
+                leaseId
         );
     }
 
     IdempotencyEntry extendLock(Instant now, Duration lockTtl) {
-        return new IdempotencyEntry(status, statusCode, headers, body, completedAt, now.plus(lockTtl), ttl, requestFingerprint);
+        return new IdempotencyEntry(status, statusCode, headers, body, completedAt, now.plus(lockTtl), ttl, requestFingerprint, leaseId);
     }
 
     boolean canBeAcquired(Instant now) {
@@ -118,12 +122,13 @@ record IdempotencyEntry(
                 && Objects.equals(completedAt, other.completedAt)
                 && Objects.equals(lockExpiresAt, other.lockExpiresAt)
                 && Objects.equals(ttl, other.ttl)
-                && Objects.equals(requestFingerprint, other.requestFingerprint);
+                && Objects.equals(requestFingerprint, other.requestFingerprint)
+                && Objects.equals(leaseId, other.leaseId);
     }
 
     @Override
     public int hashCode() {
-        int result = Objects.hash(status, statusCode, headers, completedAt, lockExpiresAt, ttl, requestFingerprint);
+        int result = Objects.hash(status, statusCode, headers, completedAt, lockExpiresAt, ttl, requestFingerprint, leaseId);
         result = 31 * result + Arrays.hashCode(body);
         return result;
     }

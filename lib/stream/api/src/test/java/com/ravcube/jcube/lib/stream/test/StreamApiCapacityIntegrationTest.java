@@ -78,13 +78,12 @@ class StreamApiCapacityIntegrationTest {
             }
         }
 
-        transactionTemplate.executeWithoutResult(status ->
-                refreshNotifier.publish(new RefreshMessage("claims", "1", 1))
-        );
-
         try (HttpClient probeClient = HttpClient.newHttpClient()) {
             until(Duration.ofSeconds(5), Duration.ofMillis(100), () -> {
                 try {
+                    transactionTemplate.executeWithoutResult(status ->
+                            refreshNotifier.publish(new RefreshMessage("claims", "1", 1))
+                    );
                     return streamStatus(probeClient, "/streams/claims/2")
                             == HttpStatus.OK.value();
                 } catch (Exception exception) {

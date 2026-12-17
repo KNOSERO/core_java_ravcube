@@ -1,5 +1,14 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Spring | Zgodność z Boot 4
+
+Dostosowano konfigurację kontenerów, Outbox, Stream i integrację Blaze do
+Boot 4. Idempotency4j 0.2 używa dzierżaw zapisywanych w cache. Pełne `check`
+przeszło dla Boot 3.5.6, 4.1.3 i 4.2.0. CI korzysta z lustra Maven Central.
+Integracja Hibernate w opublikowanej bibliotece
+wymaga wyboru odpowiedniej wersji po stronie klienta Boot 4, jak opisano w
+[zgodności ze Springiem](concepts/spring-compatibility.md).
+
 ## [2026-12-16] CI | Macierz Spring Boot 4
 
 Zastąpiono próby Boot 3.4.0 i 3.4.12 wydaniami 4.1.3 i 4.2.0 z odpowiadającymi
