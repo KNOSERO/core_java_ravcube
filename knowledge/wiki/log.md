@@ -342,3 +342,8 @@ Debezium Outbox Event Router. `:lib:verifyLibraryStructure` również przeszedł
 Przypięto Mermaid 11.4.1 i dodano ładowanie przejść D3. Build kontenerowy oraz
 test renderowania diagramów Event i Stream w Chrome zakończyły się powodzeniem.
 Pages uruchamia test przeglądarkowy przed publikacją.
+
+## [2026-12-17] poprawka | Prefiks serwera testowego Pages
+
+Serwer testowy otrzymuje prefiks użyty podczas budowania. Build z `/jcube/`
+oraz test czterech diagramów w Chrome przeszły lokalnie.
