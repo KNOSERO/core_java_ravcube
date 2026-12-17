@@ -9,6 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PublishWorkflowTest(unittest.TestCase):
+    def test_release_workflow_header_is_at_root(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertTrue(workflow.startswith("name: "))
+
     def run_publish(self, failure):
         bash = shutil.which("bash")
         if os.name == "nt":

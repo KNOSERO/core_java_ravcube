@@ -2,10 +2,8 @@
 """Version tags for release branches and stable GitHub releases."""
 
 import argparse
-import json
 import re
 import subprocess
-import sys
 import time
 
 NUMBER = r"(?:0|[1-9][0-9]*)"
@@ -70,37 +68,12 @@ def create_tag(branch):
     raise RuntimeError(f"Could not push tag: {pushed.stderr.strip()}")
 
 
-def is_latest(tag, pages):
-    candidate = version(tag)
-    if not candidate:
-        raise ValueError(f"Invalid tag: {tag}")
-    stable = (
-        version(release["tag_name"])
-        for page in pages
-        for release in page
-        if not release.get("draft") and not release.get("prerelease")
-    )
-    return not any(v and v > candidate for v in stable)
-
-
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("create").add_argument("branch")
-    resolve = commands.add_parser("resolve")
-    resolve.add_argument("branch")
-    resolve.add_argument("commit")
-    commands.add_parser("latest").add_argument("tag")
     args = parser.parse_args()
-    if args.command == "create":
-        print(create_tag(args.branch))
-    elif args.command == "resolve":
-        tag = tag_at_commit(args.branch, args.commit)
-        if not tag:
-            raise RuntimeError("No version tag for the merged release branch head")
-        print(tag)
-    else:
-        print(str(is_latest(args.tag, json.load(sys.stdin))).lower())
+    print(create_tag(args.branch))
 
 
 if __name__ == "__main__":
