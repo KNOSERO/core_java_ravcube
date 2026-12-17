@@ -69,6 +69,7 @@ lub lokalnie:
 Testy integracyjne wymagają działającego Docker lub Podman.
 
 GitHub Actions korzysta najpierw z lustra Maven Central w Google Cloud Storage,
-aby ograniczyć błędy HTTP 429. Gradle ma także skonfigurowane Maven Central jako
-repozytorium zapasowe. Weryfikacja Maven używa
+aby ograniczyć błędy HTTP 429. [Konfiguracja wtyczek](../../../settings.gradle.kts)
+obejmuje też zależności wtyczki Kotlin. Gradle ma skonfigurowane Maven Central
+jako repozytorium zapasowe. Weryfikacja Maven używa
 [ustawień CI](../../../gradle/ci-maven-settings.xml).

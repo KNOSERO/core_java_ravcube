@@ -1,5 +1,12 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] CI | Rozwiązywanie wtyczek Gradle
+
+Podany przebieg zatrzymał się na HTTP 429 podczas pobierania BOM wtyczki
+Kotlin. [Konfiguracja wtyczek](../../settings.gradle.kts) w GitHub Actions
+korzysta najpierw z lustra Maven Central. Gradle uruchomiony z pustym cache
+przeszedł etap konfiguracji.
+
 ## [2026-12-17] Spring | Zgodność z Boot 4
 
 Dostosowano konfigurację kontenerów, Outbox, Stream i integrację Blaze do
