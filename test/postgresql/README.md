@@ -29,7 +29,7 @@ Nie trzeba dodawac `spring.config.import`.
 W testach aktywuj profil `test-postgresql`, np.:
 
 ```java
-import static com.ravcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
+import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
 
 @ActiveProfiles({"test", TEST_POSTGRESQL_PROFILE})
 ```

@@ -15,7 +15,7 @@ testImplementation(project(":test:redis"))
 Aktywuj profile:
 
 ```java
-import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
+import static com.ravcube.jcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
 
 @ActiveProfiles({"redis", TEST_REDIS_PROFILE})
 ```

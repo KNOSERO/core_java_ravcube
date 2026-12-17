@@ -1,5 +1,118 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Dokumentacja | Strona startowa README
+
+Rozbudowano [README](../../README.md) o nawigację do GitHub Pages, szybki start,
+katalog bibliotek, komendy lokalne i licencję.
+
+## [2026-12-17] CI | Zależności konsumenta Maven
+
+Uzupełniono [POM konsumenta](../../verification/maven-consumer/pom.xml) o
+Search i Security. Lokalna publikacja oraz `clean compile` konsumenta
+Maven przeszły dla Spring Boot 3.5.6.
+
+## [2026-12-17] Dokumentacja | Maven Central i dostęp do pakietów
+
+Zaktualizowano [instalację](../../docs/getting-started/index.md) o konfigurację
+Maven Central bez tokena. Zachowano instrukcję GitHub Packages dla wydań
+publikowanych przez obecny workflow.
+
+## [2026-12-17] Dokumentacja | Komunikacja Event
+
+Dodano [przewodnik komunikacji Event](../../docs/libraries/event/communication.md)
+z przepływem lokalnym, Outbox, Debezium, Kafka i obsługą rollback.
+
+## [2026-12-17] Dokumentacja | Metoda RefreshNotifier.publish
+
+Wyeksponowano metodę instancji w [przewodniku Stream](../../docs/libraries/stream.md)
+i ujednolicono przykład wywołania w serwisie aplikacji.
+
+## [2026-12-17] Dokumentacja | Odświeżenie Stream przez Pub/Sub
+
+Dodano [przykład zgłaszania odświeżenia](../../docs/libraries/stream/refresh.md)
+oraz opis przepływu od transakcji przez Redis do klienta SSE.
+
+## [2026-12-17] Dokumentacja | Przewodniki klientów i publikacja testów
+
+Uporządkowano [dokumentację](../../docs/index.md) według bibliotek i tematów. Dodano konfiguracje API Cache, Search i Security. Moduły testowe są publikowane w GitHub Packages i objęte BOM.
+
+## [2026-12-17] Moduły | Usunięcie lib:common
+
+Usunięto ogólny moduł `lib:common` i nieużywany `UniqueIndex`.
+`event:core` nie potrzebował tej zależności. Weryfikacja struktury i `check`
+przeszły. Katalog bibliotek opisuje pozostałe moduły `common` wewnątrz rodzin.
+
+## [2026-12-17] CI | Rozwiązywanie wtyczek Gradle
+
+Podany przebieg zatrzymał się na HTTP 429 podczas pobierania BOM wtyczki
+Kotlin. [Konfiguracja wtyczek](../../settings.gradle.kts) w GitHub Actions
+korzysta najpierw z lustra Maven Central. Gradle uruchomiony z pustym cache
+przeszedł etap konfiguracji.
+
+## [2026-12-17] Spring | Zgodność z Boot 4
+
+Dostosowano konfigurację kontenerów, Outbox, Stream i integrację Blaze do
+Boot 4. Idempotency4j 0.2 używa dzierżaw zapisywanych w cache. Pełne `check`
+przeszło dla Boot 3.5.6, 4.1.3 i 4.2.0. CI korzysta z lustra Maven Central.
+Integracja Hibernate w opublikowanej bibliotece
+wymaga wyboru odpowiedniej wersji po stronie klienta Boot 4, jak opisano w
+[zgodności ze Springiem](concepts/spring-compatibility.md).
+
+## [2026-12-16] CI | Macierz Spring Boot 4
+
+Zastąpiono próby Boot 3.4.0 i 3.4.12 wydaniami 4.1.3 i 4.2.0 z odpowiadającymi
+wersjami Cloud. Lokalne `testClasses` dla obu nowych par zatrzymało się na
+kompilacji. Migracja kodu do Spring Boot 4 pozostaje do wykonania.
+
+## [2026-12-16] CI | Wyrównanie wersji Testcontainers
+
+Wykryto, że BOM Spring Boot wymuszał rdzeń Testcontainers 1.21.3 przy modułach
+2.0.5. Główna konfiguracja wymusza teraz BOM 2.0.5. CI sprawdza dostępność
+Dockera, a domyślny cache konfiguracji Gradle jest wyłączony ze względu na
+kontrolę struktury projektów. Pełne `check` przeszło lokalnie.
+
+## [2026-12-16] Data | Podział na API, core i common
+
+Kontrakt encji trafił do `data:common`, fabryka Blaze i wykonanie zapytań do
+`data:core`, a repozytorium, serwis bazowy i konfiguracja Spring do
+`data:api`. Testy PostgreSQL przeniesiono do API. Outbox korzysta z nowej
+fasady. Pełne `check` przeszło z jednym workerem po ponowieniu testów
+kontenerowych. Lokalna publikacja i kompilacja klientów Gradle oraz Maven
+również przeszły.
+
+## [2026-12-16] Gradle | Podział konfiguracji bibliotek
+
+Wydzielono kontrolę struktury i publikację Maven z `lib/build.gradle.kts`.
+Lokalna publikacja wszystkich bibliotek, kontrola struktury i klient Gradle
+z opublikowanym BOM zakończyły się powodzeniem.
+
+## [2026-12-16] dokumentacja | Przewodniki klientów JCube
+
+Publiczne strony zawierają polskie instrukcje instalacji i pierwszego użycia.
+Szczegóły Event, Stream, konfiguracji bibliotek i testów znajdują się w wiki.
+Pages korzysta ze ścieżki bazowej repozytorium, a konfiguracja publikacji Maven
+odczytuje nazwę repozytorium z GitHub Actions.
+
+## [2026-12-16] pages | Dokumentacja pod ścieżką jcube
+
+Workflow Pages przygotowuje witrynę pod `jcube/` i przekierowanie z katalogu
+głównego, gdy nazwa repozytorium jest inna. Dla repozytorium `jcube` publikuje
+witrynę bez dodatkowego podkatalogu.
+
+## [2026-12-16] pakiety | Zmieniono przestrzeń nazw na com.ravcube.jcube
+
+Przeniesiono źródła Java i Kotlin oraz zaktualizowano importy, rejestrację
+Springa, konfigurację Kafka, grupy Maven i dokumentację. Pełne zadanie
+`check` oraz kompilacja testów zakończyły się powodzeniem.
+
+## [2026-12-16] Gradle | BOM JCube i testy zgodności Spring
+
+Uproszczono konfigurację Gradle i katalog wersji. Dodano publikowany BOM JCube,
+testy klientów Gradle i Maven oraz macierz Spring Boot/Cloud i ręczny workflow
+zgodności. Pełne testy przeszły lokalnie dla Boot 3.4.0, 3.4.12 i 3.5.6.
+Szczegóły i ograniczenia zakresu opisuje
+[strona zgodności](concepts/spring-compatibility.md).
+
 ## [2026-12-16] wydania | Publikacja Maven z tagów
 
 Workflow wydania publikuje moduły bibliotek do GitHub Packages. Lokalna

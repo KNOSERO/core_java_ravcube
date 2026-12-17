@@ -1,54 +1,53 @@
-# Elasticsearch Test Module
+# Elasticsearch
 
-Module:
+Uruchamia usługę Elasticsearch na potrzeby testów integracyjnych. Użyj z biblioteką Search.
 
-```text
-test:elasticsearch
-```
+## Instalacja
 
-Use this module when a test needs a real Elasticsearch instance.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:elasticsearch"))
+    testImplementation("com.ravcube.jcube.test:elasticsearch")
 }
-```
+~~~
 
-## Profile
+<details>
+<summary>Maven</summary>
 
-```java
-import static com.ravcube.test.elasticsearch.ElasticsearchTestProfiles.TEST_ELASTICSEARCH_PROFILE;
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>elasticsearch</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
 
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.elasticsearch.ElasticsearchTestProfiles.TEST_ELASTICSEARCH_PROFILE;
+
+@SpringBootTest
 @ActiveProfiles({"elasticsearch", TEST_ELASTICSEARCH_PROFILE})
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-## What this module configures
+Profil `elasticsearch` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
 
-Injected properties:
+## Ustawienia
 
-| Property | Value |
-| --- | --- |
-| `ravcube.search.uris` | HTTP URI for the Elasticsearch Testcontainer. |
+Własny obraz możesz wskazać przez `ravcube.testcontainers.elasticsearch.image`, na przykład w `application-test-elasticsearch.yml`.
 
-Override properties:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.testcontainers.elasticsearch.enabled` | `true` |
-| `ravcube.testcontainers.elasticsearch.image` | `docker.elastic.co/elasticsearch/elasticsearch:8.14.3` |
-
-The container starts as a single-node Elasticsearch instance with xpack security
-disabled. Use the production `elasticsearch` profile together with
-`TEST_ELASTICSEARCH_PROFILE`.
-
-## Good use cases
-
-- index mapping,
-- search query execution,
-- nested queries,
-- range and full-text behavior.
-
-Do not use the container to test simple `SearchPredicate` composition if that
-can be verified without Elasticsearch.
+~~~yaml
+ravcube:
+  testcontainers:
+    elasticsearch:
+      image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
+~~~

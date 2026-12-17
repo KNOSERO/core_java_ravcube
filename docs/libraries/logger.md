@@ -1,76 +1,69 @@
 # Logger
 
-## Wyjaśnienie
-
-Biblioteka udostępnia jedną abstrakcję logowania, dzięki czemu moduły infrastrukturalne
-nie zależą bezpośrednio od konkretnej biblioteki aplikacji.
-
-Aplikacja korzysta z:
-
-~~~text
-moduł aplikacji
-    -> logger:core
-       -> logger:api
-       -> logger:common (LoggerFactory / Logger)
-    -> Spring Commons Logging
-    -> backend logowania aplikacji
-~~~
-
-~~~mermaid
-graph LR
-    Consumer[Moduł aplikacji] --> LoggerCore[logger:core]
-    Stream[stream:core] --> LoggerCommon[logger:common]
-    Event[event:core] --> LoggerCommon
-    LoggerCore --> LoggerApi[logger:api]
-    LoggerCore --> LoggerCommon
-    LoggerCore --> Spring[Spring logging facade]
-    Spring --> Runtime[Logger runtime aplikacji]
-~~~
+Udostępnia neutralny interfejs logowania z domyślną implementacją Spring.
 
 ## Instalacja
 
-Dla własnej biblioteki:
-
 ~~~kotlin
 dependencies {
-    implementation(project(":lib:logger:common"))
+    implementation("com.ravcube.jcube.lib.logger:api")
 }
 ~~~
 
-W aplikacji Spring z gotową implementacją:
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-~~~kotlin
-dependencies {
-    implementation(project(":lib:logger:core"))
-}
+<details>
+<summary>Maven</summary>
+
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.logger</groupId>
+  <artifactId>api</artifactId>
+</dependency>
 ~~~
 
-Event i Stream używają kontraktu z `logger:common`. Aplikacja dodaje
-`logger:core`, gdy chce domyślną implementację Spring Commons Logging.
+</details>
 
-## Pierwsze użycie
+## Konfiguracja
 
 ~~~java
-public final class ExampleComponent {
+import com.ravcube.jcube.lib.logger.LoggerConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
+@Import(LoggerConfiguration.class)
+class LoggingConfiguration {}
+~~~
+
+## Użycie
+
+Wstrzyknij `LoggerFactory` i utwórz logger dla klasy.
+
+~~~java
+var logger = loggerFactory.getLogger(OrderService.class);
+logger.info("Zapisano zamówienie {}", orderId);
+~~~
+
+Poziomy logowania ustaw w konfiguracji Spring Boot. Nie przekazuj tokenów ani danych wrażliwych do logów.
+
+## Przykład serwisu
+
+~~~java
+import com.ravcube.jcube.lib.logger.Logger;
+import com.ravcube.jcube.lib.logger.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+@Service
+class OrderService {
     private final Logger logger;
 
-    public ExampleComponent(LoggerFactory loggerFactory) {
-        this.logger = loggerFactory.getLogger(ExampleComponent.class);
+    OrderService(LoggerFactory factory) {
+        this.logger = factory.getLogger(OrderService.class);
     }
 
-    public void run(String resourceName) {
-        logger.info("Starting resource {}", resourceName);
+    void confirm(String id) {
+        logger.info("Potwierdzono zamówienie {}", id);
     }
 }
 ~~~
-
-Logujemy przebieg, identyfikatory techniczne i błędy. Nie logujemy payloadów
-biznesowych, tokenów, nagłówków autoryzacyjnych ani całych obiektów eventów.
-
-## Własna implementacja
-
-Aplikacja może dostarczyć własny bean LoggerFactory. Implementacja zachowuje
-poziomy debug, info, warn i error. Domyślna implementacja używa Spring Commons
-Logging, więc wybór backendu pozostaje po stronie aplikacji.
-
-`Logger` i `LoggerFactory` z `logger:common` nie zawierają zależności od Springa.

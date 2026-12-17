@@ -1,10 +1,20 @@
+pluginManagement {
+    repositories {
+        if (providers.environmentVariable("GITHUB_ACTIONS").orNull == "true") {
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
 }
 
-rootProject.name = "core_java_ravcube"
+rootProject.name = "jcube"
+include("bom")
 include("lib")
-include("lib:common")
 include("lib:cache:common")
 include("lib:cache:api")
 include("lib:cache:core")
@@ -27,7 +37,9 @@ include("lib:stream:core")
 include("lib:eureka:api")
 include("lib:eureka:core")
 include("lib:fault-tolerance:core")
-include("lib:data")
+include("lib:data:common")
+include("lib:data:core")
+include("lib:data:api")
 include("lib:event:common")
 include("lib:event:api")
 include("lib:event:core")

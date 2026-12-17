@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 
 $Image = "core-java-ravcube-docs:local"
 $ContainerName = "core-java-ravcube-docs-dev"
-$ContainerLabel = "com.ravcube.docs=core-java-ravcube"
+$ContainerLabel = "com.ravcube.jcube.docs=core-java-ravcube"
 $WorkspacePath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path.Replace("\", "/")
 $DefaultDocker = "C:\Program Files\Docker\Docker\resources\bin\docker.exe"
 $LocalAppData = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { "" }

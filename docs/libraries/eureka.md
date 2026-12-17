@@ -1,63 +1,46 @@
 # Eureka
 
-Modules:
+Rejestruje usługę w Eureka i pozwala odkrywać inne usługi po nazwie.
 
-```text
-lib:eureka:api
-lib:eureka:core
-```
+## Instalacja
 
-Eureka support is used when services discover other services by name instead of
-calling fixed URLs.
-
-## Dependency
-
-Applications should depend on `lib:eureka:core`, which exports the Eureka API
-and supplies the implementation.
-
-```kotlin
+~~~kotlin
 dependencies {
-    implementation(project(":lib:eureka:core"))
+    implementation("com.ravcube.jcube.lib.eureka:api")
 }
-```
+~~~
 
-## Use When
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-Use Eureka when an application needs service discovery through Spring Cloud
-Netflix Eureka.
+<details>
+<summary>Maven</summary>
 
-It is commonly combined with:
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.eureka</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
 
-- OpenFeign clients,
-- Spring Cloud LoadBalancer,
-- `lib:fault-tolerance:core`,
-- `test:eureka` for integration tests.
+</details>
 
-## Configuration
+## Konfiguracja
 
-Enable Eureka support with the `eureka` Spring profile.
+Włącz profil `eureka` i ustaw adres serwera.
 
-```yaml
+~~~yaml
 spring:
+  application:
+    name: orders
   profiles:
     active: eureka
-```
+ravcube:
+  eureka:
+    default-zones: http://localhost:8761/eureka/
+~~~
 
-Important properties:
+Przy uruchomieniu klient rejestruje usługę i pobiera rejestr. W aplikacji z OpenFeign możesz wskazać nazwę usługi w `@FeignClient(name = "payments")`. Dodaj konfigurację klientów Feign w aplikacji.
 
-| Property | Default |
-| --- | --- |
-| `ravcube.eureka.app-name` | `ravcube-service` |
-| `ravcube.eureka.default-zones` | `http://localhost:8761/eureka/` |
-| `ravcube.eureka.client.fetch-registry` | `true` |
-| `ravcube.eureka.client.register-with-eureka` | `true` |
-| `ravcube.eureka.client.registry-fetch-interval-seconds` | `5` |
-| `ravcube.eureka.instance.lease-renewal-interval-in-seconds` | `10` |
-| `ravcube.eureka.instance.lease-expiration-duration-in-seconds` | `30` |
+## Testy integracyjne
 
-The module maps these values into Spring Cloud Netflix Eureka client settings.
-
-## Testing
-
-Use `test:eureka` when the behavior depends on real registration or discovery.
-Do not use Eureka tests for plain HTTP client logic.
+- [Eureka w testach](../test-modules/eureka.md)

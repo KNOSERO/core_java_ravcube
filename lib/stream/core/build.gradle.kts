@@ -12,11 +12,4 @@ dependencies {
     implementation(libs.spring.tx)
     implementation(libs.spring.web)
     implementation(libs.spring.boot.autoconfigure)
-
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.launcher)
-}
-
-kotlin {
-    jvmToolchain(21)
 }

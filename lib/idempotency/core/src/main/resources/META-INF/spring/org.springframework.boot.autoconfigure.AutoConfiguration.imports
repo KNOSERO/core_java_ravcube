@@ -1,2 +1,2 @@
-com.ravcube.lib.idempotency.config.CacheStoreIdempotencyAutoConfiguration
-com.ravcube.lib.idempotency.config.InMemoryIdempotencyAutoConfiguration
+com.ravcube.jcube.lib.idempotency.config.CacheStoreIdempotencyAutoConfiguration
+com.ravcube.jcube.lib.idempotency.config.InMemoryIdempotencyAutoConfiguration

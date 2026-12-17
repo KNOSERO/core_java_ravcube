@@ -1,85 +1,160 @@
-# Getting Started
+# Instalacja i pierwsze użycie
 
-This project is a Gradle multi-module repository. Production code lives under
-`lib:*`. Reusable test infrastructure lives under `test:*`.
+## Wymagania
 
-## Basic workflow
+Przykłady zakładają aplikację Spring Boot z JDK 21. Wersję Spring Boot wybiera aplikacja. JCube sprawdzamy na liniach 3.5 i 4.x. Aktualną macierz znajdziesz w [zgodności wersji](../getting-started/versions.md).
 
-1. Choose the module that already owns the technical capability.
-2. Add a Gradle dependency on that module.
-3. Enable the required Spring profile, if the module is profile-based.
-4. Use the public API shown in the documentation.
-5. Use matching `test:*` modules for container-based integration tests.
+## 1. Dostęp do pakietów
 
-## Example
+Z Maven Central można pobierać opublikowane tam pakiety bez tokena. W `settings.gradle.kts` wystarczy dodać:
 
-To use Redis-backed cache in an application module:
-
-```kotlin
-dependencies {
-    implementation(project(":lib:cache:core"))
-
-    testImplementation(project(":test:redis"))
+~~~kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
 }
-```
+~~~
 
-Then enable profiles in tests:
+Maven ma Central domyślnie skonfigurowane.
 
-```java
-import static com.ravcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
+**Dostępność wydania:** obecny workflow JCube publikuje pakiety do GitHub Packages. Powyższa konfiguracja zadziała dla danego wydania po opublikowaniu go w Maven Central. Do czasu publikacji użyj konfiguracji GitHub Packages poniżej.
 
-@ActiveProfiles({"redis", TEST_REDIS_PROFILE})
-@SpringBootTest
-class RedisCacheIntegrationTest {
+<details>
+<summary>Pobieranie z GitHub Packages</summary>
+
+Ustaw `GITHUB_ACTOR` i `GITHUB_TOKEN`. Token musi mieć dostęp do odczytu pakietów. Przechowuj go w sekretach środowiska lub CI.
+
+W Gradle dodaj do sekcji `repositories`:
+
+~~~kotlin
+maven("https://maven.pkg.github.com/knosero/jcube") {
+    credentials {
+        username = providers.environmentVariable("GITHUB_ACTOR").orNull
+        password = providers.environmentVariable("GITHUB_TOKEN").orNull
+    }
 }
-```
+~~~
 
-## Use a published Maven package
+W Maven dodaj repozytorium w `pom.xml`.
 
-Each version tag publishes the library modules to
-[GitHub Packages](https://github.com/KNOSERO/core_java_ravcube/packages).
-For example, to use the cache API at tag `v1.2.3`, add this repository and
-dependency to your Maven `pom.xml`.
-
-```xml
+~~~xml
 <repositories>
   <repository>
-    <id>ravcube</id>
-    <url>https://maven.pkg.github.com/knosero/core_java_ravcube</url>
+    <id>jcube</id>
+    <url>https://maven.pkg.github.com/knosero/jcube</url>
   </repository>
 </repositories>
+~~~
 
-<dependencies>
-  <dependency>
-    <groupId>com.ravcube.lib.cache</groupId>
-    <artifactId>api</artifactId>
-    <version>1.2.3</version>
-  </dependency>
-</dependencies>
-```
+W `~/.m2/settings.xml` użyj tego samego identyfikatora.
 
-GitHub Packages requires authentication for Maven downloads. Add a matching
-server to `~/.m2/settings.xml` and set the environment variables to your GitHub
-username and a token with package read access.
-
-```xml
+~~~xml
 <settings>
   <servers>
     <server>
-      <id>ravcube</id>
+      <id>jcube</id>
       <username>${env.GITHUB_ACTOR}</username>
       <password>${env.GITHUB_TOKEN}</password>
     </server>
   </servers>
 </settings>
-```
+~~~
 
-For other modules, use `com.ravcube.lib.<family>` as the group and the module
-name as the artifact, for example `com.ravcube.lib.event:api`. Modules directly
-under `lib` use the group `com.ravcube.lib`.
+</details>
 
-## What not to do
+## 2. Importuj BOM
 
-Do not copy container setup, Redis host properties, Kafka broker URLs, or
-Elasticsearch URLs into every test. The `test:*` modules exist to centralize
-that work.
+BOM JCube ustala wersje bibliotek i modułów testowych. Zastąp przykładową wersję wersją wydania JCube, którego używasz.
+
+~~~kotlin
+dependencies {
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.6"))
+    implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2025.0.1"))
+    implementation(platform("com.ravcube.jcube:bom:1.2.3"))
+    implementation("com.ravcube.jcube.lib.cache:api")
+}
+~~~
+
+Wersje Spring dopasuj do aplikacji zgodnie z [macierzą wersji](versions.md). BOM Cloud dodaj, gdy korzystasz z integracji Spring Cloud. Jeśli aplikacja już zarządza tymi wersjami, zachowaj jej konfigurację.
+
+W Maven zaimportuj BOM w `dependencyManagement`. Spring Boot powinien być zarządzany przez rodzica Boot lub jego BOM. Dla integracji Cloud dodaj też BOM zgodny z wersją Boot.
+
+~~~xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-dependencies</artifactId>
+      <version>3.5.6</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-dependencies</artifactId>
+      <version>2025.0.1</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.ravcube.jcube</groupId>
+      <artifactId>bom</artifactId>
+      <version>1.2.3</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+<dependencies>
+  <dependency>
+    <groupId>com.ravcube.jcube.lib.cache</groupId>
+    <artifactId>api</artifactId>
+  </dependency>
+</dependencies>
+~~~
+
+Jeśli używasz `spring-boot-starter-parent`, możesz pominąć import `spring-boot-dependencies`.
+
+## 3. Importuj konfigurację
+
+W klasie konfiguracyjnej aplikacji zaimportuj publiczną konfigurację cache.
+
+~~~java
+import com.ravcube.jcube.lib.cache.config.CacheApiConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
+@Import(CacheApiConfiguration.class)
+class JcubeConfiguration {}
+~~~
+
+Wstrzyknij kontrakt do serwisu.
+
+~~~java
+import com.ravcube.jcube.lib.cache.CacheStore;
+import org.springframework.stereotype.Service;
+import java.time.Duration;
+
+@Service
+class ProductCache {
+    private final CacheStore cache;
+
+    ProductCache(CacheStore cache) {
+        this.cache = cache;
+    }
+
+    void save(String id, String value) {
+        cache.put("product:" + id, value, Duration.ofMinutes(5));
+    }
+}
+~~~
+
+Bez profilu `redis` cache działa lokalnie. Aby współdzielić dane między instancjami, aktywuj profil `redis` i ustaw adres Redis. Szczegóły pokazuje [Cache](../libraries/cache.md).
+
+## 4. Wybierz kolejne biblioteki
+
+Konfiguracje i profile znajdziesz w [przewodniku konfiguracji](configuration.md).
+
+Przejdź do [katalogu bibliotek](project-map.md) lub skonfiguruj [testy integracyjne](../test-modules/index.md).

@@ -1,54 +1,53 @@
-# Keycloak Test Module
+# Keycloak
 
-Module:
+Uruchamia usługę Keycloak na potrzeby testów integracyjnych. Użyj z biblioteką Security.
 
-```text
-test:keycloak
-```
+## Instalacja
 
-Use this module when a test needs a real Keycloak server.
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:keycloak"))
+    testImplementation("com.ravcube.jcube.test:keycloak")
 }
-```
+~~~
 
-## Profile
+<details>
+<summary>Maven</summary>
 
-```java
-import static com.ravcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>keycloak</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
 
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
+
+@SpringBootTest
 @ActiveProfiles({"keycloak", TEST_KEYCLOAK_PROFILE})
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-## What this module configures
+Profil `keycloak` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
 
-Injected properties:
+## Ustawienia
 
-| Property | Value |
-| --- | --- |
-| `ravcube.keycloak.issuer-uri` | `http://<host>:<mapped-port>/realms/<realm>` |
+Własny obraz możesz wskazać przez `ravcube.testcontainers.keycloak.image`, na przykład w `application-test-keycloak.yml`.
 
-Override properties:
-
-| Property | Default |
-| --- | --- |
-| `ravcube.testcontainers.keycloak.enabled` | `true` |
-| `ravcube.testcontainers.keycloak.image` | `quay.io/keycloak/keycloak:26.0.7` |
-| `ravcube.testcontainers.keycloak.realm` | `master` |
-
-The container starts Keycloak in development mode with admin credentials
-`admin` / `admin`. Use the production `keycloak` profile together with
-`TEST_KEYCLOAK_PROFILE`.
-
-## Good use cases
-
-- token acquisition,
-- token validation,
-- auth endpoint integration,
-- security filter behavior.
-
-For pure authorization rules, prefer unit tests over a Keycloak container.
+~~~yaml
+ravcube:
+  testcontainers:
+    keycloak:
+      image: quay.io/keycloak/keycloak:26.0.7
+~~~

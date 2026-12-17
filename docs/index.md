@@ -1,27 +1,19 @@
-# Ravcube Core Java
+# Dokumentacja JCube
 
-Ravcube Core Java provides reusable Spring integration libraries and shared test
-infrastructure. It standardizes common technical capabilities across services:
-cache, idempotency, persistence helpers, search, events, client streams,
-security, discovery, fault tolerance, and container-based testing.
+JCube dostarcza gotowe integracje dla Spring Boot. Dodaj wybraną bibliotekę, zaimportuj jej konfigurację i korzystaj z publicznych kontraktów w kodzie aplikacji.
 
-## Start Here
+## Zacznij od instalacji
 
-- [Project Map](getting-started/project-map.md) explains module ownership.
-- [Production Libraries](libraries/common.md) explains how to use each library.
-- [Test Modules](test-modules/index.md) explains reusable container test support.
+[Instalacja i pierwsze użycie](getting-started/index.md) prowadzi przez repozytorium Maven, BOM, profile i pierwszy zapis w cache.
 
-## Module Groups
+## Biblioteki
 
-- [Common](libraries/common.md)
-- [Cache](libraries/cache.md)
-- [Pub/Sub](libraries/pubsub.md)
-- [Idempotency](libraries/idempotency.md)
-- [Data](libraries/data.md)
-- [Search](libraries/search.md)
-- [Event](libraries/event.md)
-- [Stream](libraries/stream.md)
-- [Security](libraries/security.md)
-- [Eureka](libraries/eureka.md)
-- [Fault Tolerance](libraries/fault-tolerance.md)
-- [Logger](libraries/logger.md)
+[Wybierz bibliotekę](getting-started/project-map.md) według zadania, które chcesz wykonać. Każdy przewodnik pokazuje zależności, konfigurację i kod aplikacji. Tematy dodatkowe znajdziesz pod biblioteką w menu.
+
+## Testy integracyjne
+
+[Moduły testowe](test-modules/index.md) uruchamiają potrzebne usługi w kontenerach. Dodajesz je do zależności testowych i aktywujesz profile testowe.
+
+## Zasady konfiguracji
+
+Konfiguracje JCube rejestrują potrzebne beany. Importuj konfigurację danej biblioteki w swojej aplikacji. Profile Spring wybierają wariant działania, a właściwości dostarczają adresy i ustawienia środowiska.

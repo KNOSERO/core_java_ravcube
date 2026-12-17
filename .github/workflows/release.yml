@@ -74,9 +74,9 @@ jobs:
             module="${jar%/build/libs/*}"
             name="${module//\//-}"
             cp "$jar" "dist/${name}-${RELEASE_VERSION}.jar"
-          done < <(find lib -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
+          done < <(find lib test -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
           test -n "$(find dist -name '*.jar' -print -quit)"
-          tar -czf "core-java-ravcube-${RELEASE_VERSION}.tar.gz" -C dist .
+          tar -czf "jcube-${RELEASE_VERSION}.tar.gz" -C dist .
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
@@ -86,4 +86,4 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ inputs.prerelease || false }}
           fail_on_unmatched_files: true
-          files: core-java-ravcube-${{ steps.version.outputs.version }}.tar.gz
+          files: jcube-${{ steps.version.outputs.version }}.tar.gz

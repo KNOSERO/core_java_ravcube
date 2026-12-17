@@ -1,2 +1,2 @@
-org.springframework.boot.env.EnvironmentPostProcessor=\
-com.ravcube.test.postgresql.PostgresqlTestEnvironmentPostProcessor
+org.springframework.context.ApplicationListener=\
+com.ravcube.jcube.test.postgresql.PostgresqlTestEnvironmentPostProcessor

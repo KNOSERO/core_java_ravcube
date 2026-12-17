@@ -1,110 +1,74 @@
 # Cache
 
-Modules:
+Przechowuje wartości lokalnie lub we współdzielonym Redisie.
 
-```text
-lib:cache:api
-lib:cache:common
-lib:cache:core
-```
+## Instalacja
 
-The cache library provides a small storage abstraction and concrete
-implementations for memory and Redis.
-
-## Responsibility
-
-`CacheStore` is the stable, framework-neutral contract in `lib:cache:common`.
-Reusable libraries that only need the contract should depend on `common`.
-`lib:cache:api` exports that contract without an implementation. The
-implementation in `lib:cache:core` depends on and exports the API. Applications
-should depend on `core` to get both the contract and a cache implementation.
-
-`lib:cache:core` provides two implementations:
-
-| Profile | Bean | Behavior |
-| --- | --- | --- |
-| no `redis` profile | `DefaultCacheStore` | In-memory synchronized map with local TTL checks. |
-| `redis` | `RedisCacheStore` | Redis-backed store using `RedisTemplate<String, Object>`. |
-
-## Dependency
-
-```kotlin
+~~~kotlin
 dependencies {
-    implementation(project(":lib:cache:core"))
+    implementation("com.ravcube.jcube.lib.cache:api")
 }
-```
+~~~
 
-## Example service
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-```java
+<details>
+<summary>Maven</summary>
+
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.cache</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
+
+</details>
+
+## Konfiguracja
+
+~~~java
+import com.ravcube.jcube.lib.cache.config.CacheApiConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
+@Import(CacheApiConfiguration.class)
+class CacheConfiguration {}
+~~~
+
+Bez profilu `redis` każda instancja ma własną pamięć. Profil `redis` wybiera magazyn Redis.
+
+## Zapis i odczyt
+
+~~~java
+import com.ravcube.jcube.lib.cache.CacheStore;
+import org.springframework.stereotype.Service;
+import java.time.Duration;
+import java.util.Optional;
+
 @Service
-class UserSessionCache {
+class ProductCache {
+    private final CacheStore cache;
 
-    private final CacheStore cacheStore;
-
-    UserSessionCache(CacheStore cacheStore) {
-        this.cacheStore = cacheStore;
+    ProductCache(CacheStore cache) {
+        this.cache = cache;
     }
 
-    void save(UserSession session) {
-        cacheStore.put("user-session:" + session.id(), session, Duration.ofMinutes(15));
+    void save(String id, String name) {
+        cache.put("product:" + id, name, Duration.ofMinutes(5));
     }
 
-    Optional<UserSession> find(String id) {
-        return cacheStore.get("user-session:" + id, UserSession.class);
+    Optional<String> find(String id) {
+        return cache.get("product:" + id, String.class);
     }
 }
-```
+~~~
 
-## Operations
+## Więcej
 
-| Operation | Use when |
-| --- | --- |
-| `get` | Read a typed value. |
-| `put` | Store a value. |
-| `put` with TTL | Store a temporary value. |
-| `putIfAbsent` | Acquire a lightweight lock or first-writer-wins value. |
-| `replace` | Update only when the current value is known. |
-| `delete` | Remove a value. |
+- [Redis i profile](cache/redis.md)
+- [Operacje na kluczach](cache/operations.md)
 
-## Configuration
+## Testy integracyjne
 
-Enable Redis-backed cache with the `redis` Spring profile. Without that profile,
-the module provides an in-memory `CacheStore`.
-
-```yaml
-spring:
-  profiles:
-    active: redis
-```
-
-The Redis profile reads these properties:
-
-| Property | Purpose |
-| --- | --- |
-| `ravcube.redis.host` | Redis host. |
-| `ravcube.redis.port` | Redis port. |
-| `ravcube.redis.database` | Redis database index. |
-| `ravcube.redis.username` | Redis username. |
-| `ravcube.redis.password` | Redis password. |
-| `ravcube.redis.timeout` | Spring Redis connection timeout. |
-
-`RedisCacheStore` uses JDK serialization for values. Cached values therefore
-must be serializable when stored in Redis.
-
-## Contract
-
-- Keys, values, value types, TTL values, and compare-and-replace values must not
-  be `null`.
-- `get` returns `Optional.empty()` for missing or expired values.
-- `get` throws `IllegalStateException` when a stored value is not assignable to
-  the requested type.
-- `putIfAbsent` stores only when the key is currently missing.
-- `replace` stores only when the current value equals the expected value.
-- Redis `replace` uses Redis watch/multi/exec semantics for optimistic
-  concurrency.
-
-## Design warning
-
-Do not create domain-specific Redis wrappers when `CacheStore` already solves
-the storage problem. Put domain naming in the service that uses cache.
+- [Redis w testach](../test-modules/redis.md)
