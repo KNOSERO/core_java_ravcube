@@ -71,6 +71,7 @@ Modele domenowe nie zależą od Springa.
 ## Źródła
 
 - [Stream](../../../docs/libraries/stream.md)
+- [Zgłaszanie odświeżenia](../../../docs/libraries/stream/refresh.md)
 - [Event](../../../docs/libraries/event.md)
 - [Granice modułów](module-boundaries.md)
 - [Zasady Stream/Event](repository-engineering-rules.md)

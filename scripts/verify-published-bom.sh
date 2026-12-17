@@ -22,7 +22,20 @@ for pom in poms:
     for dependency in ET.parse(pom).getroot().findall(".//m:dependency", ns):
         assert dependency.findtext("m:version", namespaces=ns), f"Brak wersji w {pom}"
 bom = ET.parse(repo / "com/ravcube/jcube/bom/1.2.3/bom-1.2.3.pom").getroot()
-assert bom.findall("m:dependencyManagement/m:dependencies/m:dependency", ns), "Pusty BOM"
+dependencies = bom.findall("m:dependencyManagement/m:dependencies/m:dependency", ns)
+assert dependencies, "Pusty BOM"
+test_modules = {"awaitility", "common", "elasticsearch", "eureka", "kafka",
+                "keycloak", "postgresql", "redis"}
+managed_tests = {
+    dep.findtext("m:artifactId", namespaces=ns)
+    for dep in dependencies
+    if dep.findtext("m:groupId", namespaces=ns) == "com.ravcube.jcube.test"
+}
+assert test_modules <= managed_tests, f"Brak modułów testowych w BOM: {test_modules - managed_tests}"
+for module in test_modules:
+    directory = repo / f"com/ravcube/jcube/test/{module}/1.2.3"
+    assert (directory / f"{module}-1.2.3.pom").is_file(), f"Brak POM: {module}"
+    assert (directory / f"{module}-1.2.3.jar").is_file(), f"Brak JAR: {module}"
 print(f"Sprawdzono {len(poms)} POM")
 PY
 

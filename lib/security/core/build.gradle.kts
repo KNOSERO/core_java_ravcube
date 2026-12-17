@@ -13,6 +13,7 @@ dependencies {
     testImplementation(libs.spring.test)
     testImplementation(libs.jakarta.servlet.api)
     testImplementation(project(":test:keycloak"))
+    testImplementation(project(":lib:security:api"))
     testImplementation(libs.rest.assured)
     testImplementation(libs.jackson.databind)
 }

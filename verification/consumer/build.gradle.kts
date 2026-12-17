@@ -43,12 +43,16 @@ dependencies {
     implementation("com.ravcube.jcube.lib.data:api")
     implementation("com.ravcube.jcube.lib.event:api")
     implementation("com.ravcube.jcube.lib.eureka:api")
+    implementation("com.ravcube.jcube.lib.search:api")
+    implementation("com.ravcube.jcube.lib.security:api")
+    testImplementation("com.ravcube.jcube.test:redis")
+    testImplementation("com.ravcube.jcube.test:postgresql")
     add(expectedSpring.name, platform("org.springframework.boot:spring-boot-dependencies:$boot"))
     add(expectedSpring.name, "org.springframework:spring-context")
 }
 
 tasks.register("verifySpringSelection") {
-    dependsOn(tasks.compileJava)
+    dependsOn(tasks.compileJava, tasks.compileTestJava)
     doLast {
         fun springVersion(configuration: Configuration) = configuration.incoming.resolutionResult
             .allComponents.mapNotNull { it.moduleVersion }

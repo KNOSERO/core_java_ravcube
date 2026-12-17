@@ -1,74 +1,53 @@
-# core_java_ravcube
+# JCube
 
-Reusable Spring integration libraries and test modules.
+JCube to biblioteki dla aplikacji Spring Boot. Ułatwiają pracę z danymi, cache, zdarzeniami, wyszukiwaniem i strumieniami SSE. Udostępniają też moduły testowe oparte na Testcontainers.
 
-## Documentation
+## Pierwsze kroki
 
-The documentation entry point is [docs/index.md](docs/index.md). It explains
-the module map, public library guides, test modules, and local site workflow.
+1. Otwórz [instalację](docs/getting-started/index.md) i dodaj repozytorium Maven oraz BOM JCube.
+2. Wybierz [bibliotekę](docs/getting-started/project-map.md) i skopiuj jej konfigurację Spring.
+3. Jeżeli potrzebujesz usług zewnętrznych w testach, dodaj [moduły testowe](docs/test-modules/index.md).
 
-Serve the documentation locally:
+Przykład zależności Gradle po skonfigurowaniu GitHub Packages
 
-```powershell
-.\\gradlew.bat doc-dev
-```
+~~~kotlin
+dependencies {
+    implementation(platform("com.ravcube.jcube:bom:1.2.3"))
+    implementation("com.ravcube.jcube.lib.cache:api")
+}
+~~~
 
-On Linux or macOS:
+Zaimportuj konfigurację w aplikacji Spring.
 
-```bash
-./gradlew doc-dev
-```
+~~~java
+@Configuration
+@Import(CacheApiConfiguration.class)
+class JcubeConfiguration {}
+~~~
 
-`doc-dev` stops the previous documentation container for the selected port before
-starting a new one.
+Pełne importy, przykład serwisu i konfigurację Redis znajdziesz w [Cache](docs/libraries/cache.md).
 
-Open:
+## Katalog
 
-```text
-http://127.0.0.1:3000
-```
+- [Data](docs/libraries/data.md) · [zapytania](docs/libraries/data/queries.md) · [widoki](docs/libraries/data/views.md)
+- [Cache](docs/libraries/cache.md) · [Redis](docs/libraries/cache/redis.md)
+- [Event](docs/libraries/event.md) · [transakcje](docs/libraries/event/transactions.md) · [Outbox](docs/libraries/outbox.md)
+- [Search](docs/libraries/search.md) · [Stream](docs/libraries/stream.md) · [Pub/Sub dla Stream](docs/libraries/pubsub.md)
+- [Logger](docs/libraries/logger.md) · [Idempotency](docs/libraries/idempotency.md)
+- [Security](docs/libraries/security.md) · [Eureka](docs/libraries/eureka.md) · [Odporność](docs/libraries/fault-tolerance.md)
+- [Moduły testowe](docs/test-modules/index.md) · [profile Spring](docs/getting-started/versions.md)
 
-If Docusaurus prints `http://0.0.0.0:3000` in container logs, do not open that
-URL. Use `http://127.0.0.1:3000` from your browser.
+Pełna dokumentacja z przykładami i drzewem tematów jest dostępna na [GitHub Pages](https://knosero.github.io/jcube/).
 
-Use a different port:
+## Praca z repozytorium
 
-```powershell
-.\\gradlew.bat doc-dev -PdocsPort=8010
-```
+Wymagany jest JDK 21. Testy integracyjne korzystają z Dockera lub zgodnego środowiska kontenerowego.
 
-Build a static website:
+~~~powershell
+.\gradlew.bat check
+.\gradlew.bat doc-dev
+~~~
 
-```powershell
-.\\gradlew.bat doc-build
-```
+Na Linux i macOS użyj odpowiednio `./gradlew check` i `./gradlew doc-dev`. Dokumentacja lokalna jest dostępna pod adresem `http://127.0.0.1:3000`.
 
-On Linux or macOS:
-
-```bash
-./gradlew doc-build
-```
-
-Documentation tooling runs in Docker or Podman. A local Python installation is
-not required.
-
-JetBrains users can run the Gradle tasks directly from the Gradle tool window:
-
-- `doc-dev` - serves the Markdown documentation site locally with live rebuilds.
-- `doc-build` - builds the complete static Markdown documentation site.
-
-Docker Desktop or Podman must be installed.
-
-If Gradle runs from an environment that does not inherit your PATH, pass the
-container executable explicitly:
-
-```powershell
-.\\gradlew.bat doc-dev -PcontainerCommand="C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe"
-```
-
-On Linux or macOS:
-
-```bash
-./gradlew doc-dev -PcontainerCommand=docker
-```
-
+Wersje Spring i sposób ich sprawdzania opisuje [zgodność ze Springiem](knowledge/wiki/concepts/spring-compatibility.md).

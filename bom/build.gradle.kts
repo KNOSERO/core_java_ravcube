@@ -10,10 +10,14 @@ group = "com.ravcube.jcube"
 val libraryPaths = rootProject.project(":lib").subprojects
     .filter { it.buildFile.isFile }
     .map { it.path }
+val testPaths = rootProject.project(":test").subprojects
+    .filter { it.buildFile.isFile }
+    .map { it.path }
 
 dependencies {
     constraints {
         libraryPaths.forEach { api(project(it)) }
+        testPaths.forEach { api(project(it)) }
     }
 }
 

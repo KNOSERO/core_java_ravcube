@@ -1,23 +1,70 @@
 # Kafka
 
-Uruchamia broker Kafka i ustawia adres dla producentów i konsumentów.
+Uruchamia usługę Kafka na potrzeby testów integracyjnych. Użyj z biblioteką Event lub Outbox.
 
-## Użycie w repozytorium
+## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:kafka"))
+    testImplementation("com.ravcube.jcube.test:kafka")
 }
-```
+~~~
 
-Aktywuj profil biblioteki i profil testowy.
+<details>
+<summary>Maven</summary>
 
-```java
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>kafka</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
+
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import static com.ravcube.jcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
 
 @SpringBootTest
 @ActiveProfiles({"kafka", TEST_KAFKA_PROFILE})
-class IntegrationTest {}
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-Profil testowy dostarcza adres połączenia. Wymaga działającego środowiska kontenerowego.
+Profil `kafka` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
+
+## Test Outbox z PostgreSQL
+
+Dodaj także [moduł PostgreSQL](postgresql.md). Aktywuj oba profile testowe, aby kontenery mogły komunikować się we wspólnej sieci.
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import static com.ravcube.jcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
+import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
+
+@SpringBootTest
+@ActiveProfiles({"kafka", "postgresql", TEST_KAFKA_PROFILE, TEST_POSTGRESQL_PROFILE})
+class OutboxIntegrationTest {}
+~~~
+
+Skonfiguruj również Kafka Connect z Debezium zgodnie z [Outbox](../libraries/outbox/configuration.md). Moduły Kafka i PostgreSQL uruchamiają odpowiednie usługi.
+
+## Ustawienia
+
+Własny obraz możesz wskazać przez `ravcube.testcontainers.kafka.image`, na przykład w `application-test-kafka.yml`.
+
+~~~yaml
+ravcube:
+  testcontainers:
+    kafka:
+      image: confluentinc/cp-kafka:7.7.0
+~~~

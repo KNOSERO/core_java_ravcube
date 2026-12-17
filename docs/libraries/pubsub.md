@@ -1,33 +1,68 @@
 # Pub/Sub
 
-Rozsyła tekstowe sygnały do aktywnych subskrybentów Redis. Włącz profil `redis` i zaimportuj `PubSubApiConfiguration`.
+Stream wykorzystuje Pub/Sub do przekazywania sygnałów odświeżenia między instancjami. Zobacz [Stream](stream.md).
+
+Rozsyła tekstowe sygnały pomiędzy aktywnymi subskrybentami Redis.
 
 ## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
     implementation("com.ravcube.jcube.lib.pubsub:api")
 }
-```
+~~~
 
-Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-## Użycie
+<details>
+<summary>Maven</summary>
 
-```java
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.pubsub</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
+
+</details>
+
+## Konfiguracja
+
+~~~java
 import com.ravcube.jcube.lib.pubsub.PubSubApiConfiguration;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 @Configuration
 @Import(PubSubApiConfiguration.class)
-class MessagingConfiguration {}
-```
+class PubSubConfiguration {}
+~~~
+
+Włącz profil `redis`. Ustaw połączenie według [Cache](cache/redis.md).
+
+## Publikacja i odbiór
 
 Wstrzyknij `PubSubPublisher` i wyślij wiadomość.
 
-```java
-publisher.publish("orders.changed", orderId);
-```
+~~~java
+long notified = publisher.publish("orders.changed", orderId);
+~~~
 
-Aby odbierać wiadomości, zarejestruj bean implementujący `PubSubMessageHandler`. Redis Pub/Sub nie odtwarza wiadomości pominiętych podczas rozłączenia.
+Zarejestruj odbiorcę jako bean.
+
+~~~java
+import com.ravcube.jcube.lib.pubsub.PubSubMessageHandler;
+import org.springframework.stereotype.Component;
+
+@Component
+class OrdersHandler implements PubSubMessageHandler {
+    public String channel() { return "orders.changed"; }
+    public void onMessage(String message) { /* odśwież dane */ }
+}
+~~~
+
+Redis Pub/Sub dostarcza wiadomości aktywnym odbiorcom. Po rozłączeniu odbiorca może stracić sygnał.
+
+## Testy integracyjne
+
+- [Redis w testach](../test-modules/redis.md)

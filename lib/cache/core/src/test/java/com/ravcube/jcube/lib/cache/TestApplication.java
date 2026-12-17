@@ -1,7 +1,12 @@
 package com.ravcube.jcube.lib.cache;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import com.ravcube.jcube.lib.cache.config.CacheApiConfiguration;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.context.annotation.Import;
 
-@SpringBootApplication(scanBasePackages = "com.ravcube.jcube.lib.cache")
+@SpringBootConfiguration
+@EnableAutoConfiguration
+@Import(CacheApiConfiguration.class)
 class TestApplication {
 }

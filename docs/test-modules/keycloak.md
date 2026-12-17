@@ -1,23 +1,53 @@
 # Keycloak
 
-Uruchamia Keycloak dla testów tokenów i zabezpieczeń.
+Uruchamia usługę Keycloak na potrzeby testów integracyjnych. Użyj z biblioteką Security.
 
-## Użycie w repozytorium
+## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:keycloak"))
+    testImplementation("com.ravcube.jcube.test:keycloak")
 }
-```
+~~~
 
-Aktywuj profil biblioteki i profil testowy.
+<details>
+<summary>Maven</summary>
 
-```java
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>keycloak</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
+
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import static com.ravcube.jcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
 
 @SpringBootTest
 @ActiveProfiles({"keycloak", TEST_KEYCLOAK_PROFILE})
-class IntegrationTest {}
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-Profil testowy dostarcza adres połączenia. Wymaga działającego środowiska kontenerowego.
+Profil `keycloak` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
+
+## Ustawienia
+
+Własny obraz możesz wskazać przez `ravcube.testcontainers.keycloak.image`, na przykład w `application-test-keycloak.yml`.
+
+~~~yaml
+ravcube:
+  testcontainers:
+    keycloak:
+      image: quay.io/keycloak/keycloak:26.0.7
+~~~

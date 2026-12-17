@@ -1,12 +1,16 @@
 # Instalacja i pierwsze użycie
 
-## 1. Dodaj repozytorium
+## Wymagania
 
-Pakiety JCube są publikowane w GitHub Packages. Do pobierania potrzebujesz tokenu GitHub z dostępem do pakietów repozytorium.
+Przykłady zakładają aplikację Spring Boot z JDK 21. Wersję Spring Boot wybiera aplikacja. JCube sprawdzamy na liniach 3.5 i 4.x. Aktualną macierz znajdziesz w [zgodności wersji](../getting-started/versions.md).
 
-Gradle, w `settings.gradle.kts`
+## 1. Dostęp do pakietów
 
-```kotlin
+Pakiety są publikowane w GitHub Packages. Ustaw zmienne `GITHUB_ACTOR` i `GITHUB_TOKEN`. Token musi mieć dostęp do odczytu pakietów. Przechowuj go w sekretach środowiska lub CI.
+
+W `settings.gradle.kts` dodaj repozytorium.
+
+~~~kotlin
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
@@ -18,58 +22,51 @@ dependencyResolutionManagement {
         }
     }
 }
-```
+~~~
 
-Ustaw `GITHUB_ACTOR` na nazwę użytkownika GitHub, a `GITHUB_TOKEN` na token z uprawnieniem odczytu pakietów. Nie zapisuj tokenu w repozytorium.
+W Maven dodaj repozytorium w `pom.xml`.
 
-Maven, w `pom.xml`
-
-```xml
+~~~xml
 <repositories>
   <repository>
-    <id>ravcube</id>
+    <id>jcube</id>
     <url>https://maven.pkg.github.com/knosero/jcube</url>
   </repository>
 </repositories>
-```
+~~~
 
-W `~/.m2/settings.xml` dodaj serwer o tym samym identyfikatorze.
+W `~/.m2/settings.xml` użyj tego samego identyfikatora.
 
-```xml
+~~~xml
 <settings>
   <servers>
     <server>
-      <id>ravcube</id>
+      <id>jcube</id>
       <username>${env.GITHUB_ACTOR}</username>
       <password>${env.GITHUB_TOKEN}</password>
     </server>
   </servers>
 </settings>
-```
+~~~
 
-## 2. Dodaj BOM i bibliotekę
+## 2. Importuj BOM
 
-BOM JCube ustala wersje wszystkich bibliotek JCube. Wpisz wersję wydania raz.
-Wersję Spring Boot wybiera Twoja aplikacja. Spring Cloud dobierz do Boot, jeśli
-korzystasz z integracji Cloud.
+BOM JCube ustala wersje bibliotek i modułów testowych. Zastąp przykładową wersję wersją wydania JCube, którego używasz.
 
-```kotlin
+~~~kotlin
 dependencies {
-    implementation(enforcedPlatform("org.springframework.boot:spring-boot-dependencies:3.5.6"))
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.5.6"))
     implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2025.0.1"))
     implementation(platform("com.ravcube.jcube:bom:1.2.3"))
     implementation("com.ravcube.jcube.lib.cache:api")
 }
-```
+~~~
 
-Wersje przykładowe zastąp wersjami swojej aplikacji i wydania.
-`enforcedPlatform` wymusza wersje z BOM Spring Boot. Zwykły `platform`
-pozwala Gradle rozstrzygać konflikty wersji.
+Wersje Spring dopasuj do aplikacji zgodnie z [macierzą wersji](versions.md). BOM Cloud dodaj, gdy korzystasz z integracji Spring Cloud. Jeśli aplikacja już zarządza tymi wersjami, zachowaj jej konfigurację.
 
-W Mavenie zaimportuj BOM w `dependencyManagement`. Jeśli aplikacja dziedziczy
-po `spring-boot-starter-parent`, import Boot jest już skonfigurowany.
+W Maven zaimportuj BOM w `dependencyManagement`. Spring Boot powinien być zarządzany przez rodzica Boot lub jego BOM. Dla integracji Cloud dodaj też BOM zgodny z wersją Boot.
 
-```xml
+~~~xml
 <dependencyManagement>
   <dependencies>
     <dependency>
@@ -95,54 +92,55 @@ po `spring-boot-starter-parent`, import Boot jest już skonfigurowany.
     </dependency>
   </dependencies>
 </dependencyManagement>
-```
+<dependencies>
+  <dependency>
+    <groupId>com.ravcube.jcube.lib.cache</groupId>
+    <artifactId>api</artifactId>
+  </dependency>
+</dependencies>
+~~~
 
-Następnie dodaj bibliotekę bez wersji.
+Jeśli używasz `spring-boot-starter-parent`, możesz pominąć import `spring-boot-dependencies`.
 
-```xml
-<dependency>
-  <groupId>com.ravcube.jcube.lib.cache</groupId>
-  <artifactId>api</artifactId>
-</dependency>
-```
+## 3. Importuj konfigurację
 
-## 3. Włącz konfigurację Spring
+W klasie konfiguracyjnej aplikacji zaimportuj publiczną konfigurację cache.
 
-Dodaj konfigurację do aplikacji, aby Spring wykrył implementację cache.
-
-```java
-import com.ravcube.jcube.lib.cache.CacheStore;
-import org.springframework.context.annotation.ComponentScan;
+~~~java
+import com.ravcube.jcube.lib.cache.config.CacheApiConfiguration;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
 @Configuration
-@ComponentScan(basePackageClasses = CacheStore.class)
-class CacheConfiguration {}
-```
+@Import(CacheApiConfiguration.class)
+class JcubeConfiguration {}
+~~~
 
-Wstrzyknij `CacheStore` do serwisu Spring.
+Wstrzyknij kontrakt do serwisu.
 
-```java
+~~~java
 import com.ravcube.jcube.lib.cache.CacheStore;
 import org.springframework.stereotype.Service;
 import java.time.Duration;
 
 @Service
-class SessionCache {
+class ProductCache {
     private final CacheStore cache;
 
-    SessionCache(CacheStore cache) {
+    ProductCache(CacheStore cache) {
         this.cache = cache;
     }
 
     void save(String id, String value) {
-        cache.put("session:" + id, value, Duration.ofMinutes(15));
+        cache.put("product:" + id, value, Duration.ofMinutes(5));
     }
 }
-```
+~~~
 
-Domyślnie cache działa w pamięci. Aby użyć Redis, włącz profil `redis` i skonfiguruj połączenie. [Więcej o cache](../libraries/cache.md).
+Bez profilu `redis` cache działa lokalnie. Aby współdzielić dane między instancjami, aktywuj profil `redis` i ustaw adres Redis. Szczegóły pokazuje [Cache](../libraries/cache.md).
 
 ## 4. Wybierz kolejne biblioteki
 
-[Przejdź do zestawienia bibliotek](project-map.md).
+Konfiguracje i profile znajdziesz w [przewodniku konfiguracji](configuration.md).
+
+Przejdź do [katalogu bibliotek](project-map.md) lub skonfiguruj [testy integracyjne](../test-modules/index.md).

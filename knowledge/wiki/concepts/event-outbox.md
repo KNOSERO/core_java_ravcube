@@ -86,8 +86,8 @@ outboxa. PostgreSQL i Kafka
 startują przez standardowe profile `test-postgresql` i `test-kafka`, wraz z profilami
 aplikacji `postgresql` i `kafka`. Aplikacja testowa uruchamia jedynie usługę Connect.
 
-Nowe typy rejestrują się przez `DefaultOutboxKafkaPublisher` albo
-`DefaultOutboxKafkaRollbackPublisher` z `event:api`. Stare `DefaultKafkaPublisher` i
+Nowe typy rejestrują się przez `DefaultKafkaOutboxCommitPublisher` albo
+`DefaultKafkaOutboxRollbackPublisher` z `event:api`. Stare `DefaultKafkaPublisher` i
 `DefaultKafkaRollbackPublisher` nadal działają, ale pozostają deprecated i
 wysyłają bez trwałego zapisu.
 
@@ -97,8 +97,8 @@ wysyłają bez trwałego zapisu.
 - [Writer outbox](../../../lib/outbox/core/src/main/java/com/ravcube/jcube/lib/event/outbox/JpaEventOutboxWriter.java)
 - [Rejestracja connectora](../../../lib/outbox/core/src/main/java/com/ravcube/jcube/lib/event/outbox/OutboxConnectorRegistrar.java)
 - [Encje outbox](../../../lib/outbox/core/src/main/java/com/ravcube/jcube/lib/event/outbox/entity/OutboxEventEntity.java)
-- [Publisher commitowy](../../../lib/event/api/src/main/java/com/ravcube/jcube/lib/event/outbox/DefaultOutboxKafkaPublisher.java)
-- [Publisher rollbackowy](../../../lib/event/api/src/main/java/com/ravcube/jcube/lib/event/outbox/DefaultOutboxKafkaRollbackPublisher.java)
-- [Abstrakcyjna baza publishera](../../../lib/event/core/src/main/java/com/ravcube/jcube/lib/event/publisher/AbstractOutboxKafkaPublisher.java)
+- [Publisher commitowy](../../../lib/event/api/src/main/java/com/ravcube/jcube/lib/event/outbox/DefaultKafkaOutboxCommitPublisher.java)
+- [Publisher rollbackowy](../../../lib/event/api/src/main/java/com/ravcube/jcube/lib/event/outbox/DefaultKafkaOutboxRollbackPublisher.java)
+- [Abstrakcyjna baza publishera](../../../lib/event/core/src/main/java/com/ravcube/jcube/lib/event/publisher/AbstractKafkaOutboxPublisher.java)
 - [Debezium Outbox Event Router](https://debezium.io/documentation/reference/transformations/outbox-event-router.html)
 - [Debezium PostgreSQL Connector](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)

@@ -1,25 +1,42 @@
 # Odporność
 
-Konfiguruje mechanizm circuit breaker dla wywołań usług przez OpenFeign.
+Konfiguruje circuit breaker dla wywołań OpenFeign.
 
 ## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
     implementation("com.ravcube.jcube.lib.fault-tolerance:core")
 }
-```
+~~~
 
-Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-## Użycie
+<details>
+<summary>Maven</summary>
+
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.fault-tolerance</groupId>
+  <artifactId>core</artifactId>
+</dependency>
+~~~
+
+</details>
+
+## Konfiguracja
 
 Włącz profil `fault-tolerance`. Jeżeli korzystasz z Eureka, aktywuj oba profile.
 
-```yaml
+~~~yaml
 spring:
   profiles:
     active: eureka,fault-tolerance
-```
+ravcube:
+  fault-tolerance:
+    circuitbreaker:
+      failure-rate-threshold: 50
+      wait-duration-in-open-state: 10s
+~~~
 
-Po serii błędów mechanizm może czasowo wstrzymać wywołania. Progi i czas oczekiwania ustawisz przez `ravcube.fault-tolerance.circuitbreaker.*`.
+Po przekroczeniu progu błędów mechanizm czasowo otwiera obwód. Dla klienta Feign możesz zdefiniować fallback zgodnie z konfiguracją Spring Cloud.

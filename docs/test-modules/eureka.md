@@ -1,23 +1,53 @@
 # Eureka
 
-Uruchamia serwer Eureka dla testów rejestracji i odkrywania usług.
+Uruchamia usługę Eureka na potrzeby testów integracyjnych. Użyj z biblioteką Eureka.
 
-## Użycie w repozytorium
+## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
-    testImplementation(project(":test:eureka"))
+    testImplementation("com.ravcube.jcube.test:eureka")
 }
-```
+~~~
 
-Aktywuj profil biblioteki i profil testowy.
+<details>
+<summary>Maven</summary>
 
-```java
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>eureka</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
+
+</details>
+
+Wersję ustala [BOM JCube](../getting-started/index.md).
+
+## Profil i test
+
+~~~java
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import static com.ravcube.jcube.test.eureka.EurekaTestProfiles.TEST_EUREKA_PROFILE;
 
 @SpringBootTest
 @ActiveProfiles({"eureka", TEST_EUREKA_PROFILE})
-class IntegrationTest {}
-```
+class IntegrationTest {
+    // Wstrzyknij serwis aplikacji i sprawdź jego zachowanie.
+}
+~~~
 
-Profil testowy dostarcza adres połączenia. Wymaga działającego środowiska kontenerowego.
+Profil `eureka` wybiera konfigurację biblioteki. Stała aktywuje profil testowy, który uruchamia kontener i ustawia połączenie. Wymagany jest Docker lub zgodne środowisko.
+
+## Ustawienia
+
+Własny obraz możesz wskazać przez `ravcube.testcontainers.eureka.image`, na przykład w `application-test-eureka.yml`.
+
+~~~yaml
+ravcube:
+  testcontainers:
+    eureka:
+      image: ${EUREKA_TEST_IMAGE}
+~~~

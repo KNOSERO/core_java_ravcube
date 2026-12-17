@@ -1,16 +1,17 @@
 # Wybór biblioteki
 
-| Biblioteka | Zastosowanie |
+| Potrzeba | Biblioteka |
 | --- | --- |
-| [Cache](../libraries/cache.md) | Przechowywanie danych w pamięci lub Redis. |
-| [Pub/Sub](../libraries/pubsub.md) | Rozsyłanie sygnałów przez Redis. |
-| [Idempotency](../libraries/idempotency.md) | Ochrona endpointów przed powtórzeniem żądania. |
-| [Data](../libraries/data.md) | Obsługa repozytoriów JPA i zapytań QueryDSL. |
-| [Search](../libraries/search.md) | Wyszukiwanie w Elasticsearch. |
-| [Event](../libraries/event.md) | Publikacja i obsługa zdarzeń. |
-| [Outbox](../libraries/outbox.md) | Trwała publikacja zdarzeń przez PostgreSQL i Debezium. |
-| [Stream](../libraries/stream.md) | Powiadomienia o zmianach przez SSE. |
-| [Security](../libraries/security.md) | Integracja Spring Security z Keycloak. |
-| [Eureka](../libraries/eureka.md) | Rejestracja i odkrywanie usług. |
-| [Odporność](../libraries/fault-tolerance.md) | Ograniczanie skutków awarii usług zewnętrznych. |
-| [Logger](../libraries/logger.md) | Wspólny interfejs logowania. |
+| Repozytoria JPA, QueryDSL i widoki | [Data](../libraries/data.md) |
+| Pamięć lokalna lub Redis | [Cache](../libraries/cache.md) |
+| Zdarzenia po commit lub rollback | [Event](../libraries/event.md) |
+| Trwała publikacja do Kafka | [Outbox](../libraries/outbox.md) |
+| Wyszukiwanie w Elasticsearch | [Search](../libraries/search.md) |
+| Powiadomienia SSE i sygnały Redis między instancjami | [Stream](../libraries/stream.md) · [Pub/Sub](../libraries/pubsub.md) |
+| Logowanie aplikacyjne | [Logger](../libraries/logger.md) |
+| Ochrona przed powtórzeniem żądania | [Idempotency](../libraries/idempotency.md) |
+| Uwierzytelnianie Keycloak | [Security](../libraries/security.md) |
+| Rejestracja usług | [Eureka](../libraries/eureka.md) |
+| Circuit breaker dla OpenFeign | [Odporność](../libraries/fault-tolerance.md) |
+
+Przykłady testowania usług zewnętrznych znajdziesz w [modułach testowych](../test-modules/index.md).

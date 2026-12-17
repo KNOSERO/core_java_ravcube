@@ -1,14 +1,43 @@
-# Narzędzia do testów
+# Moduły testowe
 
-Moduły `test:*` w tym repozytorium udostępniają wspólną konfigurację Testcontainers. Nie są publikowane w pakietach Maven JCube.
+Moduły JCube Test uruchamiają usługi w Testcontainers i przekazują adresy do Spring Boot. Są publikowane w GitHub Packages wraz z bibliotekami produkcyjnymi.
 
-W testach integracyjnych repozytorium wybierz potrzebny moduł i aktywuj jego profil. Kontenery wymagają działającego Dockera lub zgodnego środowiska.
+Do testów Spring Boot dodaj także §spring-boot-starter-test§ w zakresie testowym. Wersję startera ustala BOM Spring Boot aplikacji.
 
-- [Wspólna infrastruktura](common.md)
-- [Oczekiwanie na warunek](awaitility.md)
+## Instalacja
+
+Skonfiguruj repozytorium i BOM jak w [instalacji JCube](../getting-started/index.md). Dodaj potrzebny moduł tylko do testów.
+
+~~~kotlin
+dependencies {
+    implementation(platform("com.ravcube.jcube:bom:1.2.3"))
+    testImplementation("com.ravcube.jcube.test:redis")
+}
+~~~
+
+W Maven dodaj zależność ze zakresem `test`.
+
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.test</groupId>
+  <artifactId>redis</artifactId>
+  <scope>test</scope>
+</dependency>
+~~~
+
+## Profile testowe
+
+Aktywuj profil biblioteki i odpowiadający mu profil testowy w `@ActiveProfiles`. Profil testowy uruchamia kontener i dostarcza adres połączenia. Bez niego aplikacja może połączyć się z adresem skonfigurowanym lokalnie.
+
+Testy wymagają działającego Dockera lub zgodnego środowiska. Kontenery pobierają obrazy przy pierwszym uruchomieniu.
+
+## Wybierz usługę
+
 - [Redis](redis.md)
 - [Kafka](kafka.md)
 - [PostgreSQL](postgresql.md)
 - [Elasticsearch](elasticsearch.md)
 - [Keycloak](keycloak.md)
 - [Eureka](eureka.md)
+- [Oczekiwanie na warunek](awaitility.md)
+- [Wspólna infrastruktura](common.md)

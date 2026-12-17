@@ -1,25 +1,66 @@
 # Data
 
-Pomaga budować repozytoria JPA i wyszukiwać dane przez QueryDSL oraz Blaze Entity Views.
+Ułatwia tworzenie repozytoriów JPA, zapytań QueryDSL i widoków Blaze Entity Views.
 
 ## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
     implementation("com.ravcube.jcube.lib.data:api")
 }
-```
+~~~
 
-Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-## Użycie
+<details>
+<summary>Maven</summary>
 
-```java
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.data</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
+
+</details>
+
+## Konfiguracja
+
+~~~java
+import com.ravcube.jcube.lib.data.config.BlazeConfig;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
+@Import(BlazeConfig.class)
+class DataConfiguration {}
+~~~
+
+Ustaw pakiet zawierający repozytoria i widoki aplikacji.
+
+~~~yaml
+ravcube:
+  data:
+    base-packages: com.example.orders
+~~~
+
+Skonfiguruj źródło danych Spring Boot. Encja może implementować `EntityClass<ID>`, jeśli chcesz korzystać z `GenericService`.
+
+## Repozytorium
+
+~~~java
 import com.ravcube.jcube.lib.data.repository.GenericRepository;
 
-interface PolicyRepository extends GenericRepository<Policy, Long> {}
-```
+interface OrderRepository extends GenericRepository<Order, Long> {}
+~~~
 
-Encja `Policy` powinna implementować `EntityClass<Long>`. Dodaj
-`@Import(BlazeConfig.class)` do konfiguracji Spring i ustaw
-`ravcube.data.base-packages` na pakiet repozytoriów i widoków aplikacji.
+Repozytorium dziedziczy operacje Spring Data JPA i obsługę predykatów QueryDSL. `Order` jest encją JPA aplikacji.
+
+## Więcej
+
+- [Zapytania i serwis](data/queries.md)
+- [Widoki i zależności Hibernate](data/views.md)
+
+## Testy integracyjne
+
+- [PostgreSQL w testach](../test-modules/postgresql.md)

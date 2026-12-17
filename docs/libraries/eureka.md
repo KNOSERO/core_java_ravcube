@@ -4,19 +4,31 @@ Rejestruje usługę w Eureka i pozwala odkrywać inne usługi po nazwie.
 
 ## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
     implementation("com.ravcube.jcube.lib.eureka:api")
 }
-```
+~~~
 
-Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
+Wersję ustala [BOM JCube](../getting-started/index.md). W Maven użyj podanych współrzędnych jako `groupId` i `artifactId`.
 
-## Użycie
+<details>
+<summary>Maven</summary>
 
-Włącz profil `eureka` i ustaw adres serwera w konfiguracji aplikacji.
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.eureka</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
 
-```yaml
+</details>
+
+## Konfiguracja
+
+Włącz profil `eureka` i ustaw adres serwera.
+
+~~~yaml
 spring:
   application:
     name: orders
@@ -25,6 +37,10 @@ spring:
 ravcube:
   eureka:
     default-zones: http://localhost:8761/eureka/
-```
+~~~
 
-Klient OpenFeign może odwołać się do zarejestrowanej usługi po nazwie.
+Przy uruchomieniu klient rejestruje usługę i pobiera rejestr. W aplikacji z OpenFeign możesz wskazać nazwę usługi w `@FeignClient(name = "payments")`. Dodaj konfigurację klientów Feign w aplikacji.
+
+## Testy integracyjne
+
+- [Eureka w testach](../test-modules/eureka.md)

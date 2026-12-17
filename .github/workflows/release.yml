@@ -74,7 +74,7 @@ jobs:
             module="${jar%/build/libs/*}"
             name="${module//\//-}"
             cp "$jar" "dist/${name}-${RELEASE_VERSION}.jar"
-          done < <(find lib -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
+          done < <(find lib test -type f -path "*/build/libs/*-${RELEASE_VERSION}.jar" -print0)
           test -n "$(find dist -name '*.jar' -print -quit)"
           tar -czf "jcube-${RELEASE_VERSION}.tar.gz" -C dist .
 

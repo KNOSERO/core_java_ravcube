@@ -1,34 +1,109 @@
 # Stream
 
-Wysyła do przeglądarki sygnał o zmianie zasobu przez SSE. Klient pobiera aktualne dane z API. Włącz profile `stream` i `redis` oraz dodaj zależność `com.ravcube.jcube.lib.logger:api` w tej samej wersji.
+Wysyła sygnały odświeżenia zasobów przez SSE. Redis Pub/Sub przekazuje sygnał między instancjami aplikacji.
 
 ## Instalacja
 
-```kotlin
+~~~kotlin
 dependencies {
     implementation("com.ravcube.jcube.lib.stream:api")
+    implementation("com.ravcube.jcube.lib.logger:api")
 }
+~~~
+
+Wersje ustala [BOM JCube](../getting-started/index.md).
+
+<details>
+<summary>Maven</summary>
+
+~~~xml
+<dependency>
+  <groupId>com.ravcube.jcube.lib.stream</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+<dependency>
+  <groupId>com.ravcube.jcube.lib.logger</groupId>
+  <artifactId>api</artifactId>
+</dependency>
+~~~
+
+</details>
+
+## Konfiguracja
+
+~~~java
+import com.ravcube.jcube.lib.stream.config.StreamApiConfiguration;
+import com.ravcube.jcube.lib.logger.LoggerConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
+@Import({StreamApiConfiguration.class, LoggerConfiguration.class})
+class StreamConfiguration {}
+~~~
+
+Włącz profile `stream` i `redis`. Nazwę aplikacji i połączenie Redis ustaw zgodnie z [przykładem konfiguracji](stream/refresh.md).
+
+## Jak Stream współpracuje z Pub/Sub
+
+Stream importuje konfigurację Pub/Sub automatycznie. W aplikacji wstrzykujesz `RefreshNotifier` i przekazujesz mu nazwę zasobu, identyfikator oraz wersję. Stream wysyła sygnał przez Redis po zatwierdzeniu transakcji.
+
+Każda instancja usługi odbiera sygnał z tego samego kanału Redis. Następnie przekazuje zdarzenie SSE `refresh` do swoich klientów, którzy subskrybują dany zasób. Klient pobiera aktualne dane z API.
+
+```mermaid
+sequenceDiagram
+    participant App as Serwis aplikacji
+    participant Redis as Redis Pub/Sub
+    participant A as Stream instancji A
+    participant B as Stream instancji B
+    participant Client as Klient SSE
+    participant API as API zamówień
+    App->>App: Zapis i RefreshNotifier.publish
+    Note over App: Publikacja po commit
+    App->>Redis: Sygnał odświeżenia
+    Redis-->>A: Sygnał
+    Redis-->>B: Sygnał
+    B-->>Client: SSE refresh dla subskrybowanego zasobu
+    Client->>API: GET aktualnych danych
 ```
 
-Wersję biblioteki ustala [BOM JCube](../getting-started/index.md).
+Wszystkie instancje tej samej usługi muszą używać tego samego Redis i nazwy aplikacji. Szczegóły kanału i pełny przykład znajdziesz w [zgłaszaniu odświeżenia](stream/refresh.md).
 
-## Użycie
+## `RefreshNotifier.publish(...)` — zgłoszenie odświeżenia
 
-Zaimportuj `StreamApiConfiguration` i `LoggerConfiguration` przez `@Import` w konfiguracji Spring. W transakcji wywołaj wstrzyknięty `RefreshNotifier`.
+Metoda `RefreshNotifier.publish(RefreshMessage)` zgłasza zmianę zasobu. Wstrzyknij `RefreshNotifier` do serwisu i wywołaj metodę na tej instancji w aktywnej transakcji.
 
-```java
-refreshNotifier.publish(new RefreshMessage("claims", claimId, version));
-```
+~~~java
+import com.ravcube.jcube.lib.stream.common.pubsub.RefreshMessage;
+import com.ravcube.jcube.lib.stream.common.pubsub.RefreshNotifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-Klient otwiera subskrypcję i odświeża dane po sygnale.
+@Service
+class OrderUpdates {
+    private final RefreshNotifier refreshNotifier;
 
-```javascript
-const stream = new EventSource("/streams/claims?ids=123");
-stream.addEventListener("refresh", async event => {
-    const { resourceId } = JSON.parse(event.data);
-    const response = await fetch("/claims/" + resourceId);
-    if (response.ok) renderClaim(await response.json());
-});
-```
+    OrderUpdates(RefreshNotifier refreshNotifier) {
+        this.refreshNotifier = refreshNotifier;
+    }
 
-Po ponownym połączeniu pobierz aktualny stan przez API.
+    @Transactional
+    public void update(String id, long version) {
+        // Zapis zmiany
+        refreshNotifier.publish(new RefreshMessage("orders", id, version));
+    }
+}
+~~~
+
+Sygnał jest publikowany po commit. Klient pobiera aktualny stan z API.
+
+## Więcej
+
+- [Zgłaszanie odświeżenia od zapisu do SSE](stream/refresh.md)
+- [Subskrypcja SSE](stream/sse.md)
+- [Profile i limity](stream/configuration.md)
+- [Pub/Sub między instancjami](pubsub.md)
+
+## Testy integracyjne
+
+- [Redis w testach](../test-modules/redis.md)

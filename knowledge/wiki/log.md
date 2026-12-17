@@ -1,5 +1,19 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Dokumentacja | Metoda RefreshNotifier.publish
+
+Wyeksponowano metodę instancji w [przewodniku Stream](../../docs/libraries/stream.md)
+i ujednolicono przykład wywołania w serwisie aplikacji.
+
+## [2026-12-17] Dokumentacja | Odświeżenie Stream przez Pub/Sub
+
+Dodano [przykład zgłaszania odświeżenia](../../docs/libraries/stream/refresh.md)
+oraz opis przepływu od transakcji przez Redis do klienta SSE.
+
+## [2026-12-17] Dokumentacja | Przewodniki klientów i publikacja testów
+
+Uporządkowano [dokumentację](../../docs/index.md) według bibliotek i tematów. Dodano konfiguracje API Cache, Search i Security. Moduły testowe są publikowane w GitHub Packages i objęte BOM.
+
 ## [2026-12-17] Moduły | Usunięcie lib:common
 
 Usunięto ogólny moduł `lib:common` i nieużywany `UniqueIndex`.

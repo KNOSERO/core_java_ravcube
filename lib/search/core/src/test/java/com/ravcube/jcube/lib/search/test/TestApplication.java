@@ -1,7 +1,13 @@
 package com.ravcube.jcube.lib.search.test;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import com.ravcube.jcube.lib.search.config.SearchApiConfiguration;
+import com.ravcube.jcube.lib.search.service.SearchTestService;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.context.annotation.Import;
 
-@SpringBootApplication(scanBasePackages = "com.ravcube.jcube.lib.search")
+@SpringBootConfiguration
+@EnableAutoConfiguration
+@Import({SearchApiConfiguration.class, SearchTestService.class})
 class TestApplication {
 }

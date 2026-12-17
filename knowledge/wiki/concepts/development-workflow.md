@@ -72,7 +72,7 @@ mają oznaczenie prerelease. Bezpośrednie pushe bez merge PR nie tworzą tagu.
 
 [Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
 tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
- `lib` i BOM do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven
+ `lib` i BOM do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven bibliotek produkcyjnych
 ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
 modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięty ręcznie
 również uruchamia build.

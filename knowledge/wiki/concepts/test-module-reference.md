@@ -7,8 +7,10 @@ tags: [testing, testcontainers]
 
 # Konfiguracja modułów testowych
 
-Moduły [test](../../../test) są zależnościami projektowymi repozytorium i nie
-wchodzą do publikacji Maven bibliotek `lib`. Profile uruchamiają odpowiednie
+Moduły [test](../../../test) są publikowane w GitHub Packages jako
+`com.ravcube.jcube.test:<moduł>`. [BOM](../../../bom/build.gradle.kts)
+zarządza ich wersjami. [Przewodnik](../../../docs/test-modules/index.md)
+pokazuje instalację i profile. Profile uruchamiają odpowiednie
 źródła właściwości Spring. Stałe profili znajdują się w klasach
 `*TestProfiles` modułów.
 
