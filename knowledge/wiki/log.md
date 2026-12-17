@@ -1,5 +1,10 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] CI | Ponawianie publikacji Maven
+
+[Workflow wydania](../../.github/workflows/release.yml) ponawia publikację po
+timeoutach GitHub Packages i pozwala wskazać istniejący tag ręcznie.
+
 ## [2026-12-17] CI | Wydania z gałęzi release
 
 Push do `release/*` tworzy tag, publikuje biblioteki Maven i prerelease.
