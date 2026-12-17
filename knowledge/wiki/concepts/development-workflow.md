@@ -8,6 +8,9 @@ tags: [workflow, Gradle, documentation]
 
 # Proces rozwoju i dokumentacja
 
+[README](../../../README.md) prowadzi do publicznej dokumentacji, pokazuje
+pierwszą zależność i podaje polecenia lokalne dla Windows, Linux i macOS.
+
 ## Zmiana biblioteki
 
 Przed edycją sprawdź moduł, istniejące rozszerzenia, publiczne importy i testy.
@@ -82,7 +85,10 @@ Pakiety kodu bibliotek i modułów testowych zaczynają się od
 metadanych Spring i konfiguracji zaufanych pakietów Kafka.
 
 Konfiguracja konsumenta Maven znajduje się w
-[Getting Started](../../../docs/getting-started/index.md). Publikacja wymaga
+[Getting Started](../../../docs/getting-started/index.md). Przewodnik pokazuje
+publiczny Maven Central i zaznacza, że obecny workflow publikuje wyłącznie do
+GitHub Packages. Pobieranie z Central wymaga wcześniejszej publikacji wydania
+w tym repozytorium. Publikacja do GitHub Packages wymaga
 `packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
 przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 

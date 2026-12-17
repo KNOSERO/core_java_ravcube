@@ -1,5 +1,22 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-17] Dokumentacja | Strona startowa README
+
+Rozbudowano [README](../../README.md) o nawigację do GitHub Pages, szybki start,
+katalog bibliotek, komendy lokalne i licencję.
+
+## [2026-12-17] CI | Zależności konsumenta Maven
+
+Uzupełniono [POM konsumenta](../../verification/maven-consumer/pom.xml) o
+Search i Security. Lokalna publikacja oraz `clean compile` konsumenta
+Maven przeszły dla Spring Boot 3.5.6.
+
+## [2026-12-17] Dokumentacja | Maven Central i dostęp do pakietów
+
+Zaktualizowano [instalację](../../docs/getting-started/index.md) o konfigurację
+Maven Central bez tokena. Zachowano instrukcję GitHub Packages dla wydań
+publikowanych przez obecny workflow.
+
 ## [2026-12-17] Dokumentacja | Komunikacja Event
 
 Dodano [przewodnik komunikacji Event](../../docs/libraries/event/communication.md)

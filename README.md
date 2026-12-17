@@ -1,14 +1,22 @@
+<div align="center">
+
 # JCube
 
-JCube to biblioteki dla aplikacji Spring Boot. Ułatwiają pracę z danymi, cache, zdarzeniami, wyszukiwaniem i strumieniami SSE. Udostępniają też moduły testowe oparte na Testcontainers.
+**Modułowe biblioteki dla aplikacji Spring Boot**
 
-## Pierwsze kroki
+Cache, dane, zdarzenia, wyszukiwanie i SSE w jednym zestawie bibliotek.
 
-1. Otwórz [instalację](docs/getting-started/index.md) i dodaj repozytorium Maven oraz BOM JCube.
-2. Wybierz [bibliotekę](docs/getting-started/project-map.md) i skopiuj jej konfigurację Spring.
-3. Jeżeli potrzebujesz usług zewnętrznych w testach, dodaj [moduły testowe](docs/test-modules/index.md).
+[**Dokumentacja**](https://knosero.github.io/jcube/) · [Pierwsze kroki](https://knosero.github.io/jcube/getting-started/) · [Biblioteki](https://knosero.github.io/jcube/getting-started/project-map) · [Wydania](https://github.com/KNOSERO/jcube/releases)
 
-Przykład zależności Gradle po skonfigurowaniu GitHub Packages
+[![CI](https://github.com/KNOSERO/jcube/actions/workflows/ci.yml/badge.svg)](https://github.com/KNOSERO/jcube/actions/workflows/ci.yml)
+[![Dokumentacja](https://github.com/KNOSERO/jcube/actions/workflows/pages.yml/badge.svg)](https://github.com/KNOSERO/jcube/actions/workflows/pages.yml)
+[![Licencja MIT](https://img.shields.io/badge/licencja-MIT-blue.svg)](LICENSE)
+
+</div>
+
+## Szybki start
+
+JCube wymaga JDK 21. Dodaj BOM i wybraną bibliotekę do aplikacji Spring Boot.
 
 ~~~kotlin
 dependencies {
@@ -17,37 +25,76 @@ dependencies {
 }
 ~~~
 
-Zaimportuj konfigurację w aplikacji Spring.
+Zastąp `1.2.3` wersją wydania JCube. Obecnie wydania są publikowane w GitHub Packages. Konfigurację dostępu, Gradle i Maven znajdziesz w [instrukcji instalacji](https://knosero.github.io/jcube/getting-started/). Maven Central umożliwia pobieranie bez tokena po opublikowaniu tam wydania.
+
+Następnie zaimportuj konfigurację biblioteki w Spring.
 
 ~~~java
+import com.ravcube.jcube.lib.cache.config.CacheApiConfiguration;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
 @Configuration
 @Import(CacheApiConfiguration.class)
 class JcubeConfiguration {}
 ~~~
 
-Pełne importy, przykład serwisu i konfigurację Redis znajdziesz w [Cache](docs/libraries/cache.md).
+[Przykład użycia Cache](https://knosero.github.io/jcube/libraries/cache) pokazuje też konfigurację Redis.
 
-## Katalog
+## Biblioteki
 
-- [Data](docs/libraries/data.md) · [zapytania](docs/libraries/data/queries.md) · [widoki](docs/libraries/data/views.md)
-- [Cache](docs/libraries/cache.md) · [Redis](docs/libraries/cache/redis.md)
-- [Event](docs/libraries/event.md) · [transakcje](docs/libraries/event/transactions.md) · [Outbox](docs/libraries/outbox.md)
-- [Search](docs/libraries/search.md) · [Stream](docs/libraries/stream.md) · [Pub/Sub dla Stream](docs/libraries/pubsub.md)
-- [Logger](docs/libraries/logger.md) · [Idempotency](docs/libraries/idempotency.md)
-- [Security](docs/libraries/security.md) · [Eureka](docs/libraries/eureka.md) · [Odporność](docs/libraries/fault-tolerance.md)
-- [Moduły testowe](docs/test-modules/index.md) · [profile Spring](docs/getting-started/versions.md)
+| Potrzeba | Przewodnik |
+| --- | --- |
+| Repozytoria i widoki JPA | [Data](https://knosero.github.io/jcube/libraries/data) |
+| Cache lokalny i Redis | [Cache](https://knosero.github.io/jcube/libraries/cache) |
+| Zdarzenia, Kafka i trwała publikacja | [Event](https://knosero.github.io/jcube/libraries/event) · [Outbox](https://knosero.github.io/jcube/libraries/outbox) |
+| Wyszukiwanie w Elasticsearch | [Search](https://knosero.github.io/jcube/libraries/search) |
+| SSE i komunikacja między instancjami | [Stream](https://knosero.github.io/jcube/libraries/stream) · [Pub/Sub](https://knosero.github.io/jcube/libraries/pubsub) |
+| Logowanie i ochrona przed duplikatami | [Logger](https://knosero.github.io/jcube/libraries/logger) · [Idempotency](https://knosero.github.io/jcube/libraries/idempotency) |
+| Bezpieczeństwo i wykrywanie usług | [Security](https://knosero.github.io/jcube/libraries/security) · [Eureka](https://knosero.github.io/jcube/libraries/eureka) |
+| Odporność integracji | [Fault Tolerance](https://knosero.github.io/jcube/libraries/fault-tolerance) |
+| Testy z kontenerami | [Moduły testowe](https://knosero.github.io/jcube/test-modules/) |
 
-Pełna dokumentacja z przykładami i drzewem tematów jest dostępna na [GitHub Pages](https://knosero.github.io/jcube/).
+Więcej informacji o profilach i wspieranych wersjach znajdziesz w [przewodniku konfiguracji](https://knosero.github.io/jcube/getting-started/configuration) i [macierzy Spring](https://knosero.github.io/jcube/getting-started/versions).
 
-## Praca z repozytorium
+## Uruchomienie lokalne
 
-Wymagany jest JDK 21. Testy integracyjne korzystają z Dockera lub zgodnego środowiska kontenerowego.
+Potrzebujesz JDK 21 oraz działającego Dockera lub Podmana do testów integracyjnych i dokumentacji.
+
+### Windows · PowerShell
 
 ~~~powershell
 .\gradlew.bat check
 .\gradlew.bat doc-dev
 ~~~
 
-Na Linux i macOS użyj odpowiednio `./gradlew check` i `./gradlew doc-dev`. Dokumentacja lokalna jest dostępna pod adresem `http://127.0.0.1:3000`.
+### Linux i macOS
 
-Wersje Spring i sposób ich sprawdzania opisuje [zgodność ze Springiem](knowledge/wiki/concepts/spring-compatibility.md).
+~~~bash
+./gradlew check
+./gradlew doc-dev
+~~~
+
+Dokumentacja lokalna jest dostępna pod adresem [http://127.0.0.1:3000](http://127.0.0.1:3000).
+
+### Pozostałe polecenia
+
+| Zadanie | Windows | Linux i macOS |
+| --- | --- | --- |
+| Zbuduj biblioteki | `.\gradlew.bat assemble` | `./gradlew assemble` |
+| Sprawdź strukturę bibliotek | `.\gradlew.bat :lib:verifyLibraryStructure` | `./gradlew :lib:verifyLibraryStructure` |
+| Zbuduj dokumentację | `.\gradlew.bat doc-build` | `./gradlew doc-build` |
+
+Wynik budowy dokumentacji znajdziesz w `docs-site/build/`.
+
+## Struktura repozytorium
+
+- [lib](lib) — biblioteki produkcyjne.
+- [bom](bom) — wspólne wersje artefaktów JCube.
+- [test](test) — publikowane moduły testowe.
+- [docs](docs) — źródła dokumentacji publicznej.
+- [knowledge](knowledge/wiki/index.md) — szczegóły techniczne i decyzje projektowe.
+
+## Licencja
+
+Projekt udostępniono na licencji [MIT](LICENSE).

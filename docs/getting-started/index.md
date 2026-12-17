@@ -6,20 +6,32 @@ Przykłady zakładają aplikację Spring Boot z JDK 21. Wersję Spring Boot wybi
 
 ## 1. Dostęp do pakietów
 
-Pakiety są publikowane w GitHub Packages. Ustaw zmienne `GITHUB_ACTOR` i `GITHUB_TOKEN`. Token musi mieć dostęp do odczytu pakietów. Przechowuj go w sekretach środowiska lub CI.
-
-W `settings.gradle.kts` dodaj repozytorium.
+Z Maven Central można pobierać opublikowane tam pakiety bez tokena. W `settings.gradle.kts` wystarczy dodać:
 
 ~~~kotlin
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
-        maven("https://maven.pkg.github.com/knosero/jcube") {
-            credentials {
-                username = providers.environmentVariable("GITHUB_ACTOR").orNull
-                password = providers.environmentVariable("GITHUB_TOKEN").orNull
-            }
-        }
+    }
+}
+~~~
+
+Maven ma Central domyślnie skonfigurowane.
+
+**Dostępność wydania:** obecny workflow JCube publikuje pakiety do GitHub Packages. Powyższa konfiguracja zadziała dla danego wydania po opublikowaniu go w Maven Central. Do czasu publikacji użyj konfiguracji GitHub Packages poniżej.
+
+<details>
+<summary>Pobieranie z GitHub Packages</summary>
+
+Ustaw `GITHUB_ACTOR` i `GITHUB_TOKEN`. Token musi mieć dostęp do odczytu pakietów. Przechowuj go w sekretach środowiska lub CI.
+
+W Gradle dodaj do sekcji `repositories`:
+
+~~~kotlin
+maven("https://maven.pkg.github.com/knosero/jcube") {
+    credentials {
+        username = providers.environmentVariable("GITHUB_ACTOR").orNull
+        password = providers.environmentVariable("GITHUB_TOKEN").orNull
     }
 }
 ~~~
@@ -48,6 +60,8 @@ W `~/.m2/settings.xml` użyj tego samego identyfikatora.
   </servers>
 </settings>
 ~~~
+
+</details>
 
 ## 2. Importuj BOM
 

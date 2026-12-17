@@ -1,6 +1,6 @@
 # Moduły testowe
 
-Moduły JCube Test uruchamiają usługi w Testcontainers i przekazują adresy do Spring Boot. Są publikowane w GitHub Packages wraz z bibliotekami produkcyjnymi.
+Moduły JCube Test uruchamiają usługi w Testcontainers i przekazują adresy do Spring Boot. Są publikowane wraz z bibliotekami produkcyjnymi. Dostęp do repozytorium opisuje [instalacja JCube](../getting-started/index.md).
 
 Do testów Spring Boot dodaj także §spring-boot-starter-test§ w zakresie testowym. Wersję startera ustala BOM Spring Boot aplikacji.
 

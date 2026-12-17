@@ -44,7 +44,8 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
   wersje Testcontainers, integracje Redis/SSE oraz publikowane moduły `test:*`.
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
-  przestrzeń nazw, GitHub Actions, wersjonowanie, publikacja Maven i Pages.
+  przestrzeń nazw, GitHub Actions, wersjonowanie, publikacja Maven i Pages oraz
+  dostęp do pakietów przez GitHub Packages i Maven Central.
 - [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
   wersji JCube, macierz Spring Boot/Cloud i integracja Hibernate dla Boot 4.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh

@@ -57,6 +57,8 @@ i [2026.0.0](https://spring.io/blog/2026/11/20/spring-cloud-2026-0-0-has-been-re
 sprawdza POM i kompiluje niezależnych klientów Gradle i Maven. Gradle sprawdza
 również odczyt samych POM-ów. Skrypt porównuje wybraną wersję Spring Context
 z BOM Spring Boot klienta.
+Konsument Maven deklaruje bezpośrednio API Search i Security, ponieważ używa
+ich konfiguracji Spring w tym samym źródle co konsument Gradle.
 
 Inne pary można sprawdzić w ręcznym workflow
 [Sprawdź zgodność Spring](../../../.github/workflows/spring-compatibility.yml)

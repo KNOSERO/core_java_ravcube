@@ -51,6 +51,14 @@
       <groupId>com.ravcube.jcube.lib.eureka</groupId>
       <artifactId>api</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.ravcube.jcube.lib.search</groupId>
+      <artifactId>api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.ravcube.jcube.lib.security</groupId>
+      <artifactId>api</artifactId>
+    </dependency>
   </dependencies>
   <build>
     <directory>../../build/maven-consumer</directory>
