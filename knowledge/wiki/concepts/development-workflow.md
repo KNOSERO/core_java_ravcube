@@ -84,8 +84,9 @@ tagu. Przykładowo po `v3.1.0` push do `release/3.0.0` tworzy `v3.2.0`.
 
 Push do `release/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
 Release oznaczone jako prerelease. Wersja Maven odpowiada tagowi bez prefiksu
-`v`. Merge PR z tej gałęzi do `master` promuje istniejące wydanie do stabilnego
-po sprawdzeniu obecności archiwum. Biblioteki nie są publikowane ponownie.
+`v`. Merge PR z tej gałęzi do `master` publikuje biblioteki i BOM z commitu
+scalenia do Maven Central. Następnie promuje GitHub Release do stabilnego
+po sprawdzeniu obecności archiwum. Pozostałe pushe do `master` nie publikują.
 Push do `develop` i pozostałe zmiany na `master` nie tworzą tagów.
 GitHub Release otrzymuje `latest` tylko wtedy, gdy żadna opublikowana stabilna
 wersja nie jest wyższa. GitHub Packages aktualizuje metadane Maven podczas
@@ -110,10 +111,16 @@ Pakiety kodu bibliotek i modułów testowych zaczynają się od
 metadanych Spring i konfiguracji zaufanych pakietów Kafka.
 
 Konfiguracja konsumenta Maven znajduje się w
-[Getting Started](../../../docs/getting-started/index.md). Przewodnik pokazuje
-publiczny Maven Central i zaznacza, że obecny workflow publikuje wyłącznie do
-GitHub Packages. Pobieranie z Central wymaga wcześniejszej publikacji wydania
-w tym repozytorium. Publikacja do GitHub Packages wymaga
+[Getting Started](../../../docs/getting-started/index.md). Publikację do Central
+konfiguruje [skrypt Gradle](../../../gradle/central-publishing.gradle).
+W ustawieniach GitHub Actions dodaj sekrety `MAVEN_CENTRAL_USERNAME` i
+`MAVEN_CENTRAL_PASSWORD` z tokenu Central Portal oraz `MAVEN_SIGNING_KEY`
+z prywatnym kluczem GPG w formacie ASCII i `MAVEN_SIGNING_PASSWORD` z hasłem
+klucza (może być puste). Przestrzeń `com.ravcube` musi być zweryfikowana w
+Central Portal, a klucz publiczny udostępniony do weryfikacji podpisów.
+Po błędzie publikacji sprawdź stan wdrożenia w Central Portal przed ponowieniem
+zadania. Opublikowanych wersji nie można nadpisać.
+Publikacja do GitHub Packages wymaga
 `packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
 przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 

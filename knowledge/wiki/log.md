@@ -347,3 +347,9 @@ Pages uruchamia test przeglądarkowy przed publikacją.
 
 Serwer testowy otrzymuje prefiks użyty podczas budowania. Build z `/jcube/`
 oraz test czterech diagramów w Chrome przeszły lokalnie.
+
+## [2026-12-17] konfiguracja | Publikacja wydań w Maven Central
+
+Dodano podpisywanie i publikację bibliotek oraz BOM z `master` po scaleniu
+wydania `release/*`. Konfiguracja wymaga sekretów Central Portal i GPG w GitHub
+Actions. Zaktualizowano przewodnik instalacji i opis procesu wydawania.
