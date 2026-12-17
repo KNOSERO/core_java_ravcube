@@ -359,3 +359,14 @@ Actions. Zaktualizowano przewodnik instalacji i opis procesu wydawania.
 Poprawiono wcięcie nagłówka `release.yml`, które powodowało błąd parsowania YAML.
 Długie polecenia rozpoznawania, publikacji i promocji wydania przeniesiono do
 skryptów. Testy skryptów wydania przeszły lokalnie.
+
+## [2026-12-18] poprawka | Wznowienie publikacji po scaleniu
+
+Dodano ręczne uruchomienie `tag.yml` na `master` dla istniejącego, scalonego
+tagu oraz test nagłówków workflow i rozpoznawania tagów. Osiem testów przeszło.
+
+## [2026-12-18] uproszczenie | Jeden workflow wydania
+
+Po scaleniu `release/*` do `master` jeden workflow tworzy tag, publikuje
+GitHub Release i GitHub Packages, a następnie Maven Central. Usunięto osobny
+workflow tagowania i promocję prerelease. Zachowano ręczne wznowienie z tagu.

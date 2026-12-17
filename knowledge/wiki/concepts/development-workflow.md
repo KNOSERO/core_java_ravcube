@@ -76,37 +76,25 @@ Skrypt [Gradle w CI](../../../scripts/ci-gradle.sh) ponawia build maksymalnie
 trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończą
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
-[Tagowanie](../../../.github/workflows/tag.yml) reaguje na push do
-`release/MAJOR.MINOR.PATCH`. Skrypt wybiera najwyższy MINOR w danej wersji
-MAJOR i zwiększa go o jeden, zerując PATCH. Dla nowego MAJOR tworzy
-`vMAJOR.0.0`. Ponowne uruchomienie dla tego samego commitu używa istniejącego
-tagu. Przykładowo po `v3.1.0` push do `release/3.0.0` tworzy `v3.2.0`.
+[Wydanie](../../../.github/workflows/release.yml) uruchamia się po scaleniu PR
+z `release/MAJOR.MINOR.PATCH` do `master`. Pozostałe pushe do `master` nie
+publikują. Workflow wykonuje kolejno trzy zadania
 
-Push do `release/*` buduje i publikuje biblioteki Maven, archiwum oraz GitHub
-Release oznaczone jako prerelease. Wersja Maven odpowiada tagowi bez prefiksu
-`v`. Merge PR z tej gałęzi do `master` publikuje biblioteki i BOM z commitu
-scalenia do Maven Central. Następnie promuje GitHub Release do stabilnego
-po sprawdzeniu obecności archiwum. Pozostałe pushe do `master` nie publikują.
-Push do `develop` i pozostałe zmiany na `master` nie tworzą tagów.
-GitHub Release otrzymuje `latest` tylko wtedy, gdy żadna opublikowana stabilna
-wersja nie jest wyższa. GitHub Packages aktualizuje metadane Maven podczas
-publikacji i nie udostępnia w tym workflow osobnego ustawienia `latest`.
+1. Tworzy tag na commicie scalenia. Skrypt wybiera kolejny MINOR w danej wersji
+   MAJOR i zeruje PATCH. Dla nowego MAJOR tworzy `vMAJOR.0.0`.
+2. Buduje tag, publikuje GitHub Packages i tworzy GitHub Release z archiwum JAR.
+3. Podpisuje biblioteki i BOM oraz publikuje je w Maven Central.
 
-[Wydanie](../../../.github/workflows/release.yml) buduje commit wskazany przez
-tag, przekazuje wersję do Gradle jako `releaseVersion` i publikuje moduły
- `lib` i BOM do GitHub Packages oraz archiwum JAR-ów w GitHub Release. Grupa Maven bibliotek produkcyjnych
+Wersja Maven odpowiada tagowi bez prefiksu `v`. Ręczne uruchomienie workflow
+na `master` z istniejącym tagiem pozwala wznowić publikację. Przed ponowieniem
+sprawdź stan wdrożenia w Central Portal.
+
+Grupa Maven bibliotek produkcyjnych
 ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
 modułowi. Moduły bez rodziny używają `com.ravcube.jcube.lib`. Tag wypchnięty ręcznie
-nie uruchamia publikacji. Istniejący tag można wskazać w ręcznym uruchomieniu
-workflow wydania.
-
-Plik [tag.yml](../../../.github/workflows/tag.yml) pokazuje kolejność zadań.
-Na `release/*` tworzy tag i wywołuje `release.yml`. Na `master` rozpoznaje
-scalone wydanie, publikuje je w Central i promuje GitHub Release.
-Szczegóły obsługują skrypty
-[rozpoznawania wydania](../../../scripts/resolve-merged-release.sh),
-[publikacji do GitHub Packages](../../../scripts/publish-github-packages.sh) i
-[promocji wydania](../../../scripts/promote-release.sh).
+nie uruchamia publikacji. Kolejność zadań jest widoczna w workflow, a szczegóły
+obsługują [przygotowanie tagu](../../../scripts/prepare-release-tag.sh) i
+[publikacja GitHub Release](../../../scripts/publish-github-release.sh).
 
 Publikacja Maven ponawia do czterech prób po timeoutach i wybranych błędach
 serwera. Zadania zakończone powodzeniem w danym przebiegu są pomijane przy
