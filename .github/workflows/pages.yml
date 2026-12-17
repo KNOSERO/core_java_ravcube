@@ -7,6 +7,7 @@ on:
     paths:
       - 'docs/**'
       - 'docs-site/**'
+      - 'scripts/tests/docs-mermaid-smoke.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -39,7 +40,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: docs-site
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build documentation
         working-directory: docs-site
@@ -51,6 +52,21 @@ jobs:
           base="${PAGES_BASE_PATH%/}"
           export DOCS_BASE_URL="$base/"
           npm run build
+
+      - name: Verify Mermaid diagrams in Chrome
+        working-directory: docs-site
+        shell: bash
+        run: |
+          npx docusaurus serve --host 127.0.0.1 --port 3000 --no-open > /tmp/jcube-docs-serve.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS "http://127.0.0.1:3000${PAGES_BASE_PATH}/" > /dev/null; then break; fi
+            sleep 1
+          done
+          CHROME_PATH="$(command -v google-chrome)" node ../scripts/tests/docs-mermaid-smoke.mjs "http://127.0.0.1:3000${PAGES_BASE_PATH}"
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

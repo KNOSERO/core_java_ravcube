@@ -13,6 +13,7 @@ module.exports = {
     mermaid: true,
   },
   themes: ['@docusaurus/theme-mermaid'],
+  clientModules: [require.resolve('d3-transition')],
   organizationName: 'KNOSERO',
   projectName: 'jcube',
   onBrokenLinks: 'warn',
