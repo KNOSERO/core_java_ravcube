@@ -11,6 +11,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: write
   packages: write
 
@@ -25,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      commit: ${{ steps.tag.outputs.commit }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -62,12 +64,30 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
+      - name: Prepare Maven Central artifacts
+        working-directory: source
+        env:
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          ./gradlew --parallel --max-workers=8 --build-cache --no-configuration-cache \
+            publishAllPublicationsToCentralStagingRepository \
+            -PstageCentral=true "-PreleaseVersion=${RELEASE_TAG#v}"
+          python3 ../scripts/central-bundle.py prepare build/central-staging "${RELEASE_TAG#v}" ../central-staging.zip
+
       - name: Publish packages and create release
         env:
           RELEASE_TAG: ${{ needs.tag.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/publish-github-release.sh
+
+      - name: Save Maven Central artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: central-staging-${{ needs.tag.outputs.tag }}
+          path: central-staging.zip
+          if-no-files-found: error
+          overwrite: true
 
   maven_central:
     name: Publish Maven Central
@@ -76,32 +96,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - name: Checkout tagged source
+      - name: Checkout publishing scripts
         uses: actions/checkout@v6
-        with:
-          ref: refs/tags/${{ needs.tag.outputs.tag }}
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
+      - name: Find release artifacts
+        id: artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.tag.outputs.commit }}
+        run: |
+          set -euo pipefail
+          runs=$(gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=central-staging-$RELEASE_TAG&per_page=100" |
+            jq -r --arg sha "$RELEASE_COMMIT" \
+              '[.[].artifacts[] | select(.expired == false and .workflow_run.head_sha == $sha)] | sort_by(.id) | reverse | .[].workflow_run.id')
+          for run in $runs; do
+            info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")
+            if jq -e --arg sha "$RELEASE_COMMIT" \
+              '.path == ".github/workflows/release.yml" and .event == "push" and .head_sha == $sha and .conclusion == "success" and (.head_branch | startswith("release/"))' \
+              <<< "$info" > /dev/null; then
+              echo "run=$run" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No successful release run with artifacts for $RELEASE_TAG." >&2
+          exit 1
 
-      - uses: gradle/actions/setup-gradle@v5
+      - name: Download Maven Central artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: central-staging-${{ needs.tag.outputs.tag }}
+          path: central-input
+          run-id: ${{ steps.artifacts.outputs.run }}
+          github-token: ${{ github.token }}
 
       - name: Sign and publish libraries and BOM
         env:
           RELEASE_TAG: ${{ needs.tag.outputs.tag }}
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
-        run: |
-          set -euo pipefail
-          : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing Maven Central username}"
-          : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing Maven Central password}"
-          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing GPG signing key}"
-          ./gradlew --parallel --max-workers=8 --build-cache --no-configuration-cache publishAndReleaseToMavenCentral \
-            -PcentralRelease=true "-PreleaseVersion=${RELEASE_TAG#v}"
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        run: bash scripts/publish-central-bundle.sh
 
   docs_build:
     name: Build Docusaurus site
