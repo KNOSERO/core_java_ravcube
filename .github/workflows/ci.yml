@@ -59,7 +59,7 @@ jobs:
       - name: Run checks and tests
         id: gradle
         run: |
-          bash scripts/ci-gradle.sh check --parallel --max-workers=2 --build-cache \
+          bash scripts/ci-gradle.sh check --parallel --max-workers=4 --build-cache \
             "-PspringBootVersion=$SPRING_BOOT_VERSION" "-PspringCloudVersion=$SPRING_CLOUD_VERSION"
 
       - name: Verify published JCube BOM

@@ -77,7 +77,8 @@ trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończ
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
 CI uruchamia wersje Springa na osobnych runnerach. Każdy build używa
-`--parallel --max-workers=2 --build-cache`. Testy bibliotek nadal wykonują się
+`--parallel --max-workers=4 --build-cache`, a wydanie używa limitu 8 workerów
+dla GitHub Packages i Maven Central. Testy bibliotek nadal wykonują się
 przy każdym sprawdzeniu. Publikacja GitHub i Central korzysta z jednego
 checkoutu i wyników kompilacji, a dokumentacja działa w osobnym zadaniu.
 

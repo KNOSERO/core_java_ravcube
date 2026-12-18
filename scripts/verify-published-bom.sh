@@ -5,7 +5,7 @@ boot="${1:?Podaj wersję Spring Boot}"
 cloud="${2:?Podaj wersję Spring Cloud}"
 repo="$(pwd)/build/compatibility-repository"
 
-./gradlew --parallel --max-workers=2 --build-cache --no-configuration-cache publishToMavenLocal \
+./gradlew --parallel --max-workers=4 --build-cache --no-configuration-cache publishToMavenLocal \
   "-Dmaven.repo.local=$repo" -PreleaseVersion=1.2.3 \
   "-PspringBootVersion=$boot" "-PspringCloudVersion=$cloud"
 

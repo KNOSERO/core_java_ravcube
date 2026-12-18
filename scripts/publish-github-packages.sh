@@ -13,7 +13,7 @@ for delay in 15 45 90 0; do
     exclusions+=(-x "$task")
   done < "$completed"
 
-  ./gradlew --parallel --max-workers=2 --build-cache --no-configuration-cache --console=plain --continue \
+  ./gradlew --parallel --max-workers=8 --build-cache --no-configuration-cache --console=plain --continue \
     "-Dorg.gradle.internal.http.connectionTimeout=60000" \
     "-Dorg.gradle.internal.http.socketTimeout=180000" \
     publishAllPublicationsToGitHubPackagesRepository \

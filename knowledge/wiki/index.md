@@ -43,7 +43,7 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
   szczegółowe reguły inżynieryjne przeniesione z głównego `AGENTS.md`.
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
   wersje Testcontainers, integracje Redis/SSE oraz publikowane moduły `test:*`.
-- [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle, Mermaid i Pages z prefiksem,
+- [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle, limity workerów CI i wydania, Mermaid i Pages z prefiksem,
   przestrzeń nazw, GitHub Actions, wydanie z `master`, publikację do GitHub Packages
   i Maven Central, ręczne wznowienie oraz Pages w workflow wydania.
 - [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja

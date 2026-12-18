@@ -380,3 +380,8 @@ Dokumentacja jest publikowana przy każdym pushu do `master`.
 
 Włączono dwa workery i cache builda w CI oraz wydaniu. Publikacje GitHub
 i Central wykorzystują ten sam checkout. Docusaurus korzysta z cache npm.
+
+## [2026-12-18] konfiguracja | Limity workerów CI i wydania
+
+Ustawiono 4 workery dla testów CI i zgodności Spring oraz 8 dla publikacji
+GitHub Packages i Maven Central.

@@ -84,7 +84,7 @@ jobs:
           : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing Maven Central username}"
           : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing Maven Central password}"
           : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing GPG signing key}"
-          ./gradlew --parallel --max-workers=2 --build-cache --no-configuration-cache publishAndReleaseToMavenCentral \
+          ./gradlew --parallel --max-workers=8 --build-cache --no-configuration-cache publishAndReleaseToMavenCentral \
             -PcentralRelease=true "-PreleaseVersion=${RELEASE_TAG#v}"
 
   docs_build:
