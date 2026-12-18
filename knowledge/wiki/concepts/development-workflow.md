@@ -76,17 +76,24 @@ Skrypt [Gradle w CI](../../../scripts/ci-gradle.sh) ponawia build maksymalnie
 trzy razy po odpowiedzi serwera 429, 502, 503 lub 504. Pozostałe błędy kończą
 zadanie od razu. Ten sam skrypt działa przy budowaniu wydania.
 
-[Wydanie](../../../.github/workflows/release.yml) uruchamia się po scaleniu PR
-z `release/MAJOR.MINOR.PATCH` do `master`. Pozostałe pushe do `master` nie
-publikują. Workflow wykonuje kolejno trzy zadania
+CI uruchamia wersje Springa na osobnych runnerach. Każdy build używa
+`--parallel --max-workers=4 --build-cache`, a wydanie używa limitu 8 workerów
+dla GitHub Packages i Maven Central. Testy bibliotek nadal wykonują się
+przy każdym sprawdzeniu. Dokumentacja działa w osobnym zadaniu.
 
-1. Tworzy tag na commicie scalenia. Skrypt wybiera kolejny MINOR w danej wersji
+[Wydanie](../../../.github/workflows/release.yml) tworzy tag po pushu na
+`release/MAJOR.MINOR.PATCH`. Tag wskazuje commit tej gałęzi. Każdy nowy commit
+na gałęzi wydania może utworzyć kolejną wersję. Workflow wykonuje kolejno
+zadania
+
+1. Tworzy tag na commicie wydania. Skrypt wybiera kolejny MINOR w danej wersji
    MAJOR i zeruje PATCH. Dla nowego MAJOR tworzy `vMAJOR.0.0`.
 2. Buduje tag, publikuje GitHub Packages i tworzy GitHub Release z archiwum JAR.
-3. Podpisuje biblioteki i BOM oraz publikuje je w Maven Central.
+3. Ręczne uruchomienie workflow na `master` z istniejącym tagiem podpisuje
+   biblioteki i BOM oraz publikuje je w Maven Central.
 
-Wersja Maven odpowiada tagowi bez prefiksu `v`. Ręczne uruchomienie workflow
-na `master` z istniejącym tagiem pozwala wznowić publikację. Przed ponowieniem
+Wersja Maven odpowiada tagowi bez prefiksu `v`. Push do `master` publikuje
+dokumentację. Publikacja Central wymaga ręcznego uruchomienia. Przed ponowieniem
 sprawdź stan wdrożenia w Central Portal.
 
 Grupa Maven bibliotek produkcyjnych
@@ -120,9 +127,10 @@ Publikacja do GitHub Packages wymaga
 `packages: write` dla tokenu workflow. Lokalną publikację można zweryfikować
 przez `publishToMavenLocal` z parametrem `-PreleaseVersion=1.2.3`.
 
-[Pages](../../../.github/workflows/pages.yml) buduje Docusaurus po zmianach
-dokumentacji na `master`. W ustawieniach repozytorium źródłem Pages musi być
-GitHub Actions. Workflow pobiera ścieżkę bazową z konfiguracji Pages.
+[Wydanie](../../../.github/workflows/release.yml) zawiera zadania `docs_build`
+i `docs_deploy`. Budują i publikują Docusaurus przy każdym pushu do `master`,
+także gdy scalony PR nie zmienia dokumentacji. W ustawieniach repozytorium
+źródłem Pages musi być GitHub Actions. Workflow pobiera ścieżkę bazową z Pages.
 Dla repozytorium `KNOSERO/jcube` domyślny adres to
 `https://knosero.github.io/jcube/`.
 
