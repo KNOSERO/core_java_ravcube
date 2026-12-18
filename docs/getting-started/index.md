@@ -18,7 +18,7 @@ dependencyResolutionManagement {
 
 Maven ma Central domyślnie skonfigurowane.
 
-Wersje wydań scalone z `release/*` do `master` są publikowane w Maven Central. Dostępność pakietów zależy od pomyślnego zakończenia publikacji. Dla wcześniejszych wydań dostępnych wyłącznie w GitHub Packages użyj konfiguracji poniżej.
+Wersje z tagów `release/*` można opublikować w Maven Central ręcznie przez workflow Release JCube. Dostępność pakietów zależy od pomyślnego zakończenia publikacji. Dla wydań dostępnych wyłącznie w GitHub Packages użyj konfiguracji poniżej.
 
 <details>
 <summary>Pobieranie z GitHub Packages</summary>

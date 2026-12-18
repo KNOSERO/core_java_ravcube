@@ -385,3 +385,8 @@ i Central wykorzystują ten sam checkout. Docusaurus korzysta z cache npm.
 
 Ustawiono 4 workery dla testów CI i zgodności Spring oraz 8 dla publikacji
 GitHub Packages i Maven Central.
+
+## [2026-12-18] konfiguracja | Tagi na gałęziach wydania
+
+Tag i GitHub Release powstają po pushu na `release/*`. Publikację Maven Central
+uruchamia ręcznie operator, podając istniejący tag.

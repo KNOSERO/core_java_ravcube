@@ -2,18 +2,17 @@ name: Release JCube
 
 on:
   push:
-    branches: [master]
+    branches: [master, 'release/**']
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to publish or resume
+        description: Existing release tag to publish to Maven Central
         required: true
         type: string
 
 permissions:
   contents: write
   packages: write
-  pull-requests: read
 
 concurrency:
   group: jcube-release
@@ -22,7 +21,7 @@ concurrency:
 jobs:
   tag:
     name: Create or select release tag
-    if: github.ref_name == 'master'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -34,7 +33,6 @@ jobs:
       - name: Resolve release version
         id: tag
         env:
-          GH_TOKEN: ${{ github.token }}
           REQUESTED_TAG: ${{ inputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
@@ -42,9 +40,9 @@ jobs:
           bash scripts/prepare-release-tag.sh
 
   github_release:
-    name: Publish GitHub and Maven Central
+    name: Publish GitHub Packages and Release
     needs: tag
-    if: needs.tag.outputs.tag != ''
+    if: github.event_name == 'push' && needs.tag.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -71,8 +69,26 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/publish-github-release.sh
 
+  maven_central:
+    name: Publish Maven Central
+    needs: tag
+    if: github.event_name == 'workflow_dispatch' && needs.tag.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+
       - name: Sign and publish libraries and BOM
-        working-directory: source
         env:
           RELEASE_TAG: ${{ needs.tag.outputs.tag }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -89,6 +105,7 @@ jobs:
 
   docs_build:
     name: Build Docusaurus site
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     permissions:
       contents: read
       pages: write

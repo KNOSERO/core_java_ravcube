@@ -43,9 +43,9 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
   szczegółowe reguły inżynieryjne przeniesione z głównego `AGENTS.md`.
 - [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
   wersje Testcontainers, integracje Redis/SSE oraz publikowane moduły `test:*`.
-- [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle, limity workerów CI i wydania, Mermaid i Pages z prefiksem,
-  przestrzeń nazw, GitHub Actions, wydanie z `master`, publikację do GitHub Packages
-  i Maven Central, ręczne wznowienie oraz Pages w workflow wydania.
+- [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
+  limity workerów, tagowanie `release/*`, GitHub Packages, ręczna publikacja
+  Maven Central oraz Pages z prefiksem.
 - [BOM i zgodność ze Springiem](concepts/spring-compatibility.md) — publikacja
   wersji JCube, docelowy Boot 4.2, wsparcie Boot 3.5 i integracja Hibernate.
 - [Granica Stream, Redis i SSE](concepts/stream-event-boundary.md) — refresh
