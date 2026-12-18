@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,15 +28,15 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @ActiveProfiles({"redis", TEST_REDIS_PROFILE})
 @SpringBootTest(
         classes = IdempotencyWebTestApplication.class,
-        webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
-        properties = {
-                "server.port=18081"
-        }
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
 class IdempotencyWebIntegrationTest {
 
     private static final Duration WAIT_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration RETRY_DELAY = Duration.ofMillis(250);
+
+    @LocalServerPort
+    private int port;
 
     @Autowired
     private IdempotencyShotController shotController;
@@ -143,7 +144,7 @@ class IdempotencyWebIntegrationTest {
     }
 
     private Response shot(String key, boolean slow, Map<String, String> payload) {
-        var request = given().port(18081).contentType(APPLICATION_JSON_VALUE).header("X-Test-Slow", slow).body(payload);
+        var request = given().port(port).contentType(APPLICATION_JSON_VALUE).header("X-Test-Slow", slow).body(payload);
         if (key != null) {
             request.header("Idempotency-Key", key);
         }

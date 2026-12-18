@@ -1,7 +1,7 @@
 ---
 type: concept
 title: "Strategia testowania i test-support"
-updated: "2026-12-15"
+updated: "2026-12-18"
 source_count: 3
 tags: [testing, Testcontainers]
 ---
@@ -37,6 +37,16 @@ pól, metod, kolekcji ani przypadkowej liczby wywołań współpracowników.
 Mocki nie są domyślną metodą w testach API, HTTP, SSE, event, messaging,
 persistence i cache. Nie używaj losowego `Thread.sleep`; dla zachowań
 asynchronicznych dostępny jest `test:awaitility`.
+
+## Równoległość
+
+[Gradle](../../../build.gradle.kts) uruchamia klasy JUnit równolegle, z limitem
+dwóch wątków na proces testowy. Metody jednej klasy domyślnie wykonują się
+kolejno. Testy HTTP używają portów losowanych przez serwer. Dane powinny mieć
+unikalne identyfikatory. Klasy czyszczące wspólną bazę, indeks lub stan zdarzeń
+chronią ten zasób przez `@ResourceLock`. Nowe testy muszą zachować tę zasadę.
+Blokady JUnit działają w obrębie jednego procesu testowego. Przy współdzieleniu
+usługi między procesami izoluj również nazwy baz, indeksów i topiców.
 
 ## Wspólne moduły
 

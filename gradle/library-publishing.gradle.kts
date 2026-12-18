@@ -61,6 +61,7 @@ extensions.configure<PublishingExtension> {
     }
 }
 
-if (providers.gradleProperty("centralRelease").orNull == "true") {
+if (providers.gradleProperty("centralRelease").orNull == "true" ||
+    providers.gradleProperty("stageCentral").orNull == "true") {
     apply(from = rootProject.file("gradle/central-publishing.gradle"))
 }

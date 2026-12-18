@@ -1,4 +1,8 @@
-apply plugin: 'com.vanniktech.maven.publish.base'
+def stageCentral = providers.gradleProperty('stageCentral').orNull == 'true'
+def centralRelease = providers.gradleProperty('centralRelease').orNull == 'true'
+if (centralRelease) {
+    apply plugin: 'com.vanniktech.maven.publish.base'
+}
 
 // Reuse the existing Maven publications and their POM dependency customization.
 if (plugins.hasPlugin('java')) {
@@ -33,7 +37,18 @@ publishing.publications.withType(MavenPublication).configureEach {
     }
 }
 
-mavenPublishing {
-    publishToMavenCentral(true)
-    signAllPublications()
+if (stageCentral) {
+    publishing.repositories {
+        maven {
+            name = 'CentralStaging'
+            url = rootProject.layout.buildDirectory.dir('central-staging')
+        }
+    }
+}
+
+if (centralRelease) {
+    mavenPublishing {
+        publishToMavenCentral(true)
+        signAllPublications()
+    }
 }

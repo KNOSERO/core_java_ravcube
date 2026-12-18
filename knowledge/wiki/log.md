@@ -390,3 +390,13 @@ GitHub Packages i Maven Central.
 
 Tag i GitHub Release powstają po pushu na `release/*`. Publikację Maven Central
 uruchamia ręcznie operator, podając istniejący tag.
+
+## [2026-12-18] wydanie | Ponowne użycie artefaktów Maven
+
+Wydanie zapisuje repozytorium Maven jako artefakt Actions. Ręczna publikacja
+sprawdza commit przebiegu, podpisuje gotowe pliki i wysyła je do Central Portal.
+
+## [2026-12-18] testy | Równoległe klasy JUnit
+
+Włączono równoległe klasy z limitem dwóch wątków. Współdzielone dane testów
+otrzymały blokady, a test HTTP idempotencji korzysta z losowego portu.

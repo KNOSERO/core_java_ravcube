@@ -8,6 +8,7 @@ import com.ravcube.jcube.lib.data.repo.TestItemRepository;
 import com.ravcube.jcube.lib.data.service.TestItemService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -16,6 +17,7 @@ import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POST
 
 @ActiveProfiles({"postgresql", TEST_POSTGRESQL_PROFILE})
 @SpringBootTest(classes = TestApplication.class)
+@ResourceLock("data-test-items")
 abstract class GenericServiceContainerTestBase {
 
     @Autowired
