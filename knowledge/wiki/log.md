@@ -1,5 +1,11 @@
 # Dziennik bazy wiedzy
 
+## [2026-12-18] Cache | Kolizje transakcji Redis
+
+Poprawiono wynik `replace` po odrzuceniu transakcji `WATCH`/`EXEC`.
+[Test integracyjny](../../lib/cache/core/src/test/java/com/ravcube/jcube/lib/cache/RedisCacheStoreTest.java)
+odtwarza równoczesny zapis i sprawdza zwrócenie `false`.
+
 ## [2026-12-17] CI | Ponawianie publikacji Maven
 
 [Workflow wydania](../../.github/workflows/release.yml) ponawia publikację po

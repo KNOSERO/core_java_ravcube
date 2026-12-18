@@ -31,7 +31,7 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
 - [Możliwości bibliotek](concepts/library-capabilities.md) — zakres każdej
   rodziny oraz odnośniki do jej przewodnika.
 - [Konfiguracja bibliotek](concepts/library-configuration.md) — zachowanie,
-  ustawienia i szczegóły integracji.
+  ustawienia i szczegóły integracji, w tym kolizje transakcji Redis.
 - [Szczegóły Event](concepts/event-reference.md) i
   [Stream](concepts/stream-reference.md) — przepływy, konfiguracja i
   [przewodnik komunikacji Event](../../docs/libraries/event/communication.md).

@@ -9,6 +9,9 @@ import java.io.Serializable;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static com.ravcube.jcube.test.awaitility.Eventually.untilAsserted;
 import static com.ravcube.jcube.test.redis.RedisTestProfiles.TEST_REDIS_PROFILE;
@@ -92,6 +95,45 @@ class RedisCacheStoreTest {
         assertFalse(rejected);
         assertTrue(replaced);
         assertEquals("second", cacheStore.get(key, String.class).orElseThrow());
+    }
+
+    @Test
+    void shouldRejectReplacementWhenWatchedValueChanges() throws Exception {
+        String key = "cache:test:" + UUID.randomUUID();
+        cacheStore.put(key, "first", Duration.ofMinutes(1));
+        CountDownLatch compared = new CountDownLatch(1);
+        CountDownLatch changed = new CountDownLatch(1);
+        Object expected = new Object() {
+            @Override
+            public boolean equals(Object current) {
+                compared.countDown();
+                try {
+                    if (!changed.await(10, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Concurrent write timed out");
+                    }
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(exception);
+                }
+                return "first".equals(current);
+            }
+
+            @Override
+            public int hashCode() {
+                return 0;
+            }
+        };
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var replacement = executor.submit(() -> cacheStore.replace(key, expected, "replacement", Duration.ofMinutes(1)));
+            try {
+                assertTrue(compared.await(10, TimeUnit.SECONDS));
+                cacheStore.put(key, "concurrent", Duration.ofMinutes(1));
+            } finally {
+                changed.countDown();
+            }
+            assertFalse(replacement.get(10, TimeUnit.SECONDS));
+            assertEquals("concurrent", cacheStore.get(key, String.class).orElseThrow());
+        }
     }
 
     private record SamplePayload(String name, int version) implements Serializable {
