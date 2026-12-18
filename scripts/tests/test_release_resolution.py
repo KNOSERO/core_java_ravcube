@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ReleaseResolutionTest(unittest.TestCase):
-    def test_manual_tag_must_be_merged_into_master(self):
+    def test_manual_tag_can_point_to_an_unmerged_release(self):
         bash = shutil.which("bash")
         if os.name == "nt":
             git_bash = Path(r"C:\Program Files\Git\bin\bash.exe")
@@ -24,15 +24,14 @@ class ReleaseResolutionTest(unittest.TestCase):
                 return subprocess.run(["git", *args], cwd=root, check=True,
                                       capture_output=True, text=True).stdout.strip()
 
-            git("init")
+            git("init", "-b", "master")
             git("config", "user.name", "Test")
             git("config", "user.email", "test@example.com")
-            git("commit", "--allow-empty", "-m", "merged")
-            commit = git("rev-parse", "HEAD")
+            git("commit", "--allow-empty", "-m", "master")
+            git("checkout", "-b", "release/3.0.0")
+            git("commit", "--allow-empty", "-m", "release")
             git("tag", "-a", "v3.0.0", "-m", "Release")
-            git("commit", "--allow-empty", "-m", "not merged")
-            git("tag", "v3.1.0")
-            git("checkout", "--detach", commit)
+            git("checkout", "master")
             output = root / "output"
 
             def resolve(tag):

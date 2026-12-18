@@ -22,7 +22,7 @@ class ReleaseVersionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.next_tag("develop", [])
 
-    def test_tag_is_pushed_once_and_resolved_for_merged_head(self):
+    def test_tag_is_pushed_once_on_release_branch(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             remote = root / "remote.git"
@@ -38,8 +38,14 @@ class ReleaseVersionTest(unittest.TestCase):
                 release.git("commit", "--allow-empty", "-m", "first")
                 release.git("tag", "-a", "v3.1.0", "-m", "previous")
                 release.git("push", "origin", "refs/tags/v3.1.0")
+                master = release.git("rev-parse", "HEAD").stdout.strip()
+                release.git("checkout", "-b", "release/3.0.0")
+                release.git("commit", "--allow-empty", "-m", "release")
                 tag = release.create_tag("release/3.0.0")
                 self.assertEqual("v3.2.0", tag)
+                self.assertNotEqual(master, release.git("rev-parse", f"{tag}^{{commit}}").stdout.strip())
+                self.assertEqual(release.git("rev-parse", "HEAD").stdout.strip(),
+                                 release.git("rev-parse", f"{tag}^{{commit}}").stdout.strip())
                 self.assertEqual(tag, release.create_tag("release/3.0.0"))
                 self.assertEqual(tag, release.tag_at_commit("release/3.0.0", "HEAD"))
                 self.assertIsNone(release.tag_at_commit("release/4.0.0", "HEAD"))

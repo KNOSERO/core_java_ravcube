@@ -16,7 +16,6 @@ fi
 
 cd source
 export RELEASE_VERSION="$version"
-bash "$GITHUB_WORKSPACE/scripts/ci-gradle.sh" assemble "-PreleaseVersion=$version"
 bash "$GITHUB_WORKSPACE/scripts/publish-github-packages.sh"
 
 mkdir -p dist
