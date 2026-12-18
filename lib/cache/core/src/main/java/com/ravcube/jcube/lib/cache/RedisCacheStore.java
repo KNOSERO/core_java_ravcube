@@ -73,7 +73,8 @@ public class RedisCacheStore implements CacheStore {
                 operations.multi();
                 operations.opsForValue().set(cacheKey, cacheValue, entryTtl);
                 List<Object> results = operations.exec();
-                return results != null;
+                // A failed WATCH can be returned as an empty result by the Redis driver.
+                return results != null && !results.isEmpty();
             }
         }));
     }

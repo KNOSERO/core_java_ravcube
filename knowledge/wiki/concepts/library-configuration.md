@@ -17,7 +17,11 @@ w katalogach źródłowych.
 [Cache](../../../lib/cache) udostępnia `CacheStore` z operacjami get, put,
 putIfAbsent, replace i delete. Bez profilu `redis` używa pamięci procesu.
 Redis serializuje wartości przez mechanizm JDK, a replace sprawdza poprzednią
-wartość w transakcji Redis. TTL jest przekazywany jako `Duration`.
+wartość w transakcji Redis. Odrzucona transakcja `WATCH`/`EXEC` zwraca `false`,
+więc wywołujący może ponowić zmianę po odczytaniu aktualnej wartości. TTL jest
+przekazywany jako `Duration`.
+[Test kolizji](../../../lib/cache/core/src/test/java/com/ravcube/jcube/lib/cache/RedisCacheStoreTest.java)
+sprawdza zmianę klucza podczas transakcji.
 Konfiguracja połączenia korzysta z `spring.data.redis.*` i ustawień
 `ravcube.redis.*`.
 
