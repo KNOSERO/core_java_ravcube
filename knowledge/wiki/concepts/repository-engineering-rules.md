@@ -96,6 +96,10 @@ dwa moduły mogą posiadać zmianę, wybierz ten bliższy stabilnemu kontraktowi
 - W testach API, infrastruktury, HTTP, SSE, eventów, messaging, persistence i
   cache nie używaj Mockito/mocków jako ustawienia domyślnego. Preferuj prawdziwe
   beany albo nazwane, deterministyczne fakes na stabilnym porcie aplikacji.
+- Testy muszą działać równolegle między klasami. Używaj portów przydzielanych
+  przez system i unikalnych identyfikatorów danych. Dla współdzielonego stanu,
+  którego nie można odizolować, stosuj `@ResourceLock` z nazwą zasobu.
+  Metody jednej klasy domyślnie wykonują się kolejno.
 - Dla PostgreSQL, Redis, Kafka, Elasticsearch, Keycloak i Eureka używaj
   istniejących `test:*` oraz Testcontainers, gdy zachowanie zewnętrznej usługi
   ma znaczenie. Nie twórz atrap kontenerów.

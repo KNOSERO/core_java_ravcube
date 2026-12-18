@@ -41,8 +41,8 @@ bezpośrednio na aktualnym kodzie i dokumentacji; strony o wzorcu cytują
   `common`/`api`, implementacje w `core` i kierunek zależności.
 - [Zasady rozwoju repozytorium](concepts/repository-engineering-rules.md) —
   szczegółowe reguły inżynieryjne przeniesione z głównego `AGENTS.md`.
-- [Testowanie i test-support](concepts/testing-strategy.md) — granice testów,
-  wersje Testcontainers, integracje Redis/SSE oraz publikowane moduły `test:*`.
+- [Testowanie i test-support](concepts/testing-strategy.md) — granice i
+  równoległość testów, Testcontainers, integracje Redis/SSE oraz moduły `test:*`.
 - [Rozwój i dokumentacja](concepts/development-workflow.md) — języki, Gradle,
   limity workerów, tagowanie `release/*`, GitHub Packages, artefakty do ręcznej
   publikacji Maven Central oraz Pages z prefiksem.

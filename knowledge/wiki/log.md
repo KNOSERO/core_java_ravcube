@@ -395,3 +395,8 @@ uruchamia ręcznie operator, podając istniejący tag.
 
 Wydanie zapisuje repozytorium Maven jako artefakt Actions. Ręczna publikacja
 sprawdza commit przebiegu, podpisuje gotowe pliki i wysyła je do Central Portal.
+
+## [2026-12-18] testy | Równoległe klasy JUnit
+
+Włączono równoległe klasy z limitem dwóch wątków. Współdzielone dane testów
+otrzymały blokady, a test HTTP idempotencji korzysta z losowego portu.

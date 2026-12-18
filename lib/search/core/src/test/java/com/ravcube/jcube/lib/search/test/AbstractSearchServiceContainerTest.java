@@ -8,6 +8,7 @@ import com.ravcube.jcube.lib.search.query.SearchQuery;
 import com.ravcube.jcube.lib.search.repo.SearchTestRepository;
 import com.ravcube.jcube.lib.search.service.SearchTestService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -23,6 +24,7 @@ import static com.ravcube.jcube.test.elasticsearch.ElasticsearchTestProfiles.TES
 
 @ActiveProfiles({"elasticsearch", TEST_ELASTICSEARCH_PROFILE})
 @SpringBootTest(classes = TestApplication.class)
+@ResourceLock("search-test-index")
 abstract class AbstractSearchServiceContainerTest {
 
     @Autowired

@@ -1,5 +1,7 @@
 package com.ravcube.jcube.lib.event.test;
 
+import org.junit.jupiter.api.parallel.ResourceLock;
+
 import static com.ravcube.jcube.test.kafka.KafkaTestProfiles.TEST_KAFKA_PROFILE;
 import static com.ravcube.jcube.test.postgresql.PostgresqlTestProfiles.TEST_POSTGRESQL_PROFILE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,6 +48,7 @@ import org.springframework.transaction.support.TransactionTemplate;
         "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@ResourceLock("event-integration-state")
 class KafkaOutboxRollbackPublisherTest {
 
     private static final String EVENTS = "outbox_it.test_event_outbox";

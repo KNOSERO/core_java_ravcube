@@ -20,33 +20,21 @@ public class EurekaClientTestConfiguration {
     public ServiceInstanceListSupplier serviceInstanceListSupplier(Environment environment) {
         return new LocalTestServiceInstanceListSupplier(
                 requiredProperty(environment, "spring.application.name"),
-                environment.getProperty("eureka.instance.instance-id"),
-                environment.getProperty("eureka.instance.ip-address"),
-                environment.getProperty("eureka.instance.hostname", "localhost"),
-                requiredProperty(environment, "eureka.instance.non-secure-port", Integer.class)
+                environment
         );
     }
 
     private static final class LocalTestServiceInstanceListSupplier implements ServiceInstanceListSupplier {
 
         private final String serviceId;
-        private final List<ServiceInstance> instances;
+        private final Environment environment;
 
         private LocalTestServiceInstanceListSupplier(
                 String serviceId,
-                String instanceId,
-                String ipAddress,
-                String hostname,
-                int port
+                Environment environment
         ) {
             this.serviceId = serviceId;
-            this.instances = List.of(new DefaultServiceInstance(
-                    normalizeInstanceId(serviceId, instanceId, ipAddress, hostname, port),
-                    serviceId,
-                    normalizeHost(ipAddress, hostname),
-                    port,
-                    false
-            ));
+            this.environment = environment;
         }
 
         @Override
@@ -56,7 +44,23 @@ public class EurekaClientTestConfiguration {
 
         @Override
         public Flux<List<ServiceInstance>> get() {
-            return Flux.just(instances);
+            Integer localPort = environment.getProperty("local.server.port", Integer.class);
+            int port = localPort != null
+                    ? localPort
+                    : requiredProperty(environment, "eureka.instance.non-secure-port", Integer.class);
+            if (port <= 0) {
+                return Flux.just(List.of());
+            }
+            String instanceId = environment.getProperty("eureka.instance.instance-id");
+            String ipAddress = environment.getProperty("eureka.instance.ip-address");
+            String hostname = environment.getProperty("eureka.instance.hostname", "localhost");
+            if (localPort != null && instanceId != null && instanceId.endsWith(":0")) {
+                instanceId = null;
+            }
+            return Flux.just(List.of(new DefaultServiceInstance(
+                    normalizeInstanceId(serviceId, instanceId, ipAddress, hostname, port),
+                    serviceId, normalizeHost(ipAddress, hostname), port, false
+            )));
         }
 
         private static String normalizeInstanceId(
