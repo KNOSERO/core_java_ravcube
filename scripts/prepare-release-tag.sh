@@ -12,6 +12,7 @@ if [[ -n "${REQUESTED_TAG:-}" ]]; then
     exit 1
   fi
   echo "tag=$REQUESTED_TAG" >> "$GITHUB_OUTPUT"
+  echo "commit=$(git rev-parse "refs/tags/$REQUESTED_TAG^{commit}")" >> "$GITHUB_OUTPUT"
   exit 0
 fi
 
@@ -23,3 +24,4 @@ fi
 
 tag=$(python3 scripts/release-version.py create "$branch")
 echo "tag=$tag" >> "$GITHUB_OUTPUT"
+echo "commit=$(git rev-parse "refs/tags/$tag^{commit}")" >> "$GITHUB_OUTPUT"

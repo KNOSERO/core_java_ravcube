@@ -89,12 +89,16 @@ zadania
 1. Tworzy tag na commicie wydania. Skrypt wybiera kolejny MINOR w danej wersji
    MAJOR i zeruje PATCH. Dla nowego MAJOR tworzy `vMAJOR.0.0`.
 2. Buduje tag, publikuje GitHub Packages i tworzy GitHub Release z archiwum JAR.
-3. Ręczne uruchomienie workflow na `master` z istniejącym tagiem podpisuje
-   biblioteki i BOM oraz publikuje je w Maven Central.
+3. Wydanie zapisuje gotowe JAR-y, POM-y i metadane Maven Central jako artefakt
+   GitHub Actions. Ręczne uruchomienie workflow na `master` z tagiem pobiera
+   artefakt z udanego przebiegu dla tego commita, podpisuje pliki i wysyła
+   pakiet do Central Portal bez uruchamiania Gradle.
 
 Wersja Maven odpowiada tagowi bez prefiksu `v`. Push do `master` publikuje
 dokumentację. Publikacja Central wymaga ręcznego uruchomienia. Przed ponowieniem
 sprawdź stan wdrożenia w Central Portal.
+Artefakty Actions mają ograniczony czas przechowywania. Po ich wygaśnięciu
+trzeba ponowić przebieg wydania, aby przygotować artefakty.
 
 Grupa Maven bibliotek produkcyjnych
 ma postać `com.ravcube.jcube.lib.<rodzina>`, a identyfikator artefaktu odpowiada
@@ -103,11 +107,8 @@ nie uruchamia publikacji. Kolejność zadań jest widoczna w workflow, a szczeg�
 obsługują [przygotowanie tagu](../../../scripts/prepare-release-tag.sh) i
 [publikacja GitHub Release](../../../scripts/publish-github-release.sh).
 
-Publikacja Maven ponawia do czterech prób po timeoutach i wybranych błędach
-serwera. Zadania zakończone powodzeniem w danym przebiegu są pomijane przy
-kolejnej próbie. Po przerwaniu całego przebiegu sprawdź stan pakietów przed
-ponownym uruchomieniem. Niepełna publikacja pojedynczego artefaktu może
-wymagać ręcznego odzyskania.
+Publikacja GitHub ponawia zadania po wybranych błędach sieciowych. Po błędzie
+wysyłania do Central sprawdź stan wdrożenia w portalu przed ponowieniem.
 
 Pakiety kodu bibliotek i modułów testowych zaczynają się od
 `com.ravcube.jcube`. Zmiana przestrzeni nazw wymaga aktualizacji importów oraz

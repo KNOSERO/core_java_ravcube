@@ -7,11 +7,9 @@ import io.restassured.response.Response;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 
-import static com.ravcube.jcube.lib.security.test.support.TestPorts.randomAvailablePort;
 import static com.ravcube.jcube.test.keycloak.KeycloakTestProfiles.TEST_KEYCLOAK_PROFILE;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,16 +21,12 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @ActiveProfiles({"keycloak", TEST_KEYCLOAK_PROFILE})
 @SpringBootTest(
         classes = SecurityApiTestApplication.class,
-        webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
 class SecurityApiContainerIntegrationTest {
 
-    private static final int SERVICE_PORT = randomAvailablePort();
-
-    @DynamicPropertySource
-    static void registerServicePort(DynamicPropertyRegistry registry) {
-        registry.add("server.port", () -> SERVICE_PORT);
-    }
+    @LocalServerPort
+    private int port;
 
     @Test
     void shouldSupportLoginContextRefreshAndLogout() {
@@ -42,7 +36,7 @@ class SecurityApiContainerIntegrationTest {
         String refreshToken = login.jsonPath().getString("refreshToken");
         assertTokenResponse(accessToken, refreshToken);
 
-        var context = given().port(SERVICE_PORT).auth().oauth2(accessToken).get("/test/security/context");
+        var context = given().port(port).auth().oauth2(accessToken).get("/test/security/context");
         assertEquals(200, context.statusCode());
         assertFalse(context.jsonPath().getList("roles").isEmpty());
         assertFalse(context.jsonPath().getMap("claims").isEmpty());
@@ -67,16 +61,16 @@ class SecurityApiContainerIntegrationTest {
 
     @Test
     void shouldRejectProtectedContextWithoutToken() {
-        assertEquals(401, given().port(SERVICE_PORT).get("/test/security/context").statusCode());
+        assertEquals(401, given().port(port).get("/test/security/context").statusCode());
     }
 
     @Test
     void shouldRejectProtectedContextWithMalformedToken() {
-        assertEquals(401, given().port(SERVICE_PORT).auth().oauth2("invalid-token").get("/test/security/context").statusCode());
+        assertEquals(401, given().port(port).auth().oauth2("invalid-token").get("/test/security/context").statusCode());
     }
 
-    private static Response post(String path, Object body) {
-        return given().port(SERVICE_PORT).contentType(APPLICATION_JSON_VALUE).body(body).post(path);
+    private Response post(String path, Object body) {
+        return given().port(port).contentType(APPLICATION_JSON_VALUE).body(body).post(path);
     }
 
     private static void assertTokenResponse(String accessToken, String refreshToken) {

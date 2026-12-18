@@ -1,5 +1,7 @@
 package com.ravcube.jcube.lib.event.test;
 
+import org.junit.jupiter.api.parallel.ResourceLock;
+
 import com.ravcube.jcube.lib.event.api.EventPublisher;
 import com.ravcube.jcube.lib.event.config.TestApplication;
 import com.ravcube.jcube.lib.event.listener.SpringCommitAuditListener;
@@ -18,6 +20,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(classes = TestApplication.class)
+@ResourceLock("event-integration-state")
 class SpringCommitPublisherTest {
 
     @Autowired

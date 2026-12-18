@@ -1,5 +1,7 @@
 package com.ravcube.jcube.lib.event.test;
 
+import org.junit.jupiter.api.parallel.ResourceLock;
+
 import com.ravcube.jcube.lib.event.config.TestApplication;
 import com.ravcube.jcube.lib.event.domain.KafkaDomainEvent;
 import com.ravcube.jcube.lib.event.api.EventPublisher;
@@ -26,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         }
 )
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@ResourceLock("event-integration-state")
 class KafkaRollbackPublisherTest {
 
     @Autowired
